@@ -799,8 +799,10 @@ final class JourneyService {
             do {
                 if done {
                     removePendingDeletion(journeyId, day)
-                    _ = try await privateDB.modifyRecords(saving: [completionRecord(journeyId, day: day)],
-                                                          deleting: [], savePolicy: .changedKeys)
+                    let result = try await privateDB.modifyRecords(saving: [completionRecord(journeyId, day: day)],
+                                                                   deleting: [], savePolicy: .changedKeys)
+                    // A record that didn't save comes back here, not as a thrown error.
+                    for case .failure(let error) in result.saveResults.values { throw error }
                 } else {
                     addPendingDeletion(journeyId, day)
                     try await deleteCompletion(journeyId, day)
@@ -839,8 +841,9 @@ final class JourneyService {
     private func syncStreak(of habit: Habit, journeyId: String) async throws {
         let current = store?.habits.first { $0.id == habit.id }?.streak ?? habit.streak
         guard mine[journeyId]?.member?.streak != current else { return }
-        _ = try await privateDB.modifyRecords(saving: [memberRecord(journeyId, fields: ["streak": current as CKRecordValue])],
-                                              deleting: [], savePolicy: .changedKeys)
+        let result = try await privateDB.modifyRecords(saving: [memberRecord(journeyId, fields: ["streak": current as CKRecordValue])],
+                                                       deleting: [], savePolicy: .changedKeys)
+        for case .failure(let error) in result.saveResults.values { throw error }
         mine[journeyId]?.member?.streak = current
         publish()
     }

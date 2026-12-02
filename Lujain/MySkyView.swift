@@ -240,7 +240,7 @@ struct MySkyView: View {
                 ZStack {
                     // المجموعات المكتملة والمقفلة في خلفية السماء (أصغر)
                     ForEach(backgroundSlots(in: size), id: \.index) { slot in
-                        backgroundConstellation(slot)
+                        backgroundConstellation(slot, skySize: size)
                     }
 
                     // المجموعة المختارة: الأبرز في الوسط
@@ -281,10 +281,15 @@ struct MySkyView: View {
                     DragGesture(minimumDistance: 8)
                         .updating($drag) { value, state, _ in state = value.translation }
                         .onEnded { value in
-                            let limit = panLimit(scale: zoom, size: size)
+                            // If a pinch is still going, the camera scales `pan` by the live
+                            // pinch, so the drag is stored unscaled (no jump when one finger lifts).
+                            let scale = camera(in: size).scale
+                            let m = scale / zoom
+                            let shown = panLimit(scale: scale, size: size)
+                            let limit = CGSize(width: shown.width / m, height: shown.height / m)
                             withAnimation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.15)) {
-                                pan = CGSize(width: min(max(pan.width + value.translation.width, -limit.width), limit.width),
-                                             height: min(max(pan.height + value.translation.height, -limit.height), limit.height))
+                                pan = CGSize(width: min(max(pan.width + value.translation.width / m, -limit.width), limit.width),
+                                             height: min(max(pan.height + value.translation.height / m, -limit.height), limit.height))
                             }
                         },
                     MagnifyGesture()
@@ -384,7 +389,7 @@ struct MySkyView: View {
         .frame(width: size.width, height: size.height)
     }
 
-    private func backgroundConstellation(_ slot: SkySlot) -> some View {
+    private func backgroundConstellation(_ slot: SkySlot, skySize: CGSize) -> some View {
         let state = slotState(slot.index)
         return ConstellationDrawing(index: slot.index, progress: state == .complete ? 1 : 0, locked: false)
             .frame(width: 92, height: 70)
@@ -396,6 +401,8 @@ struct MySkyView: View {
                 withAnimation(.easeOut(duration: 0.2)) {
                     bubble = SkyBubble(text: backgroundInfo(slot.index), point: slot.point)
                 }
+                // A locked constellation: the camera glides toward it for a closer look.
+                if state == .locked { focus(on: slot.point, skySize: skySize) }
                 hideBubbleLater()
             }
             .accessibilityElement()
@@ -550,6 +557,22 @@ struct MySkyView: View {
     }
 
 
+    // Moves the one camera (the same zoom and pan as pinch and drag) so a point of the sky
+    // comes toward the center, zoomed in, within the usual limits. The recenter button goes
+    // back. Off with Reduce Motion (the bubble still shows).
+    private func focus(on point: CGPoint, skySize: CGSize) {
+        guard !reduceMotion else { return }
+        let scale = zoomRange.upperBound
+        let limit = panLimit(scale: scale, size: skySize)
+        let target = CGSize(width: -(point.x - skySize.width / 2) * scale,
+                            height: -(point.y - skySize.height / 2) * scale)
+        withAnimation(.spring(duration: 0.8, bounce: 0.12)) {
+            zoom = scale
+            pan = CGSize(width: min(max(target.width, -limit.width), limit.width),
+                         height: min(max(target.height, -limit.height), limit.height))
+        }
+    }
+
     // The info bubble fades by itself, so a later tap never fights with it.
     private func hideBubbleLater() {
         let shown = bubble
@@ -666,18 +689,13 @@ private struct DistantStars: View {
             }
 
             guard shootingStars else { return }
-            // One soft streak every ~9 seconds, lasting about one second.
+            // One soft streak every ~9 seconds, lasting about one second, drawn like the
+            // app's meteor (Lamis/ShootingStar.swift) so it's the same shooting star, smaller.
             let cycle = t.truncatingRemainder(dividingBy: 9)
             if cycle < 1.1 {
-                let p = cycle / 1.1
-                let start = CGPoint(x: size.width * (0.85 - 0.5 * p), y: size.height * (0.08 + 0.18 * p))
-                let tail = CGPoint(x: start.x + 46, y: start.y - 16)
-                var streak = Path()
-                streak.move(to: start)
-                streak.addLine(to: tail)
-                context.stroke(streak, with: .linearGradient(
-                    Gradient(colors: [AppTheme.gold.opacity(0.9 * (1 - p)), .clear]),
-                    startPoint: start, endPoint: tail), lineWidth: 1.6)
+                ShootingStar.drawMeteor(from: CGPoint(x: size.width * 0.85, y: size.height * 0.08),
+                                        to: CGPoint(x: size.width * 0.35, y: size.height * 0.26),
+                                        progress: cycle / 1.1, trailLength: 60, in: &context)
             }
         }
     }

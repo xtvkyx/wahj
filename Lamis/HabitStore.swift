@@ -604,8 +604,16 @@ final class HabitStore {
     }
 
     // Shows the next missed habit (if any) that the user hasn't closed with X button.
+    // While the monthly chance is available, a habit that missed the day it restores
+    // (saverDate) comes first, so the page's restore button always helps the habit shown.
     func showNextMissed() {
-        missedHabit = habits.first { hasMissedDay($0) && !skippedMissedIDs.contains($0.id) }
+        let waiting = habits.filter { hasMissedDay($0) && !skippedMissedIDs.contains($0.id) }
+        if canUseSaver, let day = saverDate,
+           let onThatDay = waiting.first(where: { missedDays(of: $0).contains(day) }) {
+            missedHabit = onThatDay
+        } else {
+            missedHabit = waiting.first
+        }
     }
 
     // X button on the missed page: don't ask again until the app is opened next time.

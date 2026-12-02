@@ -108,10 +108,16 @@ struct ShootingStar: View {
     private func draw(_ flight: MeteorClock.Flight, at date: Date,
                       in context: inout GraphicsContext, size: CGSize) {
         let t = min(max(date.timeIntervalSince(flight.start) / MeteorClock.duration, 0), 1)
-        guard t < 1 else { return }
+        Self.drawMeteor(from: CGPoint(x: flight.from.x * size.width, y: flight.from.y * size.height),
+                        to: CGPoint(x: flight.to.x * size.width, y: flight.to.y * size.height),
+                        progress: t, in: &context)
+    }
 
-        let from = CGPoint(x: flight.from.x * size.width, y: flight.from.y * size.height)
-        let to = CGPoint(x: flight.to.x * size.width, y: flight.to.y * size.height)
+    // The one meteor look of Wahj (also used by My Sky's distant shooting stars), at
+    // `progress` 0...1 of its flight from `from` to `to`. `trailLength` is the longest trail.
+    static func drawMeteor(from: CGPoint, to: CGPoint, progress t: Double,
+                           trailLength: Double = 150, in context: inout GraphicsContext) {
+        guard t >= 0, t < 1 else { return }
         // Eases in a little, like a meteor catching light.
         let travel = t * t * (3 - 2 * t)
         let head = CGPoint(x: from.x + (to.x - from.x) * travel, y: from.y + (to.y - from.y) * travel)
@@ -123,7 +129,7 @@ struct ShootingStar: View {
 
         // Fades in quickly, then out over the last third; the trail grows then shrinks.
         let alpha = t < 0.12 ? t / 0.12 : (t > 0.65 ? (1 - t) / 0.35 : 1)
-        let trail = 150 * min(1, t / 0.35) * (0.6 + 0.4 * alpha)
+        let trail = trailLength * min(1, t / 0.35) * (0.6 + 0.4 * alpha)
         let tail = CGPoint(x: head.x - dir.x * trail, y: head.y - dir.y * trail)
 
         // One smooth tapered trail: widest at the head, a point at the tail.

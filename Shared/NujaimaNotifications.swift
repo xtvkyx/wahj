@@ -6,7 +6,8 @@
 //
 //  What is scheduled (for the next 7 days, rebuilt whenever habits or
 //  completions change and when the app comes back to the front):
-//    • reminder  — at the time the user chose for a habit
+//    • reminder  — at the time the user chose for a habit, once per time a day
+//                  (spread through the day, see Lamis/ReminderTimes.swift)
 //    • evening   — 8:00 PM, for due habits that have no reminder time
 //    • streak    — 9:30 PM today, only if today isn't complete and there is a streak to keep
 //    • miss you  — 7 days after the last time the app was opened
@@ -73,14 +74,20 @@ enum NotificationPlanner {
             }
             guard !due.isEmpty else { continue }
 
-            // 1. The user's own reminder times.
+            // 1. The user's own reminder times: one per time a day, from the chosen time
+            //    (see Lamis/ReminderTimes.swift). Each gets its own id, so none replaces another.
             for habit in due where habit.reminderEnabled {
                 let time = calendar.dateComponents([.hour, .minute], from: habit.reminderTime)
-                guard let fire = at(day, time.hour ?? 20, time.minute ?? 0), fire > soon else { continue }
-                let text = NotificationCopy.reminder(habit: habit.name, star: s.constellationName,
-                                                     points: s.constellationPoints, seed: seed(dayKey, habit.name))
-                items.append(NotificationItem(id: "\(idPrefix)reminder.\(habit.id.uuidString).\(dayKey)",
-                                              kind: .reminder, date: fire, title: text.title, body: text.body))
+                let start = (time.hour ?? 20) * 60 + (time.minute ?? 0)
+                for (slot, minute) in ReminderTimes.minutes(start: start, count: habit.dailyGoal).enumerated() {
+                    guard let fire = at(day, minute / 60, minute % 60), fire > soon else { continue }
+                    let key = slot == 0 ? habit.name : "\(habit.name).\(slot)"
+                    let text = NotificationCopy.reminder(habit: habit.name, star: s.constellationName,
+                                                         points: s.constellationPoints, seed: seed(dayKey, key))
+                    let id = "\(idPrefix)reminder.\(habit.id.uuidString).\(dayKey)" + (slot == 0 ? "" : ".\(slot)")
+                    items.append(NotificationItem(id: id, kind: .reminder, date: fire,
+                                                  title: text.title, body: text.body))
+                }
             }
 
             // 2. One gentle evening nudge for due habits without a reminder time.
@@ -101,16 +108,20 @@ enum NotificationPlanner {
             }
         }
 
-        // 4. If the app isn't opened for a week, Nujaima says she misses you.
+        // The nearest ones first, within iOS's limit.
+        var plan = Array(items.sorted { $0.date < $1.date }.prefix(maxPending - 1))
+
+        // 4. If the app isn't opened for a week, Nujaima says she misses you. Always kept
+        //    (it's the latest one, so with many reminders the limit would otherwise drop it).
         if !habits.isEmpty,
            let day = calendar.date(byAdding: .day, value: missYouAfterDays, to: today),
            let fire = at(day, 19, 0) {
             let text = NotificationCopy.missYou(star: s.constellationName, name: s.name)
-            items.append(NotificationItem(id: "\(idPrefix)missyou", kind: .missYou,
-                                          date: fire, title: text.title, body: text.body))
+            plan.append(NotificationItem(id: "\(idPrefix)missyou", kind: .missYou,
+                                         date: fire, title: text.title, body: text.body))
         }
 
-        return Array(items.sorted { $0.date < $1.date }.prefix(maxPending))
+        return plan
     }
 
     // Same text for the same day and habit (so rescheduling doesn't reshuffle it),

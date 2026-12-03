@@ -2,7 +2,7 @@
 //  ShootingStar.swift
 //  Wahj
 //
-//  Now and then (the first 30–60 s after opening, then every 2–4 minutes, at random) one small meteor crosses the background
+//  Now and then (the first 15–30 s after opening, then every 1–2 minutes, at random) one small meteor crosses the background
 //  on a shallow diagonal: a bright, softly glowing head and one smooth, tapered trail that
 //  fades as it disappears. Nothing else is added to the background.
 //
@@ -61,13 +61,16 @@ final class MeteorClock {
         }
     }
 
-    // The first one 30–60 s after opening, then every 2–4 minutes. Debug builds launched
-    // with -WahjMeteorDemo fly every 3 seconds (to look at it).
-    private static func nextWait(first: Bool) -> Double {
+    // The first one 15–30 s after opening, then every 1–2 minutes (was 30–60 s, then 2–4 min:
+    // too rare to notice). Debug builds launched with -WahjMeteorDemo fly every 3 seconds.
+    static let firstWait: ClosedRange<Double> = 15...30
+    static let laterWait: ClosedRange<Double> = 60...120
+
+    static func nextWait(first: Bool) -> Double {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-WahjMeteorDemo") { return 3 }
         #endif
-        return first ? Double.random(in: 30...60) : Double.random(in: 120...240)
+        return Double.random(in: first ? firstWait : laterWait)
     }
 
     private func launch() {

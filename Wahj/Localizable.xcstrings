@@ -4378,6 +4378,26 @@
           }
         }
       }
+    },
+    "رحلاتك الثانية" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your other journeys"
+          }
+        }
+      }
+    },
+    "%@ · أنت فقط" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · only you"
+          }
+        }
+      }
     }
   },
   "version" : "1.3"

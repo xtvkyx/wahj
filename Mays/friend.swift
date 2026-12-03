@@ -137,17 +137,26 @@ struct FriendsListView: View {
                 .foregroundStyle(AppTheme.text)
             Spacer()
             Menu {
-                if allStates.count > 1 {
-                    ForEach(allStates) { other in
-                        Button(other.journey.habitTitle) { onSelectJourney(other.id) }
+                // Switching journeys: only the OTHER journeys, under a heading (Lamis/JourneyMenu.swift).
+                // Before, every journey was listed by its habit name right above "Leave", which looked
+                // like a list of personal habits.
+                let others = JourneyMenu.otherJourneys(allStates, excluding: state.id)
+                if !others.isEmpty {
+                    Section("رحلاتك الثانية") {
+                        ForEach(others) { other in
+                            Button(JourneyMenu.title(of: other, me: service.accountID), systemImage: "person.2") {
+                                onSelectJourney(other.id)
+                            }
+                        }
                     }
-                    Divider()
                 }
                 Button("عندك رمز دعوة؟", systemImage: "envelope.open") {
                     isEnteringCode = true
                 }
-                Button("مغادرة الرحلة", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
-                    confirmLeave = true
+                Section {
+                    Button("مغادرة الرحلة", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+                        confirmLeave = true
+                    }
                 }
             } label: {
                 Image(systemName: "ellipsis")

@@ -1,0 +1,50 @@
+//
+//  InviteLinkTests.swift
+//  WahjTests
+//
+//  Invite links: the shared https link (Universal Link), the wahj:// links already sent,
+//  and the older web links all lead to the same invite code; anything else is ignored.
+//
+
+import Foundation
+import Testing
+@testable import Wahj
+
+@MainActor
+struct InviteLinkTests {
+    private let code = "ABCDE12345FGHJK67890"
+
+    @Test func sharedLinkIsHTTPSOnTheInviteSite() {
+        let link = InviteCode.webLink(for: code)
+        #expect(link.absoluteString == "https://\(InviteCode.webHost)/i/\(code)")
+        #expect(link.scheme == "https")
+    }
+
+    @Test func sharedLinkOpensTheInvite() {
+        #expect(InviteCode.from(url: InviteCode.webLink(for: code)) == code)
+    }
+
+    // Invites sent before this change keep working.
+    @Test func existingAppLinksStillWork() {
+        #expect(InviteCode.from(url: InviteCode.appLink(for: code)) == code)
+        #expect(InviteCode.from(url: URL(string: "https://wahj-ad44b.web.app/i/\(code)")!) == code)
+    }
+
+    @Test func otherLinksAreIgnored() {
+        #expect(InviteCode.from(url: URL(string: "https://example.com/i/\(code)")!) == nil)
+        #expect(InviteCode.from(url: URL(string: "http://\(InviteCode.webHost)/i/\(code)")!) == nil)
+        #expect(InviteCode.from(url: URL(string: "https://\(InviteCode.webHost)/x/\(code)")!) == nil)
+        #expect(InviteCode.from(url: URL(string: "https://\(InviteCode.webHost)/i/SHORT")!) == nil)
+    }
+
+    // The message has the code and the instructions, then the https link.
+    @Test func messageHasCodeInstructionsAndLink() {
+        let invite = InviteSummary(code: code, journeyId: "J", inviterUid: "U", inviterName: "Lamis",
+                                   habitTitle: "Water", habitIcon: "drop", habitDays: Array(0...6),
+                                   constellationIndex: 0, expiresAt: .now.addingTimeInterval(3600), revoked: false)
+        let item = InviteItem(invite: invite)
+        #expect(item.url == InviteCode.webLink(for: code))
+        #expect(item.text.contains(InviteCode.formatted(code)))
+        #expect(item.text.contains("Water"))
+    }
+}

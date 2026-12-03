@@ -170,7 +170,7 @@ struct InviteAcceptView: View {
         do {
             phase = .lookup(try await service.lookup(code))
         } catch {
-            phase = .failed(error.localizedDescription)
+            phase = .failed(friendsErrorMessage(error))
         }
     }
 
@@ -187,7 +187,7 @@ struct InviteAcceptView: View {
                 case .invalid: phase = .lookup(.invalid)
                 }
             } catch {
-                phase = .failed(error.localizedDescription)
+                phase = .failed(friendsErrorMessage(error))
             }
         }
     }

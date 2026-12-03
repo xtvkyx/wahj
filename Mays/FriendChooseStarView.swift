@@ -14,8 +14,6 @@ struct FriendChooseStarView: View {
 
     @State private var selected = 0
     @State private var isWorking = false
-    @State private var invite: InviteSummary?   // تفتح نافذة المشاركة لما تجهز
-    @State private var journeyID: String?
     @State private var errorMessage: String?
 
     private var habit: Habit? { store.habits.first { $0.id == habitID } }
@@ -80,14 +78,6 @@ struct FriendChooseStarView: View {
             .padding(.horizontal, 20)
         }
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(item: $invite, onDismiss: {
-            if let journeyID { onFinish(journeyID) }
-        }) { invite in
-            ShareSheet(items: [InviteItem(invite: invite)]) { _ in
-                self.invite = nil
-            }
-            .presentationDetents([.medium, .large])
-        }
         .alert("تعذّر إرسال الدعوة", isPresented: Binding(
             get: { errorMessage != nil },
             set: { if !$0 { errorMessage = nil } }
@@ -112,11 +102,14 @@ struct FriendChooseStarView: View {
                 } else {
                     id = try await service.createJourney(for: habit, constellationIndex: selected)
                 }
-                journeyID = id
-                invite = try await service.createInvite(for: id)
+                let invite = try await service.createInvite(for: id)
+                // نافذة المشاركة حقت ابل (Lamis/SystemShare.swift)، وبعدها تظهر الرحلة
+                SystemShare.present(items: [InviteItem(invite: invite)]) { _ in
+                    onFinish(id)
+                }
             } catch {
                 journeyTrace("send invite failed: \(error.localizedDescription)")
-                errorMessage = error.localizedDescription
+                errorMessage = friendsErrorMessage(error)
             }
         }
     }

@@ -398,14 +398,21 @@ final class HabitStore {
     @ObservationIgnored private var notificationTask: Task<Void, Never>?
 
     // Rebuilds Nujaima's notifications from the current progress (see NujaimaNotifications.swift).
-    // Debounced, so several changes in a row schedule once.
+    // Debounced, so several changes in a row schedule once. One rebuild at a time: a newer
+    // one waits for a rebuild that is already adding requests (so an older plan can't land
+    // after a newer one), and iOS is asked for time to finish if the app is left meanwhile.
     func refreshNotifications() {
         guard canPersist, !includeDemo else { return }
-        notificationTask?.cancel()
+        let previous = notificationTask
+        previous?.cancel()
         notificationTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            await previous?.value
             guard let self, !Task.isCancelled, self.canPersist else { return }
+            let background = UIApplication.shared.beginBackgroundTask(withName: "wahj.reminders")
             await NujaimaNotifications.reschedule(NotificationPlanner.plan(self.notificationSnapshot()))
+            UIApplication.shared.endBackgroundTask(background)
         }
     }
 

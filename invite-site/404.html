@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دعوة من وَهج · Wahj invite</title>
+<meta name="robots" content="noindex">
+<!-- Shown for https://xtvkyx.github.io/i/CODE when Wahj doesn't open the link itself
+     (Wahj not installed yet). With Wahj installed, iOS opens the app directly
+     (Universal Link, see .well-known/apple-app-site-association). No tracking, no cookies. -->
+<style>
+  :root { --bg:#33203F; --card:#4B2F5C; --field:#432A52; --accent:#F2B3E6; --on-accent:#33203F;
+          --text:#FFF4FD; --secondary:#E3C8EA; --border:#6A4A7C; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--text);
+         font-family:-apple-system, "SF Arabic", system-ui, sans-serif; display:flex; justify-content:center; }
+  main { width:100%; max-width:440px; padding:40px 24px; }
+  img.icon { width:96px; height:96px; border-radius:22px; display:block; margin:0 auto 20px; }
+  h1 { font-size:26px; margin:0 0 8px; text-align:center; }
+  p { color:var(--secondary); line-height:1.6; margin:0 0 12px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:24px; padding:20px; margin:20px 0; }
+  .label { font-size:14px; color:var(--secondary); margin-bottom:8px; }
+  .code { direction:ltr; text-align:center; font:600 20px ui-monospace, Menlo, monospace; letter-spacing:1px;
+          background:var(--field); border-radius:16px; padding:14px; word-break:break-all; }
+  button, a.button { display:block; width:100%; margin-top:12px; padding:15px; border-radius:999px; border:0;
+          font:700 17px inherit; font-family:inherit; text-align:center; text-decoration:none; cursor:pointer; }
+  .primary { background:var(--accent); color:var(--on-accent); }
+  .secondary { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+  ol { color:var(--secondary); line-height:1.8; padding-inline-start:22px; margin:0; }
+  .en { direction:ltr; text-align:left; margin-top:28px; padding-top:20px; border-top:1px solid var(--border); }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="/wahj-icon.png" alt="">
+
+  <section id="invite" class="hidden">
+    <h1>وصلتك دعوة في وَهج</h1>
+    <p style="text-align:center">صديقك يبيك تكملون عادة سوا وتضيئون نجمة مشتركة.</p>
+
+    <div class="card">
+      <div class="label">رمز الدعوة</div>
+      <div class="code" id="code"></div>
+      <button class="primary" id="copy">نسخ الرمز</button>
+      <a class="button secondary" id="open" href="#">فتح وَهج</a>
+    </div>
+
+    <div class="card">
+      <div class="label">طريقة الانضمام</div>
+      <ol>
+        <li>ثبّت وَهج على جوالك (التطبيق الحين في مرحلة التجربة، اطلب رابط التجربة من صديقك اللي دعاك).</li>
+        <li>افتح هذا الرابط مرة ثانية، أو افتح وَهج ← الأصدقاء ← «عندك رمز دعوة؟» والصق الرمز.</li>
+      </ol>
+    </div>
+
+    <div class="en">
+      <p><strong>You've been invited to Wahj.</strong> A friend wants to build a habit with you and light up a shared star.</p>
+      <ol>
+        <li>Install Wahj (it's in testing now: ask the friend who invited you for the test link).</li>
+        <li>Open this link again, or open Wahj → Friends → "Have an invite code?" and paste the code above.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="missing" class="hidden">
+    <h1>الصفحة غير موجودة</h1>
+    <p style="text-align:center">تأكد من الرابط اللي وصلك في رسالة الدعوة.</p>
+    <p class="en">This page doesn't exist. Check the link in your invite message.</p>
+  </section>
+</main>
+<script>
+  // /i/CODE → the code (the same 20-character alphabet the app uses; anything else is ignored).
+  var match = location.pathname.match(/^\/i\/([0-9A-Za-z]{20})\/?$/);
+  var code = match ? match[1].toUpperCase() : null;
+  if (code && /^[0-9ABCDEFGHJKMNPQRSTVWXYZ]{20}$/.test(code)) {
+    document.getElementById('invite').classList.remove('hidden');
+    var formatted = code.match(/.{1,5}/g).join('-');
+    document.getElementById('code').textContent = formatted;
+    document.getElementById('open').href = 'wahj://invite/' + code;
+    document.getElementById('copy').addEventListener('click', function () {
+      var button = this;
+      navigator.clipboard.writeText(formatted).then(function () {
+        button.textContent = 'تم النسخ';
+      });
+    });
+  } else {
+    document.getElementById('missing').classList.remove('hidden');
+  }
+</script>
+</body>
+</html>

@@ -50,6 +50,11 @@ enum InviteCode {
     static let lifetime: TimeInterval = 7 * 24 * 60 * 60
     // The old invite page's address; links shared before are still recognized.
     static let legacyWebHost = "wahj-ad44b.web.app"
+    // The invite web page (GitHub Pages, no Firebase). Its /.well-known/apple-app-site-association
+    // lets iOS open https://<webHost>/i/CODE straight in Wahj (Universal Link, tappable in
+    // WhatsApp); without Wahj the page shows the code and how to join. Must match
+    // the applinks: entry in Wahj.entitlements.
+    static let webHost = "xtvkyx.github.io"
 
     static func make() -> String {
         var bytes = [UInt8](repeating: 0, count: length)
@@ -77,13 +82,18 @@ enum InviteCode {
 
     static func appLink(for code: String) -> URL { URL(string: "wahj://invite/\(code)")! }
 
-    // wahj://invite/CODE (or an older https://wahj-ad44b.web.app/i/CODE link)
+    // The link that's shared: https://<webHost>/i/CODE
+    static func webLink(for code: String) -> URL { URL(string: "https://\(webHost)/i/\(code)")! }
+
+    // https://<webHost>/i/CODE, wahj://invite/CODE (invites sent before), or an older
+    // https://wahj-ad44b.web.app/i/CODE link
     static func from(url: URL) -> String? {
         let parts = url.pathComponents.filter { $0 != "/" }
         if url.scheme == "wahj", url.host == "invite" {
             return parts.first.flatMap(normalize)
         }
-        if url.scheme == "https", url.host == legacyWebHost || url.host == "wahj-ad44b.firebaseapp.com",
+        let webHosts = [webHost, legacyWebHost, "wahj-ad44b.firebaseapp.com"]
+        if url.scheme == "https", let host = url.host, webHosts.contains(host),
            parts.count == 2, parts[0] == "i" {
             return normalize(parts[1])
         }
@@ -566,7 +576,18 @@ final class JourneyService {
         }
 
         let result = try await privateDB.modifyRecords(saving: records + [share], deleting: [], savePolicy: .changedKeys)
-        for case .failure(let error) in result.saveResults.values { throw error }
+        let failures = result.saveResults.compactMap { id, saved -> (CKRecord.ID, Error)? in
+            if case .failure(let error) = saved { return (id, error) }
+            return nil
+        }
+        if let first = failures.first {
+            for (id, error) in failures {
+                journeyTrace("writeOwnZone: \(id.recordName) failed: \(Self.describe(error)) \(error.localizedDescription)")
+            }
+            // The zone saves all or nothing: records that were fine only report "atomic
+            // failure" (batchRequestFailed). Show the one that actually failed.
+            throw failures.first { ($0.1 as? CKError)?.code != .batchRequestFailed }?.1 ?? first.1
+        }
         if case .success(let saved as CKShare)? = result.saveResults[share.recordID] { share = saved }
 
         guard let url = share.url else { throw JourneyError.invalid }

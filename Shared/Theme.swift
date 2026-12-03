@@ -26,7 +26,8 @@ enum Theme {
 enum ColorTheme: String, CaseIterable, Sendable {
     case purple, navy
 
-    static let storageKey = "colorTheme"
+    // An immutable String (Sendable): safe to read from any thread, like `current` below.
+    nonisolated static let storageKey = "colorTheme"
 
     // The saved choice (UserDefaults is safe to read from any thread, e.g. while drawing).
     nonisolated static var current: ColorTheme {

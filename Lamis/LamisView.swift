@@ -111,7 +111,7 @@ struct LamisView: View {
 
     private func card(for habit: Habit) -> some View {
         HabitCard(habit: habit,
-                  onLog: { store.logOnce(habit) },
+                  onLog: { store.toggleDone(habit) },
                   // Starred habits slide to the top: animated only for this change.
                   onToggleFavorite: { withAnimation(.snappy(duration: 0.35)) { store.toggleFavorite(habit) } },
                   onEdit: { editingHabit = habit },
@@ -127,11 +127,6 @@ struct LamisView: View {
             .contextMenu {
                 Button("تعديل", systemImage: "pencil") {
                     editingHabit = habit
-                }
-                if habit.todayCount > 0 {
-                    Button("تراجع عن آخر مرة", systemImage: "arrow.uturn.backward") {
-                        store.undoOnce(habit)
-                    }
                 }
                 Button("حذف", systemImage: "trash", role: .destructive) {
                     deletingHabit = habit

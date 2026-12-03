@@ -92,12 +92,16 @@ final class InviteItem: NSObject, UIActivityItemSource {
 
     convenience init(invite: InviteSummary) {
         let star = StarProgress.names[min(max(invite.constellationIndex, 0), StarProgress.names.count - 1)]
+        // The code and how to use it first (works even if the link doesn't open Wahj),
+        // then the link (https: tappable in WhatsApp, opens Wahj directly).
         let text = String(localized: """
         تعال نكمل نجمة «\(star)» سوا في وَهج
         عادتنا: \(invite.habitTitle)
+
         رمز الدعوة: \(InviteCode.formatted(invite.code))
+        اضغط الرابط تحت، أو افتح وَهج ← الأصدقاء ← «عندك رمز دعوة؟» والصق الرمز.
         """)
-        self.init(text: text, url: InviteCode.appLink(for: invite.code))
+        self.init(text: text, url: InviteCode.webLink(for: invite.code))
     }
 
     func activityViewControllerPlaceholderItem(_ vc: UIActivityViewController) -> Any {

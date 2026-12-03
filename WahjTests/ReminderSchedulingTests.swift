@@ -128,6 +128,21 @@ struct ReminderSchedulingTests {
         #expect(items.count == 8 * 6)
     }
 
+    // Completing one habit removes only its own reminders for today; the others stay, and
+    // its reminders come back the next day.
+    @Test func completingOneHabitKeepsTheOthers() {
+        let water = habit("Water", timesPerDay: 8, at: 9, 30)
+        let read = habit("Read", timesPerDay: 2, at: 20, 30)
+        let before = plan([water, read], now: day(8))
+        let after = plan([water, read], now: day(8), doneToday: [water.id])
+        let isToday: (NotificationItem) -> Bool = { calendar.isDate($0.date, inSameDayAs: day(8)) }
+        #expect(reminders(after, for: water).filter(isToday).isEmpty)
+        #expect(reminders(after, for: read).filter(isToday).map(\.id)
+                == reminders(before, for: read).filter(isToday).map(\.id))
+        let tomorrow = reminders(after, for: water).filter { calendar.isDate($0.date, inSameDayAs: day(8, plusDays: 1)) }
+        #expect(tomorrow.count == 8)
+    }
+
     // Editing: the new plan has only the new times. reschedule() removes every pending
     // request with Wahj's prefix before adding these, so nothing from before stays.
     @Test func editingReplacesTheSchedule() {

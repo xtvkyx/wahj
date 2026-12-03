@@ -12,9 +12,10 @@ struct FriendsListView: View {
     @Environment(JourneyService.self) private var service
 
     @State private var pendingInvites: [InviteSummary] = []
-    @State private var shareInvite: InviteSummary?
     @State private var isInviting = false
     @State private var confirmLeave = false
+    // إدخال رمز دعوة وصلك من صديق (نفس صفحة «عندك رمز دعوة؟» في أول صفحة الأصدقاء)
+    @State private var isEnteringCode = false
     @State private var errorMessage: String?
 
     private var starName: String {
@@ -104,15 +105,13 @@ struct FriendsListView: View {
             service.refresh()
             await loadInvites()
         }
-        // نافذة المشاركة حقت ابل
-        .sheet(item: $shareInvite, onDismiss: { Task { await loadInvites() } }) { invite in
-            ShareSheet(items: [InviteItem(invite: invite)]) { _ in shareInvite = nil }
-                .presentationDetents([.medium, .large])
+        .sheet(isPresented: $isEnteringCode) {
+            InviteCodeEntryView(onJoined: { onSelectJourney($0) })
         }
         .confirmationDialog("مغادرة الرحلة؟", isPresented: $confirmLeave, titleVisibility: .visible) {
             Button("مغادرة الرحلة", role: .destructive) {
                 Task {
-                    do { try await service.leave(state.id) } catch { errorMessage = error.localizedDescription }
+                    do { try await service.leave(state.id) } catch { errorMessage = friendsErrorMessage(error) }
                 }
             }
         } message: {
@@ -143,6 +142,9 @@ struct FriendsListView: View {
                         Button(other.journey.habitTitle) { onSelectJourney(other.id) }
                     }
                     Divider()
+                }
+                Button("عندك رمز دعوة؟", systemImage: "envelope.open") {
+                    isEnteringCode = true
                 }
                 Button("مغادرة الرحلة", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
                     confirmLeave = true
@@ -255,7 +257,7 @@ struct FriendsListView: View {
         let waiting = !done && state.isWaitingToday(member.id)
         return Button {
             Task {
-                do { try await service.cheer(member.id, in: state.id) } catch { errorMessage = error.localizedDescription }
+                do { try await service.cheer(member.id, in: state.id) } catch { errorMessage = friendsErrorMessage(error) }
             }
         } label: {
             Image(systemName: done ? "hands.clap.fill" : "hands.clap")
@@ -280,7 +282,7 @@ struct FriendsListView: View {
                     .foregroundStyle(AppTheme.textSecondary)
             }
             Spacer()
-            Button("مشاركة") { shareInvite = invite }
+            Button("مشاركة") { share(invite) }
                 .font(.caption.bold())
                 .foregroundStyle(AppTheme.accent)
             Button("إلغاء") {
@@ -288,7 +290,7 @@ struct FriendsListView: View {
                     do {
                         try await service.revokeInvite(invite.code)
                         await loadInvites()
-                    } catch { errorMessage = error.localizedDescription }
+                    } catch { errorMessage = friendsErrorMessage(error) }
                 }
             }
             .font(.caption.bold())
@@ -306,10 +308,17 @@ struct FriendsListView: View {
         Task {
             defer { isInviting = false }
             do {
-                shareInvite = try await service.createInvite(for: state.id)
+                share(try await service.createInvite(for: state.id))
             } catch {
-                errorMessage = error.localizedDescription
+                errorMessage = friendsErrorMessage(error)
             }
+        }
+    }
+
+    // نافذة المشاركة حقت ابل (Lamis/SystemShare.swift)، وبعدها نحدّث قائمة الدعوات
+    private func share(_ invite: InviteSummary) {
+        SystemShare.present(items: [InviteItem(invite: invite)]) { _ in
+            Task { await loadInvites() }
         }
     }
 

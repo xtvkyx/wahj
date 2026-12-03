@@ -269,6 +269,7 @@
       }
     },
     "%@ من %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -285,6 +286,7 @@
       }
     },
     "%@ من %@ اليوم" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1022,6 +1024,16 @@
         }
       }
     },
+    "اختيار المدة من قائمة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the duration from a list"
+          }
+        }
+      }
+    },
     "اختيار وقت التذكير" : {
       "localizations" : {
         "en" : {
@@ -1679,12 +1691,32 @@
         }
       }
     },
+    "المدة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration"
+          }
+        }
+      }
+    },
     "المدة (أنت تحددها)" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Duration (You Choose)"
+          }
+        }
+      }
+    },
+    "المدة: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration: %@"
           }
         }
       }
@@ -1955,6 +1987,7 @@
       }
     },
     "تراجع عن آخر مرة" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2027,7 +2060,24 @@
         }
       }
     },
+    "تعال نكمل نجمة «%@» سوا في وَهج\nعادتنا: %@\n\nرمز الدعوة: %@\nاضغط الرابط تحت، أو افتح وَهج ← الأصدقاء ← «عندك رمز دعوة؟» والصق الرمز." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعال نكمل نجمة «%1$@» سوا في وَهج\nعادتنا: %2$@\n\nرمز الدعوة: %3$@\nاضغط الرابط تحت، أو افتح وَهج ← الأصدقاء ← «عندك رمز دعوة؟» والصق الرمز."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let’s complete the “%1$@” star together in Wahj\nOur habit: %2$@\n\nInvite code: %3$@\nTap the link below, or open Wahj → Friends → “Have an invite code?” and paste the code."
+          }
+        }
+      }
+    },
     "تعال نكمل نجمة «%@» سوا في وَهج\nعادتنا: %@\nرمز الدعوة: %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3429,6 +3479,16 @@
         }
       }
     },
+    "لم يتم" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not done"
+          }
+        }
+      }
+    },
     "ليست اليوم" : {
       "localizations" : {
         "en" : {
@@ -4222,32 +4282,72 @@
         }
       }
     },
-    "المدة" : {
+    "صار خطأ، حاول مرة ثانية." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Duration"
+            "value" : "Something went wrong. Please try again."
           }
         }
       }
     },
-    "المدة: %@" : {
+    "ما فيه اتصال بالإنترنت. تأكد من الاتصال وحاول مرة ثانية." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Duration: %@"
+            "value" : "No internet connection. Check your connection and try again."
           }
         }
       }
     },
-    "اختيار المدة من قائمة" : {
+    "مساحة iCloud ممتلئة. فضّي مساحة من إعدادات الجوال وحاول مرة ثانية." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pick the duration from a list"
+            "value" : "Your iCloud storage is full. Free up space in Settings and try again."
+          }
+        }
+      }
+    },
+    "خدمة iCloud مشغولة الحين. حاول بعد شوي." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud is busy right now. Please try again in a moment."
+          }
+        }
+      }
+    },
+    "الدعوة أو الرحلة ما عادت موجودة." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This invite or journey no longer exists."
+          }
+        }
+      }
+    },
+    "ما عندك صلاحية لهذي الرحلة." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don't have access to this journey."
+          }
+        }
+      }
+    },
+    "صار خطأ في iCloud (رمز %lld). حاول مرة ثانية." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An iCloud error occurred (code %lld). Please try again."
           }
         }
       }

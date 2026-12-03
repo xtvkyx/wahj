@@ -1,7 +1,8 @@
 import SwiftUI
 
-// One habit: a ring button on the right that fills with each tap
-// (the icon turns pink when today's goal is reached), and a favorite star on the left.
+// One habit: a ring button on the right (one tap completes today; the ring fills and the
+// icon turns pink), and a favorite star on the left. The habit's times per day only set how
+// many reminders it sends; it never changes how the habit is completed.
 struct HabitCard: View {
     var habit: Habit
     var onLog: () -> Void
@@ -11,7 +12,7 @@ struct HabitCard: View {
     var onDelete: (() -> Void)? = nil
 
     private var isDone: Bool { habit.isDoneToday || habit.isFinished }
-    private var ringProgress: Double { habit.isFinished ? 1 : habit.todayProgress }
+    private var ringProgress: Double { isDone ? 1 : 0 }
 
     var body: some View {
         HStack(spacing: 14) {
@@ -23,19 +24,12 @@ struct HabitCard: View {
                     .foregroundStyle(AppTheme.text)
                     .strikethrough(habit.isDoneToday, color: Theme.pink)
 
-                // Today: streak and today's count (e.g. water 7 of 15).
-                if !habit.isFinished && (habit.streak > 0 || habit.dailyGoal > 1) {
-                    HStack(spacing: 10) {
-                        if habit.streak > 0 {
-                            Label("\(arabicNumber(habit.streak)) أيام", systemImage: "flame.fill")
-                                .labelStyle(StreakLabelStyle())
-                        }
-                        if habit.dailyGoal > 1 {
-                            Text("\(arabicNumber(habit.todayCount)) من \(arabicNumber(habit.dailyGoal)) اليوم")
-                        }
-                    }
-                    .font(.caption)
-                    .foregroundStyle(AppTheme.text.opacity(0.7))
+                // Today: the streak.
+                if !habit.isFinished && habit.streak > 0 {
+                    Label("\(arabicNumber(habit.streak)) أيام", systemImage: "flame.fill")
+                        .labelStyle(StreakLabelStyle())
+                        .font(.caption)
+                        .foregroundStyle(AppTheme.text.opacity(0.7))
                 }
 
                 journeyRow
@@ -104,11 +98,11 @@ struct HabitCard: View {
             : String(localized: "\(arabicNumber(habit.completedDays)) من \(arabicNumber(habit.durationDays)) يوم"))
     }
 
-    // Each tap adds one; when the ring is full the icon turns pink.
-    // Taps are ignored (not passed to the card) when the habit can't be logged.
+    // One tap completes today, like on the home page; tapping a completed habit undoes
+    // today. Taps are ignored (not passed to the card) when today can't change.
     private var ringButton: some View {
         Button {
-            if habit.canLogToday { onLog() }
+            if habit.isDoneToday || habit.canLogToday { onLog() }
         } label: {
             ZStack {
                 Circle()
@@ -122,11 +116,11 @@ struct HabitCard: View {
                     .foregroundStyle(isDone ? Theme.pink : AppTheme.text)
             }
             .frame(width: 58, height: 58)
-            .animation(.snappy, value: habit.todayCount)
+            .animation(.snappy, value: isDone)
         }
-        .sensoryFeedback(.increase, trigger: habit.todayCount)
+        .sensoryFeedback(.increase, trigger: habit.isDoneToday) { _, done in done }
         .accessibilityLabel(habit.name)
-        .accessibilityValue(isDone ? String(localized: "تم") : String(localized: "\(arabicNumber(habit.todayCount)) من \(arabicNumber(habit.dailyGoal))"))
+        .accessibilityValue(isDone ? String(localized: "تم") : String(localized: "لم يتم"))
     }
 }
 

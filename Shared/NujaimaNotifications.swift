@@ -204,15 +204,18 @@ enum NotificationCopy {
 // MARK: - Scheduling
 
 enum NujaimaNotifications {
-    // Replaces every pending Wahj notification with a fresh plan.
+    // Replaces every pending Wahj notification with a fresh plan. The new requests are built
+    // first, then swapped in: a request with the same id replaces the old one in place and
+    // only ids that are no longer planned are removed, so there's never a moment with nothing
+    // scheduled (e.g. if the app is suspended halfway through).
     static func reschedule(_ items: [NotificationItem]) async {
         let center = UNUserNotificationCenter.current()
-        let pending = await center.pendingNotificationRequests()
-        let old = pending.map(\.identifier).filter { $0.hasPrefix(NotificationPlanner.idPrefix) }
-        center.removePendingNotificationRequests(withIdentifiers: old)
-        guard !items.isEmpty, await isAllowed(center) else { return }
+        guard !items.isEmpty, await isAllowed(center) else {
+            await cancelAll()
+            return
+        }
 
-        for item in items {
+        let requests = items.map { item -> UNNotificationRequest in
             let content = UNMutableNotificationContent()
             content.title = item.title
             content.body = item.body
@@ -222,9 +225,16 @@ enum NujaimaNotifications {
             if let attachment = attachment(for: item) { content.attachments = [attachment] }
 
             let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: item.date)
-            let request = UNNotificationRequest(
+            return UNNotificationRequest(
                 identifier: item.id, content: content,
                 trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false))
+        }
+
+        let planned = Set(items.map(\.id))
+        let stale = await center.pendingNotificationRequests().map(\.identifier)
+            .filter { $0.hasPrefix(NotificationPlanner.idPrefix) && !planned.contains($0) }
+        center.removePendingNotificationRequests(withIdentifiers: stale)
+        for request in requests {
             try? await center.add(request)
         }
     }

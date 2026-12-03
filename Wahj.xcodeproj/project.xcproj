@@ -89,6 +89,9 @@
       "product": "Products/WahjTests.xctest",
       "product-type": "bundle.unit-test",
       "test-host-target": "Wahj",
+      "dependencies": [
+        "Wahj",
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",

@@ -7,7 +7,9 @@
 //
 
 import Foundation
+import LinkPresentation
 import Testing
+import UIKit
 @testable import Wahj
 
 @MainActor
@@ -35,6 +37,26 @@ struct InviteLinkTests {
         #expect(InviteCode.from(url: URL(string: "http://\(InviteCode.webHost)/i/\(code)")!) == nil)
         #expect(InviteCode.from(url: URL(string: "https://\(InviteCode.webHost)/x/\(code)")!) == nil)
         #expect(InviteCode.from(url: URL(string: "https://\(InviteCode.webHost)/i/SHORT")!) == nil)
+    }
+
+    // What's really sent (Copy, WhatsApp, Messages…) and the share sheet's preview both use
+    // the https link, never wahj://; the preview has a title and Wahj's icon.
+    @Test func sharedContentAndPreviewUseHTTPS() {
+        let invite = InviteSummary(code: code, journeyId: "J", inviterUid: "U", inviterName: "Lamis",
+                                   habitTitle: "Water", habitIcon: "drop", habitDays: Array(0...6),
+                                   constellationIndex: 0, expiresAt: .now.addingTimeInterval(3600), revoked: false)
+        let item = InviteItem(invite: invite)
+        let sheet = UIActivityViewController(activityItems: [item], applicationActivities: nil)
+        for activity: UIActivity.ActivityType? in [.copyToPasteboard, .message, nil] {
+            let sent = item.activityViewController(sheet, itemForActivityType: activity) as? String
+            #expect(sent?.contains(InviteCode.webLink(for: code).absoluteString) == true)
+            #expect(sent?.contains("wahj://") == false)
+        }
+        let preview = item.activityViewControllerLinkMetadata(sheet)
+        #expect(preview?.originalURL?.scheme == "https")
+        #expect(preview?.title?.isEmpty == false)
+        #expect(preview?.iconProvider != nil)
+        #expect(UIImage(named: "InviteIcon") != nil)
     }
 
     // The message has the code and the instructions, then the https link.

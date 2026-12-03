@@ -296,6 +296,8 @@ final class JourneyService {
     @ObservationIgnored private var deferredRefresh: Task<Void, Never>?
     // Members' share links that failed to open: not tried again before this time.
     @ObservationIgnored private var linkRetryAfter: [String: Date] = [:]
+    // Journeys created or joined on this device just now (journeyId -> when), see load().
+    @ObservationIgnored private var justSaved: [String: Date] = [:]
 
     @ObservationIgnored private lazy var container = CKContainer(identifier: PersonalStore.cloudContainerID)
     private var privateDB: CKDatabase { container.privateCloudDatabase }
@@ -359,6 +361,7 @@ final class JourneyService {
         needsAnotherRefresh = false
         throttle = CloudThrottle()
         linkRetryAfter = [:]
+        justSaved = [:]
         mine = [:]; friends = [:]
         states = []
         syncError = nil
@@ -412,6 +415,18 @@ final class JourneyService {
             for zone in try await privateDB.allRecordZones() {
                 guard let journeyId = JourneyRecords.journeyID(fromZone: zone.zoneID.zoneName) else { continue }
                 mineNow[journeyId] = parse(try await records(in: zone.zoneID, of: privateDB), owner: accountID ?? "")
+            }
+            // Just created or joined here: iCloud can briefly return the new journey without its
+            // records (or not at all). Keep this device's copy for a couple of minutes instead of
+            // dropping it, which flashed the empty Friends page until the next refresh.
+            for (journeyId, savedAt) in justSaved {
+                if mineNow[journeyId]?.member != nil {
+                    justSaved[journeyId] = nil          // iCloud has it now
+                } else if Date.now.timeIntervalSince(savedAt) < 120, let local = mine[journeyId] {
+                    mineNow[journeyId] = local
+                } else {
+                    justSaved[journeyId] = nil
+                }
             }
             let joined = mineNow.filter { $0.value.member?.active == true }.map(\.key)
 
@@ -717,6 +732,7 @@ final class JourneyService {
         journeyTrace("createJourney: done")
 
         mine[journeyId] = MemberZone(journey: journey, member: member)
+        justSaved[journeyId] = .now
         publish()
         store?.linkHabit(habit.id, toJourney: journeyId)
         refresh(userInitiated: true)
@@ -858,6 +874,7 @@ final class JourneyService {
 
         await acceptNewMembers(of: journeyId)
         mine[journeyId] = MemberZone(journey: journey, member: member)
+        justSaved[journeyId] = .now
         publish()
         if store?.habit(forJourney: journeyId) == nil {
             store?.addSharedHabit(title: invite.habitTitle, icon: invite.habitIcon,

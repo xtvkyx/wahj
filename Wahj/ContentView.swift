@@ -75,7 +75,13 @@ struct ContentView: View {
             accountID = owner
         }
         // Friends use the device's iCloud account (nil without iCloud: Friends asks to sign in to iCloud).
-        journeyService.activate(account: await AppIdentity.iCloudRecordName(), store: habitStore)
+        // A temporary failure (offline, iCloud busy) keeps Friends as they are: turning them off
+        // cleared the journeys and showed the empty Friends page until the next check.
+        switch await AppIdentity.iCloudAccount() {
+        case .signedIn(let name): journeyService.activate(account: name, store: habitStore)
+        case .none: journeyService.activate(account: nil, store: habitStore)
+        case .unknown: break
+        }
         signedIn = true
         checkingSession = false
     }

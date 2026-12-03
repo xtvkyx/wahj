@@ -76,6 +76,27 @@ enum AppIdentity {
     // The iCloud account on the device, for CloudKit (Friends). Right after the device
     // starts, iCloud can answer "not determined yet"; that's retried for a few seconds
     // instead of being treated as "no iCloud".
+    // The device's iCloud account for Friends, telling "no account" apart from "couldn't tell
+    // right now" (offline, iCloud busy / HTTP 429, account still loading). Only "none" should
+    // turn Friends off; a temporary failure must keep the journeys on screen.
+    enum ICloudAccount: Equatable { case signedIn(String), none, unknown }
+
+    static func iCloudAccount() async -> ICloudAccount {
+        let container = CKContainer(identifier: PersonalStore.cloudContainerID)
+        for attempt in 0..<5 {
+            switch try? await container.accountStatus() {
+            case .available?:
+                if let name = try? await container.userRecordID().recordName { return .signedIn(name) }
+                return .unknown
+            case .noAccount?, .restricted?:
+                return .none
+            default:
+                if attempt < 4 { try? await Task.sleep(for: .seconds(1)) }
+            }
+        }
+        return .unknown
+    }
+
     static func iCloudRecordName() async -> String? {
         let container = CKContainer(identifier: PersonalStore.cloudContainerID)
         for attempt in 0..<5 {

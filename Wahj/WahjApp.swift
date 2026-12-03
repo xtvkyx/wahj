@@ -30,10 +30,12 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         // next time the app is opened. Only for someone signed in to Wahj.
         guard await AppIdentity.signedInOwner() != nil,
               let iCloudName = await AppIdentity.iCloudRecordName() else { return .noData }
+        // The service keeps its store weakly: hold this one until the refresh is done.
+        let store = HabitStore()
         let service = JourneyService()
-        service.activate(account: iCloudName, store: HabitStore())
+        service.activate(account: iCloudName, store: store)
         await service.refreshNow()
-        service.activate(account: nil, store: HabitStore())
+        service.activate(account: nil, store: store)
         return .newData
     }
 }

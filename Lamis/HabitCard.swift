@@ -26,7 +26,7 @@ struct HabitCard: View {
 
                 // Today: the streak.
                 if !habit.isFinished && habit.streak > 0 {
-                    Label("\(arabicNumber(habit.streak)) أيام", systemImage: "flame.fill")
+                    Label(dayCountText(habit.streak), systemImage: "flame.fill")
                         .labelStyle(StreakLabelStyle())
                         .font(.caption)
                         .foregroundStyle(AppTheme.text.opacity(0.7))

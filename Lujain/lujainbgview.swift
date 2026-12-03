@@ -69,7 +69,7 @@ struct HomeView: View {
             id: DayKey.key(for: date),
             weekdaySymbol: dayLetters[dayIndex],
             dayNumber: arabicNumber(calendar.component(.day, from: date)),
-            greeting: displayName.isEmpty ? greeting : String(localized: "\(greeting)، \(displayName)"),
+            greeting: displayName.isEmpty ? greeting : String(localized: "\(greeting) يا \(displayName)"),
             dateText: date.formatted(
                 .dateTime.weekday(.wide).day().month(.wide).locale(appLocale)
             ),
@@ -220,7 +220,7 @@ struct DashboardHeader: View {
 
             HStack(spacing: 6) {
                 Image(systemName: "flame.fill")
-                Text("\(streakDays) أيام متتالية")
+                Text(streakDaysText(streakDays))   // Lamis/DayCountText.swift
                     .font(.subheadline)
             }
             .foregroundStyle(AppTheme.points)

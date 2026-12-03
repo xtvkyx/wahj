@@ -281,6 +281,8 @@ final class JourneyService {
 
     // The service in use, for iCloud pushes that arrive through the app delegate.
     @ObservationIgnored static weak var active: JourneyService?
+    // The silent-push subscription for friends' changes (see AppDelegate).
+    nonisolated static let friendsSubscriptionID = "wahj-friends-changes"
 
     @ObservationIgnored private weak var store: HabitStore?
     @ObservationIgnored fileprivate var mine: [String: MemberZone] = [:]               // journeyId -> my zone
@@ -289,6 +291,11 @@ final class JourneyService {
     @ObservationIgnored private var pollTask: Task<Void, Never>?
     @ObservationIgnored private var needsAnotherRefresh = false
     @ObservationIgnored private var generation = 0
+    // iCloud's "retry after" and the spacing of full refreshes (Lamis/CloudThrottle.swift).
+    @ObservationIgnored private var throttle = CloudThrottle()
+    @ObservationIgnored private var deferredRefresh: Task<Void, Never>?
+    // Members' share links that failed to open: not tried again before this time.
+    @ObservationIgnored private var linkRetryAfter: [String: Date] = [:]
 
     @ObservationIgnored private lazy var container = CKContainer(identifier: PersonalStore.cloudContainerID)
     private var privateDB: CKDatabase { container.privateCloudDatabase }
@@ -348,17 +355,28 @@ final class JourneyService {
         generation += 1
         refreshTask?.cancel(); refreshTask = nil
         pollTask?.cancel(); pollTask = nil
+        deferredRefresh?.cancel(); deferredRefresh = nil
         needsAnotherRefresh = false
+        throttle = CloudThrottle()
+        linkRetryAfter = [:]
         mine = [:]; friends = [:]
         states = []
         syncError = nil
     }
 
     // Fetches everything again: the user's own zones, new members, and friends' zones.
-    // Calls made while a refresh is running are merged into one more refresh.
-    func refresh() {
+    // Calls made while a refresh is running are merged into one more refresh. While iCloud
+    // asks to wait (HTTP 429), or if a full refresh ran in the last few seconds, it runs
+    // once later instead (`userInitiated`: right after the person's own action, no spacing).
+    func refresh(userInitiated: Bool = false) {
         guard accountID != nil else { return }
         guard refreshTask == nil else { needsAnotherRefresh = true; return }
+        let start = throttle.nextRefresh(userInitiated: userInitiated)
+        guard start <= .now else {
+            scheduleRefresh(at: start)
+            return
+        }
+        deferredRefresh?.cancel(); deferredRefresh = nil
         let generation = generation
         refreshTask = Task {
             await load(generation: generation)
@@ -368,6 +386,17 @@ final class JourneyService {
                 needsAnotherRefresh = false
                 refresh()
             }
+        }
+    }
+
+    private func scheduleRefresh(at date: Date) {
+        guard deferredRefresh == nil else { return }   // one waiting refresh is enough
+        let generation = generation
+        deferredRefresh = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(max(0, date.timeIntervalSinceNow)))
+            guard let self, !Task.isCancelled, generation == self.generation else { return }
+            self.deferredRefresh = nil
+            self.refresh(userInitiated: true)   // the spacing has passed; the wait still applies
         }
     }
 
@@ -405,9 +434,41 @@ final class JourneyService {
             await deliverCheers()
             journeyTrace("refresh:\(joined.count) journeys, \(friendsNow.values.map(\.count).reduce(0, +)) friend zones")
             await reconcile()
+            throttle.refreshed()
         } catch {
+            throttle.refreshed()
             journeyTrace("refresh failed: \(Self.describe(error))")
-            if generation == self.generation { syncError = error.localizedDescription }
+            guard generation == self.generation else { return }
+            syncError = friendsErrorMessage(error)
+            // Rate limited: one refresh after the time iCloud asked for, not before.
+            if throttle.record(error) {
+                journeyTrace("rate limited: next refresh in \(Int(throttle.remainingWait().rounded(.up))) s")
+                scheduleRefresh(at: throttle.nextRefresh(userInitiated: true))
+            }
+        }
+    }
+
+    // For the person's own actions (opening or sending an invite): if iCloud asks to wait a
+    // little (HTTP 429 / busy), wait that long once and try again, instead of failing. A
+    // refused request was not performed, and the retry saves the same record IDs, so it can
+    // never create a second invitation.
+    private func afterServerWait<T>(_ operation: () async throws -> T) async throws -> T {
+        let pending = throttle.remainingWait()
+        if pending > 0 {
+            guard pending <= CloudThrottle.maximumActionWait else {
+                throw CKError(.requestRateLimited, userInfo: [CKErrorRetryAfterKey: pending])
+            }
+            journeyTrace("rate limited: waiting \(Int(pending.rounded(.up))) s before the request")
+            try await Task.sleep(for: .seconds(pending))
+        }
+        do {
+            return try await operation()
+        } catch {
+            guard throttle.record(error), let wait = CloudThrottle.retryAfter(error),
+                  wait <= CloudThrottle.maximumActionWait else { throw error }
+            journeyTrace("rate limited: waiting \(Int(wait.rounded(.up))) s, then one retry")
+            try await Task.sleep(for: .seconds(wait))
+            return try await operation()
         }
     }
 
@@ -543,6 +604,8 @@ final class JourneyService {
         var opened = Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
         for link in links where !isMe(link.creatorUserRecordID) {
             guard let text = link["shareURL"] as? String, !opened.contains(text), let url = URL(string: text) else { continue }
+            if let notBefore = linkRetryAfter[text], notBefore > .now { continue }
+            if throttle.isBlocked() { break }
             do {
                 let metadata = try await container.shareMetadata(for: url)
                 if metadata.participantRole != .owner {
@@ -552,9 +615,16 @@ final class JourneyService {
                 journeyTrace("opened a member zone of \(journeyId)")
             } catch {
                 journeyTrace("open member zone failed: \(Self.describe(error))")
+                // Tried again later, not on every refresh (at least as late as iCloud asks).
+                throttle.record(error)
+                linkRetryAfter[text] = max(Date.now.addingTimeInterval(10 * 60),
+                                           Date.now.addingTimeInterval(throttle.remainingWait()))
             }
         }
-        UserDefaults.standard.set(Array(opened), forKey: key)
+        // Written only when it changed (each write also notifies the settings sync).
+        if opened != Set(UserDefaults.standard.stringArray(forKey: key) ?? []) {
+            UserDefaults.standard.set(Array(opened), forKey: key)
+        }
     }
 
     // MARK: Writing the user's own zone
@@ -563,7 +633,7 @@ final class JourneyService {
     // and publishes the share link. Returns nothing; the records are saved in `records`.
     private func writeOwnZone(journeyId: String, records: [CKRecord], title: String) async throws {
         let zoneID = zoneID(journeyId)
-        _ = try await privateDB.modifyRecordZones(saving: [CKRecordZone(zoneID: zoneID)], deleting: [])
+        _ = try await afterServerWait { try await privateDB.modifyRecordZones(saving: [CKRecordZone(zoneID: zoneID)], deleting: []) }
 
         let shareID = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: zoneID)
         var share: CKShare
@@ -575,7 +645,9 @@ final class JourneyService {
             share[CKShare.SystemFieldKey.title] = title
         }
 
-        let result = try await privateDB.modifyRecords(saving: records + [share], deleting: [], savePolicy: .changedKeys)
+        let result = try await afterServerWait {
+            try await privateDB.modifyRecords(saving: records + [share], deleting: [], savePolicy: .changedKeys)
+        }
         let failures = result.saveResults.compactMap { id, saved -> (CKRecord.ID, Error)? in
             if case .failure(let error) = saved { return (id, error) }
             return nil
@@ -647,7 +719,7 @@ final class JourneyService {
         mine[journeyId] = MemberZone(journey: journey, member: member)
         publish()
         store?.linkHabit(habit.id, toJourney: journeyId)
-        refresh()
+        refresh(userInitiated: true)
         return journeyId
     }
 
@@ -675,7 +747,9 @@ final class JourneyService {
         shared["constellationIndex"] = invite.constellationIndex
         shared["expiresAt"] = expires
         shared["revoked"] = false
-        let saved = try await publicDB.modifyRecords(saving: [shared], deleting: [], savePolicy: .ifServerRecordUnchanged)
+        let saved = try await afterServerWait {
+            try await publicDB.modifyRecords(saving: [shared], deleting: [], savePolicy: .ifServerRecordUnchanged)
+        }
         if case .failure(let error)? = saved.saveResults[shared.recordID] { throw error }
 
         // The user's own copy, to list and cancel it later on any of their devices.
@@ -684,7 +758,7 @@ final class JourneyService {
         own["code"] = code
         own["expiresAt"] = expires
         own["revoked"] = false
-        _ = try await privateDB.modifyRecords(saving: [own], deleting: [], savePolicy: .changedKeys)
+        _ = try await afterServerWait { try await privateDB.modifyRecords(saving: [own], deleting: [], savePolicy: .changedKeys) }
         mine[journeyId]?.invites.append(invite)
         return invite
     }
@@ -728,7 +802,7 @@ final class JourneyService {
         journeyTrace("lookup invite")
         let invite: InviteSummary
         do {
-            let record = try await publicDB.record(for: JourneyRecords.publicInviteID(code))
+            let record = try await afterServerWait { try await publicDB.record(for: JourneyRecords.publicInviteID(code)) }
             guard let parsed = Self.invite(from: record, code: code) else { return .invalid }
             invite = parsed
         } catch let error as CKError where error.code == .unknownItem {
@@ -789,7 +863,7 @@ final class JourneyService {
             store?.addSharedHabit(title: invite.habitTitle, icon: invite.habitIcon,
                                   days: Set(invite.habitDays), journeyID: journeyId)
         }
-        refresh()
+        refresh(userInitiated: true)
         return .joined(journeyId: journeyId)
     }
 
@@ -949,7 +1023,7 @@ final class JourneyService {
         if !joined.isEmpty {
             _ = try await sharedDB.modifyRecordZones(saving: [], deleting: joined.map(\.zoneID))
         }
-        _ = try? await sharedDB.modifySubscriptions(saving: [], deleting: ["wahj-friends-changes"])
+        _ = try? await sharedDB.modifySubscriptions(saving: [], deleting: [Self.friendsSubscriptionID])
         for key in ["journeys.opened.", "journeys.cheersSeen.", "journeys.subscribed.", "journeys.pendingDeletions."] {
             UserDefaults.standard.removeObject(forKey: key + me)
         }
@@ -1010,7 +1084,8 @@ final class JourneyService {
     fileprivate func takeNewCheers() -> [(id: String, from: String, habit: String)] {
         guard let me = accountID else { return [] }
         let key = "journeys.cheersSeen.\(me)"
-        var seen = Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
+        let wasSeen = Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
+        var seen = wasSeen
         var fresh: [(id: String, from: String, habit: String)] = []
         for (journeyId, zones) in friends {
             let habit = state(for: journeyId)?.journey.habitTitle ?? ""
@@ -1024,7 +1099,8 @@ final class JourneyService {
                 }
             }
         }
-        UserDefaults.standard.set(Array(seen), forKey: key)
+        // Written only when it changed (each write also notifies the settings sync).
+        if seen != wasSeen { UserDefaults.standard.set(Array(seen), forKey: key) }
         return fresh
     }
 
@@ -1034,7 +1110,7 @@ final class JourneyService {
         guard let me = accountID else { return }
         let key = "journeys.subscribed.\(me)"
         guard !UserDefaults.standard.bool(forKey: key) else { return }
-        let subscription = CKDatabaseSubscription(subscriptionID: "wahj-friends-changes")
+        let subscription = CKDatabaseSubscription(subscriptionID: Self.friendsSubscriptionID)
         let info = CKSubscription.NotificationInfo()
         info.shouldSendContentAvailable = true
         subscription.notificationInfo = info

@@ -328,6 +328,22 @@
         }
       }
     },
+    "%@ يا %@" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ يا %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
     "%@ يشجعك في «%@». كمّلوا نجمتكم سوا!" : {
       "localizations" : {
         "en" : {
@@ -359,6 +375,7 @@
       }
     },
     "%@، %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1478,6 +1495,16 @@
         }
       }
     },
+    "الدعوة أو الرحلة ما عادت موجودة." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This invite or journey no longer exists."
+          }
+        }
+      }
+    },
     "الدعوة غير صحيحة" : {
       "localizations" : {
         "en" : {
@@ -2529,6 +2556,26 @@
         }
       }
     },
+    "خدمة iCloud مشغولة الحين. حاول بعد %@ ثانية." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud is busy right now. Please try again in %@ seconds."
+          }
+        }
+      }
+    },
+    "خدمة iCloud مشغولة الحين. حاول بعد شوي." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud is busy right now. Please try again in a moment."
+          }
+        }
+      }
+    },
     "خطوة صغيرة اليوم، نجمة أنور بكرة، يلا «%@»" : {
       "localizations" : {
         "en" : {
@@ -2900,6 +2947,16 @@
         }
       }
     },
+    "صار خطأ في iCloud (رمز %lld). حاول مرة ثانية." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An iCloud error occurred (code %lld). Please try again."
+          }
+        }
+      }
+    },
     "صار خطأ في الدخول، نحاول مرة ثانية؟" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2917,6 +2974,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Something went wrong with Apple. Try again?"
+          }
+        }
+      }
+    },
+    "صار خطأ، حاول مرة ثانية." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something went wrong. Please try again."
           }
         }
       }
@@ -3570,6 +3637,26 @@
         }
       }
     },
+    "ما عندك صلاحية لهذي الرحلة." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don't have access to this journey."
+          }
+        }
+      }
+    },
+    "ما فيه اتصال بالإنترنت. تأكد من الاتصال وحاول مرة ثانية." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No internet connection. Check your connection and try again."
+          }
+        }
+      }
+    },
     "ما فيه عادات مستحقة اليوم" : {
       "localizations" : {
         "en" : {
@@ -3708,6 +3795,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Good evening%@"
+          }
+        }
+      }
+    },
+    "مساحة iCloud ممتلئة. فضّي مساحة من إعدادات الجوال وحاول مرة ثانية." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your iCloud storage is full. Free up space in Settings and try again."
           }
         }
       }
@@ -4278,76 +4375,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Daily"
-          }
-        }
-      }
-    },
-    "صار خطأ، حاول مرة ثانية." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Something went wrong. Please try again."
-          }
-        }
-      }
-    },
-    "ما فيه اتصال بالإنترنت. تأكد من الاتصال وحاول مرة ثانية." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No internet connection. Check your connection and try again."
-          }
-        }
-      }
-    },
-    "مساحة iCloud ممتلئة. فضّي مساحة من إعدادات الجوال وحاول مرة ثانية." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your iCloud storage is full. Free up space in Settings and try again."
-          }
-        }
-      }
-    },
-    "خدمة iCloud مشغولة الحين. حاول بعد شوي." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud is busy right now. Please try again in a moment."
-          }
-        }
-      }
-    },
-    "الدعوة أو الرحلة ما عادت موجودة." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This invite or journey no longer exists."
-          }
-        }
-      }
-    },
-    "ما عندك صلاحية لهذي الرحلة." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You don't have access to this journey."
-          }
-        }
-      }
-    },
-    "صار خطأ في iCloud (رمز %lld). حاول مرة ثانية." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "An iCloud error occurred (code %lld). Please try again."
           }
         }
       }

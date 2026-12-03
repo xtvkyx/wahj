@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import CloudKit
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(
@@ -13,11 +14,15 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     }
 
     // A silent iCloud push: fetch friends' changes (new encouragement shows a notification).
+    // Only pushes from the Friends subscription: SwiftData's pushes for personal sync (any
+    // change in the private database) are handled by SwiftData and need no Friends refresh.
     nonisolated func application(
         _ application: UIApplication,
         didReceiveRemoteNotification userInfo: [AnyHashable: Any]
     ) async -> UIBackgroundFetchResult {
-        await Self.refreshFriends()
+        let subscriptionID = CKNotification(fromRemoteNotificationDictionary: userInfo)?.subscriptionID
+        guard CloudThrottle.isFriendsPush(subscriptionID: subscriptionID) else { return .noData }
+        return await Self.refreshFriends()
     }
 
     private static func refreshFriends() async -> UIBackgroundFetchResult {

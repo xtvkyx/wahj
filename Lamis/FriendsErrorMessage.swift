@@ -31,6 +31,11 @@ func friendsErrorMessage(_ error: Error) -> String {
     case .quotaExceeded:
         return String(localized: "مساحة iCloud ممتلئة. فضّي مساحة من إعدادات الجوال وحاول مرة ثانية.")
     case .serviceUnavailable, .requestRateLimited, .zoneBusy:
+        // iCloud says how long to wait (HTTP 429): tell the person, rounded up.
+        if let wait = cloud.retryAfterSeconds, wait > 0 {
+            let seconds = Int(wait.rounded(.up))
+            return String(localized: "خدمة iCloud مشغولة الحين. حاول بعد \(arabicNumber(seconds)) ثانية.")
+        }
         return String(localized: "خدمة iCloud مشغولة الحين. حاول بعد شوي.")
     case .unknownItem:
         return String(localized: "الدعوة أو الرحلة ما عادت موجودة.")

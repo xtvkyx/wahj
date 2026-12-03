@@ -253,7 +253,8 @@ struct OnboardingView: View {
                 TextField("اكتب اسمك", text: $name)
                     .font(.body)
                     .foregroundStyle(IntroColors.secondary)
-                    .multilineTextAlignment(.trailing)
+                    // Follows the language: right in Arabic, left in English.
+                    .multilineTextAlignment(.leading)
                     .textContentType(.givenName)
                     .submitLabel(.done)
                     .focused($nameFocused)

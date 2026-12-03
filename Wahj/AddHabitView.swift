@@ -393,6 +393,9 @@ struct AddHabitView: View {
                 .accessibilityLabel("إنقاص عدد المرات")
             }
             .buttonStyle(.plain)
+            // + on the right and − on the left in both languages (the Arabic design and the
+            // usual English stepper); the buttons are listed + first, so the row is laid out RTL.
+            .environment(\.layoutDirection, .rightToLeft)
             .padding(.horizontal, 14)
             .frame(height: 56)
             .background(
@@ -439,6 +442,7 @@ struct AddHabitView: View {
                     }
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
+                    .environment(\.layoutDirection, appLayoutDirection)   // number, then the wheel icon
                 }
                 .accessibilityLabel(String(localized: "المدة: \(daysText(duration))"))
                 .accessibilityHint("اختيار المدة من قائمة")
@@ -460,6 +464,9 @@ struct AddHabitView: View {
                 .accessibilityLabel("تقليل المدة يومًا")
             }
             .buttonStyle(.plain)
+            // + on the right and − on the left in both languages (the Arabic design and the
+            // usual English stepper); the buttons are listed + first, so the row is laid out RTL.
+            .environment(\.layoutDirection, .rightToLeft)
             .padding(.horizontal, 14)
             .frame(height: 56)
             .background(

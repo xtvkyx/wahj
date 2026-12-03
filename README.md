@@ -1,8 +1,8 @@
-<div align="center">
+ <div align="center">
 
 <img src="docs/app-icon.png" width="140" alt="Wahj app icon">
 
-# Wahaj (وهج)
+# Wahj (وهج)
 
 **Every habit you complete earns a star. Your stars build real constellations.**
 
@@ -11,8 +11,10 @@
 ![iOS](https://img.shields.io/badge/iOS-000000?logo=apple&logoColor=white)
 ![Language](https://img.shields.io/badge/Arabic-RTL-9B6BC0)
 
-A habit-tracking iOS app with a purple space theme, in light and dark mode.
+A habit-tracking iOS app with a purple space theme, in light and dark mode.  
 Miss a day and your star waits for you instead of going out.
+
+**Status:** Preparing for App Store release.
 
 </div>
 
@@ -57,85 +59,71 @@ Screenshots live in `docs/screenshots/` (taken in dark mode from each screen's X
 
 ## Features
 
-- Mark a habit as done to earn a star
-- Stars build constellations: Big Dipper, Orion, Cassiopeia and Scorpius
-- Daily streaks, with a monthly "streak saver" when you miss a day
-- Create habits with an icon, days, a reminder and a duration
-- Do habits with friends, invite them from the iOS share sheet and see their progress
-- Arabic, right-to-left, light and dark mode
+- Mark a habit as done to earn a star.
+- Stars build constellations, including Big Dipper, Orion, Cassiopeia and Scorpius.
+- Daily streaks, with a monthly streak recovery feature.
+- Create habits with an icon, days, a reminder and a duration.
+- Do habits with friends, invite them from the iOS share sheet and see their progress.
+- Encourage friends and follow shared habit progress.
+- Explore your personal sky and completed constellations.
+- Arabic, right-to-left, light and dark mode.
 
 ## Tech stack
 
-- **SwiftUI** with the Observation framework (`@Observable`)
-- **Firebase Authentication**: sign in with email and password
-- **Cloud Firestore**: habits shared with friends and invites
-- **Firebase Hosting**: the invite link page (`firebase/public`)
-- **Color Sets** in the asset catalog for light and dark mode
-- **Local notifications** for habit reminders
-
-> **Planned:** Firebase is used for now. After joining the Apple Developer Program, we plan to move to Apple's own services (for example Sign in with Apple and CloudKit).
+- **Swift** — App programming language.
+- **SwiftUI** — Native iOS user interface.
+- **SwiftData** — Local data persistence, where used by the current implementation.
+- **CloudKit** — Apple's cloud services for app data and synchronization.
+- **Apple frameworks** — Native iOS functionality and local notifications.
+- **Color Sets** in the asset catalog for light and dark mode.
 
 ## Privacy
 
-This describes the current version of the app.
+Wahj uses Apple's platform services for its data and synchronization features.
 
-- Your personal habits, points and streaks are saved **on your iPhone**, separately for each account.
-- Your email and password are handled by **Firebase Authentication** only. They are never stored in the app's database.
-- Only habits you **share with friends** go to Firestore: the habit's name, icon and days, the chosen constellation, each member's display name and streak, and the days each member completed.
-- Reminders are local notifications scheduled on the device. Nothing is sent to a server.
+- Personal habit information and progress are managed by the app's data storage system.
+- Cloud synchronization and shared habit features use Apple's cloud infrastructure.
+- Habit reminders are scheduled through local notifications.
+- Shared habit information is used to support collaboration and progress between friends.
 
 ## Getting started
 
-**Requirements:** Xcode 27.2 or later, and an iPhone or simulator with iOS 27.0 or later.
+**Requirements:** Xcode 27.2 or later and an iPhone or simulator running iOS 17.0 or later.
 
 ```bash
 git clone https://github.com/lolo67fa/wahj.git
 ```
 
-Open `Wahj.xcodeproj` in Xcode, pick an iPhone simulator and press **Cmd + R**. The first build downloads the Firebase packages, so it can take a few minutes.
+Open `Wahj.xcodeproj` in Xcode, select an iPhone simulator or connected device, and press **Cmd + R**.
 
 ## Project structure
 
-```
+```text
 wahj/
 ├── Lamis/            My Habits, Missed Habit, Add Habit, Settings
 ├── Lujain/           Home, first star, completed constellation
 ├── Mays/             Friends screens
 ├── Zaha/             Friends screens
 ├── Shared/           Theme, StarryBackground, BottomTabBar
-├── Wahj/             Ghala: sign in (Firebase), welcome, appearance. Ghaida: how
-│                     stars work, star selection, Add Habit.
-│                     Also the app entry point (WahjApp.swift), Firebase config,
-│                     Assets.xcassets (images, tab bar icons and the light/dark
-│                     Theme… colors)
-├── firebase/         Firestore rules and the invite page (Firebase Hosting)
-├── docs/screenshots/ README screenshots
-└── Wahj.xcodeproj   Xcode project
+├── Wahj/             App entry point, onboarding, shared resources
+├── docs/             Screenshots, icons and project documentation
+└── Wahj.xcodeproj    Xcode project
 ```
 
-Each person works in their own folder. Files in `Shared/` are used by everyone, so tell the group before changing them.
+The project uses shared components and resources across its screens. The original team contributions are documented below.
 
-## How we work
+> **Xcode:** A new file must be added to the Xcode project, not only copied into the folder, or it will not build. There is only one `@main` file (`Wahj/WahjApp.swift`). The project uses synchronized folders, so new files inside the project's synchronized directories are added to the target automatically.
 
-1. `git pull` before you start.
-2. Only edit files in your own folder.
-3. Commit with a short message that starts with a verb, like `Add Missed Habit page`.
-4. `git push` at the end of each session.
+> **Colors:** Use `Theme` or `AppTheme` and the Color Sets in `Wahj/Assets.xcassets`. Each Color Set has a light and dark value, and the app follows the appearance chosen in onboarding or Settings.
 
-> **Xcode:** a new file must be added to the Xcode project, not only copied into the folder, or it will not build. There is only one `@main` file (`Wahj/WahjApp.swift`). The project uses synchronized folders, so new files inside `Wahj/`, `Shared/`, `Lamis/`, `Lujain/`, `Mays/` or `Zaha/` are added to the target automatically.
-
-> **Habits data:** every screen reads and writes habits through the one `HabitStore` (`Lamis/HabitStore.swift`) that `WahjApp` puts in the environment (`@Environment(HabitStore.self)`). Points, unlocked constellations and streaks are computed from the completion log (`Shared/HabitProgress.swift`).
-
-> **Colors:** use `Theme` or `AppTheme` (both read the `Theme…` Color Sets in `Wahj/Assets.xcassets`). Each Color Set has a light value (Figma light) and a dark value, and the app follows the appearance chosen in onboarding or Settings.
-
-> **Screenshots:** save a PNG in `docs/screenshots/` with a lowercase name and dashes (`my-habits.png`), then add a cell to the table above.
+> **Screenshots:** Save a PNG in `docs/screenshots/` with a lowercase name and dashes (`my-habits.png`), then add a cell to the table above.
 
 ## Design
 
 - [Figma design](https://www.figma.com/design/mYQ0TEcEO8A8MxJhZ3nzjY/Wahj?node-id=1-1322&t=43R1Los8qkt5NdsL-1)
 - [Miro board](https://miro.com/app/board/uXjVELAB1IY=/?share_link_id=136314216548) (research, concept and task planning)
 
-Colors are Color Sets in `Wahj/Assets.xcassets` (named `ThemeBg`, `ThemePink` and so on), each with a Light and a Dark version. `Shared/Theme.swift` gives them short names. Use the name (like `Theme.pink`) in code, never a hex code or `.white`, so every screen follows light and dark mode. Light colors come from Figma.
+Colors are Color Sets in `Wahj/Assets.xcassets` (named `ThemeBg`, `ThemePink` and so on), each with a Light and a Dark version. `Shared/Theme.swift` gives them short names. Use the name (like `Theme.pink`) in code, never a hex code or `.white`, so every screen follows light and dark mode.
 
 | Light | Dark | Name | Used for |
 |:---:|:---:|---|---|
@@ -145,7 +133,7 @@ Colors are Color Sets in `Wahj/Assets.xcassets` (named `ThemeBg`, `ThemePink` an
 | ![A0448F](https://img.shields.io/badge/%20%20%20%20%20%20%20-A0448F) `#A0448F` | ![E6B4E1](https://img.shields.io/badge/%20%20%20%20%20%20%20-E6B4E1) `#E6B4E1` | `Theme.pink` | Buttons, progress bars, icons |
 | ![FFF6D6](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFF6D6) `#FFF6D6` | ![FBEFC8](https://img.shields.io/badge/%20%20%20%20%20%20%20-FBEFC8) `#FBEFC8` | `Theme.cream` | Selected icon background |
 | ![E6C4E6](https://img.shields.io/badge/%20%20%20%20%20%20%20-E6C4E6) `#E6C4E6` | ![9B6BC0](https://img.shields.io/badge/%20%20%20%20%20%20%20-9B6BC0) `#9B6BC0` | `Theme.tabActive` | Selected tab |
-| ![38204A](https://img.shields.io/badge/%20%20%20%20%20%20%20-38204A) `#38204A` | ![FFFFFF](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFFFFF) `#FFFFFF` | `Theme.text` | Text and icons (use instead of `.white`) |
+| ![38204A](https://img.shields.io/badge/%20%20%20%20%20%20%20-38204A) `#38204A` | ![FFFFFF](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFFFFF) `#FFFFFF` | `Theme.text` | Text and icons |
 | ![FFFFFF](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFFFFF) `#FFFFFF` | ![2F2240](https://img.shields.io/badge/%20%20%20%20%20%20%20-2F2240) `#2F2240` | `Theme.onAccent` | Text on pink buttons |
 | ![F2B544](https://img.shields.io/badge/%20%20%20%20%20%20%20-F2B544) `#F2B544` | ![FFD60A](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFD60A) `#FFD60A` | `Theme.starLit` | Filled star |
 
@@ -170,6 +158,8 @@ Ideas we may explore later. They are not built, approved, or in progress.
 
 ## Team
 
+Wahj was originally developed as a collaborative project during the Apple Developer Academy. The following contributors worked on its original development.
+
 | Member | Screens | Socials |
 |---|---|---|
 | Ghala | Sign in, appearance, name, welcome, first-time experience | [GitHub](https://github.com/lolo67fa) · [LinkedIn](https://www.linkedin.com/in/ghala-a-670a62380/) |
@@ -180,3 +170,16 @@ Ideas we may explore later. They are not built, approved, or in progress.
 | Zaha | Friends: home, choose a habit, choose a constellation, invitation, progress | [GitHub](https://github.com/zaha7) · [LinkedIn](https://www.linkedin.com/in/zaha-a-257635215/) |
 
 All screens are connected in one app: sign in → onboarding → choose a star → add a habit → tabs (Home, My Habits, My Sky, Friends).
+
+## Current Development
+
+**Lamis Al-Jabli — Developer & Maintainer**
+
+Continuing development and maintenance of Wahj following the original collaborative project, with a focus on improving the app, transitioning its data infrastructure to Apple's ecosystem, testing, performance improvements, and preparing for App Store release.
+
+- [GitHub](https://github.com/xtvkyx)
+- [LinkedIn](https://www.linkedin.com/in/lamis-aljabli/)
+
+---
+
+*Wahj is currently being prepared for its App Store release.*

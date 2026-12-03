@@ -56,7 +56,10 @@ struct InviteLinkTests {
         #expect(preview?.originalURL?.scheme == "https")
         #expect(preview?.title?.isEmpty == false)
         #expect(preview?.iconProvider != nil)
-        #expect(UIImage(named: "InviteIcon") != nil)
+        // Full size: the share sheet draws a small icon at its own size on a white tile (Build 5).
+        let icon = UIImage(named: "InviteIcon")
+        #expect(icon != nil)
+        #expect((icon?.size.width ?? 0) * (icon?.scale ?? 0) >= 512)
     }
 
     // The message has the code and the instructions, then the https link.

@@ -258,12 +258,38 @@ enum NujaimaNotifications {
     }
 
     // Nujaima on a small night-sky card, saved as a file the notification can show.
+    // Each card is drawn once per picture and theme (3 pictures × 2 themes) and reused: drawing
+    // and encoding it again for every one of ~60 reminders blocked the main thread for seconds
+    // after each habit change (measured 3.6 s), which made the whole app lag. Every notification
+    // still gets its own file, because iOS moves the file into its own store.
+    private static var cards: [String: Data] = [:]
+
     static func attachment(for item: NotificationItem) -> UNNotificationAttachment? {
-        guard let star = UIImage(named: item.imageName) else { return nil }
+        let navy = ColorTheme.current == .navy
+        let key = "\(item.imageName)-\(navy ? "navy" : "purple")"
+        let data: Data
+        if let card = cards[key] {
+            data = card
+        } else {
+            guard let card = drawCard(imageName: item.imageName, navy: navy) else { return nil }
+            cards[key] = card
+            data = card
+        }
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("nujaima-\(UUID().uuidString).png")
+        do {
+            try data.write(to: url)
+            return try UNNotificationAttachment(identifier: "nujaima", url: url, options: nil)
+        } catch {
+            return nil
+        }
+    }
+
+    private static func drawCard(imageName: String, navy: Bool) -> Data? {
+        guard let star = UIImage(named: imageName) else { return nil }
         let size = CGSize(width: 300, height: 300)
         let image = UIGraphicsImageRenderer(size: size).image { context in
             let cg = context.cgContext
-            let navy = ColorTheme.current == .navy
             let colors = (navy
                 ? [UIColor(red: 0.13, green: 0.21, blue: 0.37, alpha: 1).cgColor,
                    UIColor(red: 0.05, green: 0.08, blue: 0.15, alpha: 1).cgColor]
@@ -279,14 +305,6 @@ enum NujaimaNotifications {
             }
             star.draw(in: CGRect(x: 40, y: 40, width: 220, height: 220))
         }
-        guard let data = image.pngData() else { return nil }
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("nujaima-\(UUID().uuidString).png")
-        do {
-            try data.write(to: url)
-            return try UNNotificationAttachment(identifier: "nujaima", url: url, options: nil)
-        } catch {
-            return nil
-        }
+        return image.pngData()
     }
 }

@@ -1,23 +1,12 @@
 {
-  "images": [
+  "images" : [
     {
-      "filename": "InviteIcon.png",
-      "idiom": "universal",
-      "scale": "1x"
-    },
-    {
-      "filename": "InviteIcon@2x.png",
-      "idiom": "universal",
-      "scale": "2x"
-    },
-    {
-      "filename": "InviteIcon@3x.png",
-      "idiom": "universal",
-      "scale": "3x"
+      "filename" : "InviteIcon.png",
+      "idiom" : "universal"
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
   }
 }

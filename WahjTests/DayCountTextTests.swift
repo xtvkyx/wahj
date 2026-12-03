@@ -2,7 +2,7 @@
 //  DayCountTextTests.swift
 //  WahjTests
 //
-//  Arabic number agreement for day counts and the streak (no "١ أيام" or "٢ أيام").
+//  Arabic number agreement for day counts and the streak (no "١ أيام" or "٢ أيام"). Digits follow the app language.
 //
 
 import Testing
@@ -13,17 +13,17 @@ struct DayCountTextTests {
     @Test func arabicDayCounts() {
         #expect(dayCountText(1, arabic: true) == "يوم واحد")
         #expect(dayCountText(2, arabic: true) == "يومين")
-        #expect(dayCountText(3, arabic: true) == "٣ أيام")
-        #expect(dayCountText(10, arabic: true) == "١٠ أيام")
-        #expect(dayCountText(11, arabic: true) == "١١ يوم")
+        #expect(dayCountText(3, arabic: true) == "\(arabicNumber(3)) أيام")
+        #expect(dayCountText(10, arabic: true) == "\(arabicNumber(10)) أيام")
+        #expect(dayCountText(11, arabic: true) == "\(arabicNumber(11)) يوم")
     }
 
     @Test func arabicStreak() {
-        #expect(streakDaysText(0, arabic: true) == "٠ أيام متتالية")
+        #expect(streakDaysText(0, arabic: true) == "\(arabicNumber(0)) أيام متتالية")
         #expect(streakDaysText(1, arabic: true) == "يوم واحد")
         #expect(streakDaysText(2, arabic: true) == "يومين متتاليين")
-        #expect(streakDaysText(5, arabic: true) == "٥ أيام متتالية")
-        #expect(streakDaysText(21, arabic: true) == "٢١ يوم متتالي")
+        #expect(streakDaysText(5, arabic: true) == "\(arabicNumber(5)) أيام متتالية")
+        #expect(streakDaysText(21, arabic: true) == "\(arabicNumber(21)) يوم متتالي")
     }
 
     @Test func englishCounts() {

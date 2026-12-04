@@ -2,7 +2,11 @@
 //  SharedStarScore.swift
 //  Wahj
 //
-//  The points of a shared star (a Friends journey), the same for every member:
+//  The points of a shared star (a Friends journey), the same for every member.
+//
+//  Build 8: deductions are OFF (deductionsEnabled = false). The score is +5 per completion,
+//  capped at 100: exactly what Build 6 shows, so members on either build see the same number.
+//  The rules below are kept for a later release and apply only when deductions are on:
 //    - +5 for each completion, −5 for each member's missed due day.
 //    - Never below 0; once the star reaches 100 it's complete and nothing changes it again.
 //    - Days are Riyadh calendar days for everyone: a completion counts on the Riyadh date
@@ -22,7 +26,9 @@ import Foundation
 enum SharedStarScore {
     static let timeZone = TimeZone(identifier: "Asia/Riyadh") ?? TimeZone(secondsFromGMT: 3 * 3600)!
     static let calendar = DayKey.calendar(timeZone: timeZone)
-    // The first Riyadh day a missed day can take points (the TestFlight upload day).
+    // Off in Build 8: missed days never take points (see the note at the top).
+    static let deductionsEnabled = false
+    // The first Riyadh day a missed day can take points, once deductions are on.
     static let deductionsStart = "2026-12-04"
 
     // The Riyadh date a completion counts on. Older records filled in by a catch-up sync
@@ -39,9 +45,11 @@ enum SharedStarScore {
     }
 
     static func points(habitDays: [Int], members: [JourneyMember], completions: [JourneyCompletion],
-                       now: Date = .now) -> Int {
+                       now: Date = .now, deductions: Bool = deductionsEnabled) -> Int {
         let step = HabitProgress.pointsPerCompletion
         let full = HabitProgress.pointsPerConstellation
+        // Completions only (Build 6's rule): 5 each, never past 100, never below 0.
+        guard deductions else { return min(completions.count * step, full) }
         let today = DayKey.key(for: now, calendar: calendar)
         let dueWeekdays = Set(habitDays)
 

@@ -156,7 +156,7 @@ struct JourneyState: Identifiable, Equatable {
 
     var id: String { journey.id }
 
-    // +5 per completion, −5 per missed due day, never below 0, final at 100 (Lamis/SharedStarScore.swift).
+    // +5 per completion, capped at 100; deductions are off for now (Lamis/SharedStarScore.swift).
     var points: Int {
         SharedStarScore.points(habitDays: journey.habitDays, members: members, completions: completions)
     }

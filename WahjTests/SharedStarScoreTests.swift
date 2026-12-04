@@ -2,13 +2,22 @@
 //  SharedStarScoreTests.swift
 //  WahjTests
 //
-//  A shared star: +5 per completion, −5 per missed due day, never below 0, final at 100.
-//  Days are Riyadh days for everyone, and the score is rebuilt the same way each time.
+//  Build 8: deductions are off, and the score is Build 6's (+5 per completion, capped at 100).
+//  The deduction rules (kept for later) are tested with deductions switched on: +5 per
+//  completion, −5 per missed due day, never below 0, final at 100, on Riyadh days.
 //
 
 import Foundation
 import Testing
 @testable import Wahj
+
+// The deduction rules, kept for a later release (Build 8 has deductions off).
+private extension SharedStarScore {
+    static func deducting(habitDays: [Int], members: [JourneyMember], completions: [JourneyCompletion],
+                          now: Date) -> Int {
+        points(habitDays: habitDays, members: members, completions: completions, now: now, deductions: true)
+    }
+}
 
 struct SharedStarScoreTests {
     // A time on a Riyadh day ("2027-08-01" is a Sunday, after deductionsStart).
@@ -30,7 +39,7 @@ struct SharedStarScoreTests {
 
     @Test func completionsAddFiveEach() {
         let members = [member("a", joined: "2027-08-01"), member("b", joined: "2027-08-01")]
-        let score = SharedStarScore.points(habitDays: everyDay, members: members,
+        let score = SharedStarScore.deducting(habitDays: everyDay, members: members,
                                            completions: [done("a", "2027-08-02"), done("b", "2027-08-02")],
                                            now: at("2027-08-02", hour: 22))
         #expect(score == 10)                                   // today isn't over: no misses yet
@@ -39,7 +48,7 @@ struct SharedStarScoreTests {
     @Test func eachMissedDueDayTakesFive() {
         let members = [member("a", joined: "2027-08-01"), member("b", joined: "2027-08-01")]
         let completions = [done("a", "2027-08-02"), done("b", "2027-08-02"), done("a", "2027-08-03")]
-        let score = SharedStarScore.points(habitDays: everyDay, members: members, completions: completions,
+        let score = SharedStarScore.deducting(habitDays: everyDay, members: members, completions: completions,
                                            now: at("2027-08-04", hour: 10))
         #expect(score == 10)                                   // 15 − 5 for b on the 3rd
     }
@@ -47,11 +56,11 @@ struct SharedStarScoreTests {
     @Test func joinDayAndNonDueDaysAreNeverMissed() {
         // Due only on Mondays (index 2); joined Sunday the 1st. Nothing done.
         let members = [member("a", joined: "2027-08-01")]
-        let score = SharedStarScore.points(habitDays: [2], members: members,
+        let score = SharedStarScore.deducting(habitDays: [2], members: members,
                                            completions: [done("a", "2027-08-09")],
                                            now: at("2027-08-10", hour: 10))
         #expect(score == 5)                                     // missed Monday the 2nd (stays 0), done Monday the 9th
-        let later = SharedStarScore.points(habitDays: [2], members: members,
+        let later = SharedStarScore.deducting(habitDays: [2], members: members,
                                            completions: [done("a", "2027-08-01"), done("a", "2027-08-03")],
                                            now: at("2027-08-04", hour: 10))
         #expect(later == 5)                                     // 1st +5, Monday the 2nd −5, 3rd +5
@@ -59,7 +68,7 @@ struct SharedStarScoreTests {
 
     @Test func neverBelowZeroThenCountsUpAgain() {
         let members = [member("a", joined: "2027-08-01")]
-        let score = SharedStarScore.points(habitDays: everyDay, members: members,
+        let score = SharedStarScore.deducting(habitDays: everyDay, members: members,
                                            completions: [done("a", "2027-08-06")],
                                            now: at("2027-08-06", hour: 23))
         #expect(score == 5)                                     // four misses from 0 stay 0, then +5
@@ -72,7 +81,7 @@ struct SharedStarScoreTests {
             let key = String(format: "2027-07-%02d", day)
             completions += [done("a", key), done("b", key)]
         }
-        let score = SharedStarScore.points(habitDays: everyDay, members: members, completions: completions,
+        let score = SharedStarScore.deducting(habitDays: everyDay, members: members, completions: completions,
                                            now: at("2027-08-30", hour: 10))
         #expect(score == 100)                                   // weeks of misses after 100 change nothing
     }
@@ -82,7 +91,7 @@ struct SharedStarScoreTests {
         let london = JourneyCompletion(uid: "a", day: "2027-08-02", recordedAt: at("2027-08-03", hour: 2, minute: 30))
         #expect(SharedStarScore.day(of: london) == "2027-08-03")
         let members = [member("a", joined: "2027-08-01")]
-        let score = SharedStarScore.points(habitDays: everyDay, members: members, completions: [london],
+        let score = SharedStarScore.deducting(habitDays: everyDay, members: members, completions: [london],
                                            now: at("2027-08-04", hour: 10))
         #expect(score == 5)                                     // the 2nd is missed (stays 0); +5 on the 3rd
     }
@@ -101,10 +110,10 @@ struct SharedStarScoreTests {
         // Joined long before the rule shipped; only completions count until deductionsStart.
         let members = [member("a", joined: "2026-10-01"), member("b", joined: "2026-10-01")]
         let completions = [done("a", "2026-10-05"), done("b", "2026-10-05"), done("a", "2026-12-03")]
-        let before = SharedStarScore.points(habitDays: everyDay, members: members, completions: completions,
+        let before = SharedStarScore.deducting(habitDays: everyDay, members: members, completions: completions,
                                             now: at("2026-12-04", hour: 10))
         #expect(before == 15)                                   // as before the update: 3 × 5, nothing taken
-        let after = SharedStarScore.points(habitDays: everyDay, members: members, completions: completions,
+        let after = SharedStarScore.deducting(habitDays: everyDay, members: members, completions: completions,
                                            now: at("2026-12-05", hour: 10))
         #expect(after == 5)                                     // the 4th (start day) missed by both: −10
     }
@@ -113,7 +122,7 @@ struct SharedStarScoreTests {
         let members = [member("a", joined: "2027-08-01"), member("b", joined: "2027-08-01", active: false, left: "2027-08-04")]
         let completions = [done("a", "2027-08-02"), done("a", "2027-08-03"), done("a", "2027-08-04"),
                            done("a", "2027-08-05"), done("b", "2027-08-02")]
-        let score = SharedStarScore.points(habitDays: everyDay, members: members, completions: completions,
+        let score = SharedStarScore.deducting(habitDays: everyDay, members: members, completions: completions,
                                            now: at("2027-08-06", hour: 10))
         // +25 for completions (b's stays), −5 for b missing the 3rd; nothing for b from the 4th.
         #expect(score == 20)
@@ -121,7 +130,7 @@ struct SharedStarScoreTests {
 
     @Test func departedMembersWithoutALeaveDateAreNotCountedAsMissing() {
         let members = [member("a", joined: "2027-08-01"), member("b", joined: "2027-08-01", active: false)]
-        let score = SharedStarScore.points(habitDays: everyDay, members: members,
+        let score = SharedStarScore.deducting(habitDays: everyDay, members: members,
                                            completions: [done("a", "2027-08-02"), done("a", "2027-08-03")],
                                            now: at("2027-08-04", hour: 10))
         #expect(score == 10)
@@ -131,12 +140,66 @@ struct SharedStarScoreTests {
         let members = [member("a", joined: "2027-08-01"), member("b", joined: "2027-08-01")]
         let completions = [done("a", "2027-08-02"), done("b", "2027-08-03", hour: 1), done("a", "2027-08-03")]
         let now = at("2027-08-05", hour: 1)
-        let first = SharedStarScore.points(habitDays: everyDay, members: members, completions: completions, now: now)
+        let first = SharedStarScore.deducting(habitDays: everyDay, members: members, completions: completions, now: now)
         // Shuffled order and repeated runs (as after a relaunch or another sync) give the same score.
         for _ in 0..<5 {
-            #expect(SharedStarScore.points(habitDays: everyDay, members: members.shuffled(),
+            #expect(SharedStarScore.deducting(habitDays: everyDay, members: members.shuffled(),
                                            completions: completions.shuffled(), now: now) == first)
         }
         #expect(first == 0)                                     // 2nd: +5 −5 (b). 3rd: +10. 4th: −10 (both missed)
+    }
+
+    // MARK: Build 8 (deductions off)
+
+    // What Build 6 shows for the same shared records (Shared/SharedJourneys.swift at 24e9850).
+    private func build6Points(_ completions: [JourneyCompletion]) -> Int {
+        min(completions.count * HabitProgress.pointsPerCompletion, HabitProgress.pointsPerConstellation)
+    }
+
+    @Test func build8HasDeductionsOff() {
+        #expect(SharedStarScore.deductionsEnabled == false)
+    }
+
+    @Test func build8NeverDeducts() {
+        // Weeks of missed days for two members: completions only.
+        let members = [member("a", joined: "2027-08-01"), member("b", joined: "2027-08-01")]
+        let completions = [done("a", "2027-08-02"), done("b", "2027-08-09")]
+        let score = SharedStarScore.points(habitDays: everyDay, members: members, completions: completions,
+                                           now: at("2027-08-30", hour: 10))
+        #expect(score == 10)
+        let none = SharedStarScore.points(habitDays: everyDay, members: members, completions: [],
+                                          now: at("2027-08-30", hour: 10))
+        #expect(none == 0)
+    }
+
+    @Test func build8MatchesBuild6FromTheSameRecords() {
+        let members = [member("a", joined: "2026-10-01"),
+                       member("b", joined: "2026-10-01", active: false, left: "2026-11-10"),   // left
+                       member("c", joined: "2026-11-01", active: false)]                       // left, no date
+        var completions = [done("a", "2026-10-02"), done("b", "2026-10-02"), done("c", "2026-11-03"),
+                           // A catch-up record from Build 6: local midnight, not the real time.
+                           JourneyCompletion(uid: "a", day: "2026-10-05",
+                                             recordedAt: at("2026-10-04", hour: 23, minute: 0, second: 0)),
+                           // Old records without a time at all.
+                           JourneyCompletion(uid: "b", day: "2026-10-06")]
+        let now = at("2026-12-20", hour: 10)
+        let score = SharedStarScore.points(habitDays: [0, 2, 4], members: members, completions: completions, now: now)
+        #expect(score == build6Points(completions))
+        #expect(score == 25)
+
+        // Past 100 it stays at 100, on both builds.
+        for day in 1...25 { completions.append(done("a", String(format: "2026-11-%02d", day))) }
+        let full = SharedStarScore.points(habitDays: [0, 2, 4], members: members, completions: completions, now: now)
+        #expect(full == build6Points(completions))
+        #expect(full == 100)
+    }
+
+    @Test func build8ScoreIgnoresOrderAndTime() {
+        let members = [member("a", joined: "2027-08-01"), member("b", joined: "2027-08-01")]
+        let completions = [done("a", "2027-08-02"), done("b", "2027-08-03", hour: 1), done("a", "2027-08-03")]
+        for now in [at("2027-08-03", hour: 2), at("2027-09-30", hour: 23)] {
+            #expect(SharedStarScore.points(habitDays: [2], members: members.shuffled(),
+                                           completions: completions.shuffled(), now: now) == 15)
+        }
     }
 }

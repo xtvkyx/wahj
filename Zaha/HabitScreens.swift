@@ -124,6 +124,7 @@ struct FriendsScreen: View {
     var body: some View {
         ZStack {
             AppBackground()
+                .environment(\.meteorLane, .friendsStart)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 12) {

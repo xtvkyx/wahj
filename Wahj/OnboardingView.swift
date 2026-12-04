@@ -64,6 +64,7 @@ struct OnboardingView: View {
     var body: some View {
         ZStack {
             SpaceBackground()
+                .environment(\.meteorLane, showNamePage ? nil : .onboardingLook)
 
             VStack(spacing: 0) {
                 ScrollView {

@@ -435,7 +435,10 @@ struct MySkyView: View {
         let spots: [CGPoint] = [
             CGPoint(x: 0.16, y: 0.10), CGPoint(x: 0.84, y: 0.09),
             CGPoint(x: 0.12, y: 0.90), CGPoint(x: 0.88, y: 0.91),
-            CGPoint(x: 0.50, y: 0.95), CGPoint(x: 0.90, y: 0.52)
+            CGPoint(x: 0.37, y: 0.93), CGPoint(x: 0.90, y: 0.52),
+            // الثريا والمرزم والسماك: three more spots, so all nine others have one, balanced:
+            // three along the top, four along the bottom, one on each side.
+            CGPoint(x: 0.50, y: 0.07), CGPoint(x: 0.10, y: 0.52), CGPoint(x: 0.63, y: 0.93)
         ]
         let others = (0..<HabitProgress.constellationCount).filter { $0 != index }
         return zip(others, spots).map { i, spot in
@@ -601,6 +604,8 @@ struct ConstellationPath {
         let progress = Double(min(max(points, 0), 100)) / 100
         guard progress > 0 else { return [] }
         if progress >= 1 { return Set(stars.indices) }
+        // Without lines (الثريا), the same rule as the drawing: one star at a time, in order.
+        if edges.isEmpty { return Set(stars.indices.filter { progress * Double(stars.count) > Double($0) }) }
         let along = progress * Double(edges.count)
         var lit = Set<Int>()
         for (i, edge) in edges.enumerated() {
@@ -692,7 +697,8 @@ private struct DistantStars: View {
             // One soft streak every ~9 seconds, lasting about one second, drawn like the
             // app's meteor (Lamis/ShootingStar.swift) so it's the same shooting star, smaller.
             let cycle = t.truncatingRemainder(dividingBy: 9)
-            if cycle < 1.1 {
+            // Never two meteors at once: skipped while the app's meteor is flying.
+            if cycle < 1.1, MeteorClock.shared.flight == nil {
                 ShootingStar.drawMeteor(from: CGPoint(x: size.width * 0.85, y: size.height * 0.08),
                                         to: CGPoint(x: size.width * 0.35, y: size.height * 0.26),
                                         progress: cycle / 1.1, trailLength: 60, in: &context)

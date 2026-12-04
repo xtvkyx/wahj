@@ -41,6 +41,9 @@ struct AddHabitView: View {
     @State private var pendingDuration = 21
     private let durationRange = 1...365
     @State private var showSavedMessage = false
+    // A new habit is added once: a second tap (or a double tap) before the "saved" alert
+    // closes the page used to add the same habit again.
+    @State private var didAddHabit = false
     @State private var errorMessage = ""
     @State private var showError = false
 
@@ -146,8 +149,8 @@ struct AddHabitView: View {
                         )
                 }
                 .buttonStyle(.plain)
-                .disabled(!canSave)
-                .opacity(canSave ? 1 : 0.55)
+                .disabled(!canSave || didAddHabit)
+                .opacity(canSave && !didAddHabit ? 1 : 0.55)
                 .padding(.horizontal, 10)
                 .padding(.bottom, 24)
             }
@@ -602,6 +605,8 @@ struct AddHabitView: View {
             store.update(habit)
             dismiss()
         } else {
+            guard !didAddHabit else { return }
+            didAddHabit = true
             store.add(Habit(
                 name: name,
                 icon: selectedIcon,

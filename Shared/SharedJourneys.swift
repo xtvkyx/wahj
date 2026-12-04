@@ -138,11 +138,15 @@ struct JourneyMember: Identifiable, Equatable {
     var streak: Int
     var active: Bool
     var joinedAt: Date?
+    // When they left (the member record's last change, saved when they left); nil while active.
+    var leftAt: Date? = nil
 }
 
 struct JourneyCompletion: Equatable {
     let uid: String
     let day: String
+    // When it was done (counts on its Riyadh date, Lamis/SharedStarScore.swift).
+    var recordedAt: Date? = nil
 }
 
 struct JourneyState: Identifiable, Equatable {
@@ -152,9 +156,9 @@ struct JourneyState: Identifiable, Equatable {
 
     var id: String { journey.id }
 
-    // Built only from this journey's completions; 5 each, complete at 100.
+    // +5 per completion, −5 per missed due day, never below 0, final at 100 (Lamis/SharedStarScore.swift).
     var points: Int {
-        min(completions.count * HabitProgress.pointsPerCompletion, HabitProgress.pointsPerConstellation)
+        SharedStarScore.points(habitDays: journey.habitDays, members: members, completions: completions)
     }
 
     func contribution(of uid: String) -> Int {
@@ -262,6 +266,7 @@ private struct MemberZone {
     var journey: SharedJourney?
     var member: JourneyMember?
     var days: Set<String> = []
+    var recordedAt: [String: Date] = [:]     // day → when it was done
     var invites: [InviteSummary] = []
     var cheers: [Cheer] = []
 }
@@ -511,7 +516,10 @@ final class JourneyService {
             case JourneyRecords.memberType:
                 zone.member = Self.member(from: record, id: owner)
             case JourneyRecords.completionType:
-                if let day = record["day"] as? String { zone.days.insert(day) }
+                if let day = record["day"] as? String {
+                    zone.days.insert(day)
+                    zone.recordedAt[day] = record["recordedAt"] as? Date
+                }
             case JourneyRecords.inviteType:
                 if let invite = Self.ownInvite(from: record, inviter: owner) { zone.invites.append(invite) }
             case JourneyRecords.cheerType:
@@ -546,11 +554,11 @@ final class JourneyService {
             guard let journey = creatorCopy ?? own.journey ?? others.values.compactMap(\.journey).first else { return nil }
 
             var members = [ownMember]
-            var completions = own.days.map { JourneyCompletion(uid: me, day: $0) }
+            var completions = own.days.map { JourneyCompletion(uid: me, day: $0, recordedAt: own.recordedAt[$0]) }
             for (uid, zone) in others where uid != me {
                 guard let member = zone.member else { continue }
                 members.append(member)
-                completions += zone.days.map { JourneyCompletion(uid: uid, day: $0) }
+                completions += zone.days.map { JourneyCompletion(uid: uid, day: $0, recordedAt: zone.recordedAt[$0]) }
             }
             return JourneyState(
                 journey: journey,
@@ -905,13 +913,19 @@ final class JourneyService {
     // so syncing again can never count the same day twice.
     private func syncCompletion(of habit: Habit, day: String, done: Bool) {
         guard accountID != nil, let journeyId = habit.sharedJourneyID, isActiveMember(of: journeyId) else { return }
-        if done { mine[journeyId]?.days.insert(day) } else { mine[journeyId]?.days.remove(day) }
+        let doneAt = Date.now
+        if done {
+            mine[journeyId]?.days.insert(day)
+            mine[journeyId]?.recordedAt[day] = doneAt
+        } else {
+            mine[journeyId]?.days.remove(day)
+        }
         publish()
         Task {
             do {
                 if done {
                     removePendingDeletion(journeyId, day)
-                    let result = try await privateDB.modifyRecords(saving: [completionRecord(journeyId, day: day)],
+                    let result = try await privateDB.modifyRecords(saving: [completionRecord(journeyId, day: day, at: doneAt)],
                                                                    deleting: [], savePolicy: .changedKeys)
                     // A record that didn't save comes back here, not as a thrown error.
                     for case .failure(let error) in result.saveResults.values { throw error }
@@ -983,7 +997,9 @@ final class JourneyService {
             while day <= today, steps < 400 {
                 let key = DayKey.key(for: day)
                 if store.isCompleted(habit, on: day), !own.days.contains(key), !pending.contains("\(journeyId)|\(key)") {
-                    missing.append(completionRecord(journeyId, day: key, at: day))
+                    // The real time it was done (its Riyadh date counts), else that day's midnight.
+                    let doneAt = store.log.records.last { $0.habitID == habit.id && $0.day == key }?.recordedAt
+                    missing.append(completionRecord(journeyId, day: key, at: doneAt ?? day))
                 }
                 guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
                 day = next
@@ -999,7 +1015,10 @@ final class JourneyService {
             do {
                 _ = try await privateDB.modifyRecords(saving: missing, deleting: [], savePolicy: .changedKeys)
                 for record in missing where record.recordType == JourneyRecords.completionType {
-                    if let key = record["day"] as? String { mine[journeyId]?.days.insert(key) }
+                    if let key = record["day"] as? String {
+                        mine[journeyId]?.days.insert(key)
+                        mine[journeyId]?.recordedAt[key] = record["recordedAt"] as? Date
+                    }
                 }
                 if fields["streak"] != nil { mine[journeyId]?.member?.streak = habit.streak }
                 if fields["displayName"] != nil { mine[journeyId]?.member?.displayName = displayName }
@@ -1172,7 +1191,8 @@ final class JourneyService {
             role: record["role"] as? String ?? "member",
             streak: record["streak"] as? Int ?? 0,
             active: record["active"] as? Bool ?? true,
-            joinedAt: record["joinedAt"] as? Date
+            joinedAt: record["joinedAt"] as? Date,
+            leftAt: (record["active"] as? Bool ?? true) ? nil : record.modificationDate
         )
     }
 

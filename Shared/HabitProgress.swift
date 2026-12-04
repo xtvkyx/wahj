@@ -75,7 +75,7 @@ protocol ProgressTrackable {
 enum HabitProgress {
     static let pointsPerCompletion = 5
     static let pointsPerConstellation = 100
-    static let constellationCount = 7   // the six classic constellations, then Suhail
+    static let constellationCount = 10  // the six classic constellations, Suhail, then الثريا, المرزم and السماك
 
     // MARK: Constellations
 

@@ -2857,6 +2857,36 @@
         }
       }
     },
+    "الثريا" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al-Thurayya"
+          }
+        }
+      }
+    },
+    "السماك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al-Simak"
+          }
+        }
+      }
+    },
+    "المرزم" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al-Mirzam"
+          }
+        }
+      }
+    },
     "سهيل" : {
       "localizations" : {
         "en" : {

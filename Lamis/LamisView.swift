@@ -77,7 +77,7 @@ struct LamisView: View {
                 BottomTabBar(selected: $selectedTab)
             }
             .padding()
-            .background { StarryBackground() }
+            .background { StarryBackground().environment(\.meteorLane, .myHabits) }
             .navigationDestination(item: $editingHabit) { habit in
                 AddHabitView(editing: habit)
             }

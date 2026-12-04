@@ -4,7 +4,8 @@ enum StarProgress {
     static var names: [String] { [
         String(localized: "الدب الأصغر"), String(localized: "الدب الأكبر"), String(localized: "ذات الكرسي"),
         String(localized: "الجبار"), String(localized: "العقرب"), String(localized: "التنين"),
-        String(localized: "سهيل")
+        String(localized: "سهيل"), String(localized: "الثريا"), String(localized: "المرزم"),
+        String(localized: "السماك")
     ] }
 
     static let pointsPerStar = HabitProgress.pointsPerConstellation
@@ -441,6 +442,20 @@ struct ConstellationDrawing: View {
                 (0.65, 0.86)
             ]
 
+        case 7: // الثريا: ألمع تسعة نجوم في مواقعها الحقيقية (Hipparcos)، بلا خطوط، مصغّرة
+                // قليلًا عن الإطار حتى تبان عنقودًا. مرتبة من الألمع: نير الثريا (Alcyone) أولًا
+            coordinates = [
+                (0.43, 0.59), (0.20, 0.62), (0.79, 0.58),
+                (0.66, 0.43), (0.59, 0.68), (0.75, 0.37),
+                (0.20, 0.57), (0.80, 0.48), (0.65, 0.32)
+            ]
+
+        case 8: // المرزم (β CMa) والشعرى اليمانية (Sirius)، في موقعيهما الحقيقيين
+            coordinates = [(0.90, 0.59), (0.10, 0.41)]
+
+        case 9: // السماك الرامح (Arcturus) والسماك الأعزل (Spica)، في موقعيهما الحقيقيين
+            coordinates = [(0.34, 0.10), (0.66, 0.90)]
+
         default: // سهيل: ألمع نجم في الجؤجؤ (القاعدة) يتقدم خط السفينة
             coordinates = [
                 (0.12, 0.62), (0.31, 0.48),
@@ -479,6 +494,9 @@ struct ConstellationDrawing: View {
                 (3, 4), (4, 5), (5, 6), (6, 7),
                 (7, 8), (8, 9), (9, 10)
             ]
+
+        case 7:
+            return []   // الثريا عنقود بلا خطوط
 
         default:
             return (0..<(points.count - 1)).map { ($0, $0 + 1) }
@@ -597,6 +615,8 @@ struct ConstellationDrawing: View {
     private func isStarLitAlongPath(_ star: Int) -> Bool {
         guard !locked, progress > 0 else { return false }
         if progress >= 1 { return true }
+        // A cluster without lines (الثريا): its stars light one by one, evenly, in order.
+        if edges.isEmpty { return progress * Double(points.count) > Double(star) }
         return edges.indices.contains { i in
             (edges[i].0 == star && edgeFill(i) > 0) || (edges[i].1 == star && edgeFill(i) >= 1)
         }

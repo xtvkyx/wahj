@@ -117,7 +117,7 @@ struct HomeView: View {
                     .foregroundStyle(AppTheme.text)
                 }
             }
-            .background { StarryBackground() }
+            .background { StarryBackground().environment(\.meteorLane, .home) }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $isShowingStars) {
                 // «سمائي»: نفس تجربة تبويب «نجمتي» مع زر رجوع

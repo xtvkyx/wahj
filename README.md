@@ -14,7 +14,9 @@
 A habit-tracking iOS app with a purple space theme, in light and dark mode.  
 Miss a day and your star waits for you instead of going out.
 
-**Status:** Preparing for App Store release.
+<p align="center">
+  <img src="https://img.shields.io/badge/✦_IN_DEVELOPMENT-39FF14?style=for-the-badge&labelColor=101014" />
+</p>
 
 </div>
 

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // صفحة الرحلة المشتركة: النجمة اللي نكملها سوا، الأعضاء وتقدمهم وستريكهم الحقيقي،
 // والدعوات اللي ما انقبلت بعد.
@@ -16,6 +17,10 @@ struct FriendsListView: View {
     @State private var confirmLeave = false
     // إدخال رمز دعوة وصلك من صديق (نفس صفحة «عندك رمز دعوة؟» في أول صفحة الأصدقاء)
     @State private var isEnteringCode = false
+    // Encouragements being sent right now (member ids): the button shows it and can't be tapped again.
+    @State private var cheering: Set<String> = []
+    // Invite codes just copied (shows "Copied" for a moment).
+    @State private var copiedCode: String?
     @State private var errorMessage: String?
 
     private var starName: String {
@@ -238,6 +243,12 @@ struct FriendsListView: View {
                         .font(.caption2.bold())
                         .foregroundStyle(AppTheme.accent)
                 }
+                if !isMe && service.hasCheered(member.id, in: state.id) {
+                    Label("شجّعته اليوم", systemImage: "hands.clap.fill")
+                        .font(.caption2.bold())
+                        .foregroundStyle(AppTheme.gold)
+                        .transition(.opacity)
+                }
             }
             Spacer()
             // الستريك الحقيقي من سجل إنجازاتها
@@ -261,36 +272,77 @@ struct FriendsListView: View {
     }
 
     private func cheerButton(_ member: JourneyMember) -> some View {
+        // Sent: only once iCloud saved it (hasCheered changes after the save succeeds).
         let done = service.hasCheered(member.id, in: state.id)
+        let sending = cheering.contains(member.id)
         // Stands out when the friend hasn't completed today's habit yet.
-        let waiting = !done && state.isWaitingToday(member.id)
+        let waiting = !done && !sending && state.isWaitingToday(member.id)
         return Button {
+            guard !done, !sending else { return }
+            cheering.insert(member.id)
             Task {
+                defer { cheering.remove(member.id) }
                 do { try await service.cheer(member.id, in: state.id) } catch { errorMessage = friendsErrorMessage(error) }
             }
         } label: {
-            Image(systemName: done ? "hands.clap.fill" : "hands.clap")
-                .font(.subheadline)
-                .foregroundStyle(done ? AppTheme.textSecondary : waiting ? AppTheme.onAccent : AppTheme.accent)
-                .frame(width: 36, height: 36)
-                .background(waiting ? AppTheme.accent : AppTheme.background, in: Circle())
+            ZStack {
+                if sending {
+                    ProgressView()
+                        .controlSize(.small)
+                        .tint(AppTheme.accent)
+                } else {
+                    Image(systemName: done ? "checkmark" : "hands.clap")
+                        .font(.subheadline.weight(done ? .bold : .regular))
+                        .foregroundStyle(done ? AppTheme.onAccent : waiting ? AppTheme.onAccent : AppTheme.accent)
+                        .transition(.scale.combined(with: .opacity))
+                }
+            }
+            .frame(width: 36, height: 36)
+            .background(done ? AppTheme.gold : waiting ? AppTheme.accent : AppTheme.background, in: Circle())
+            .overlay(Circle().stroke(AppTheme.accent.opacity(done || waiting ? 0 : 0.5), lineWidth: 1))
+            .animation(.snappy, value: done)
+            .animation(.snappy, value: sending)
         }
-        .disabled(done)
-        .accessibilityLabel(done ? String(localized: "تم التشجيع") : String(localized: "شجّع \(member.displayName)"))
+        .buttonStyle(CheerPressStyle())
+        .disabled(done || sending)
+        // A light tap when pressed, a success tap once it's really sent.
+        .sensoryFeedback(.impact(weight: .light), trigger: sending) { _, now in now }
+        .sensoryFeedback(.success, trigger: done) { _, now in now }
+        .accessibilityLabel(done ? String(localized: "تم التشجيع")
+                            : sending ? String(localized: "يرسل التشجيع")
+                            : String(localized: "شجّع \(member.displayName)"))
     }
 
     private func inviteRow(_ invite: InviteSummary) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(InviteCode.formatted(invite.code))
+                // Short in the list (Lamis/JourneyMenu.swift); Copy and Share use the full code.
+                Text(copiedCode == invite.code ? String(localized: "تم النسخ") : InviteCodeDisplay.short(invite.code))
                     .font(.caption.monospaced())
-                    .foregroundStyle(AppTheme.text)
+                    .foregroundStyle(copiedCode == invite.code ? AppTheme.gold : AppTheme.text)
                     .environment(\.layoutDirection, .leftToRight)
+                    .accessibilityLabel(InviteCode.formatted(invite.code))
                 Text("تنتهي \(invite.expiresAt.formatted(.relative(presentation: .named).locale(appLocale)))")
                     .font(.caption2)
                     .foregroundStyle(AppTheme.textSecondary)
             }
             Spacer()
+            Button {
+                UIPasteboard.general.string = InviteCode.formatted(invite.code)
+                withAnimation(.snappy) { copiedCode = invite.code }
+                Task {
+                    try? await Task.sleep(for: .seconds(1.5))
+                    withAnimation(.snappy) { if copiedCode == invite.code { copiedCode = nil } }
+                }
+            } label: {
+                Image(systemName: copiedCode == invite.code ? "checkmark" : "doc.on.doc")
+                    .font(.caption.bold())
+                    .foregroundStyle(AppTheme.accent)
+                    .frame(width: 32, height: 32)
+                    .contentShape(Rectangle())
+            }
+            .sensoryFeedback(.success, trigger: copiedCode) { _, now in now == invite.code }
+            .accessibilityLabel("نسخ الرمز")
             Button("مشاركة") { share(invite) }
                 .font(.caption.bold())
                 .foregroundStyle(AppTheme.accent)
@@ -333,5 +385,15 @@ struct FriendsListView: View {
 
     private func loadInvites() async {
         pendingInvites = (try? await service.activeInvites(for: state.id)) ?? []
+    }
+}
+
+// The encouragement button sinks a little while pressed: immediate feedback for the tap.
+private struct CheerPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.86 : 1)
+            .brightness(configuration.isPressed ? 0.08 : 0)
+            .animation(.snappy(duration: 0.15), value: configuration.isPressed)
     }
 }

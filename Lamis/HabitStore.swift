@@ -112,6 +112,17 @@ final class HabitStore {
         recompute()
     }
 
+    // For tests only: like the preview store (no iCloud, no notifications), but it saves to,
+    // and when created reads from, the given UserDefaults, so saving and a relaunch can be tested.
+    init(testHabits: [Habit], defaults: UserDefaults) {
+        includeDemo = true
+        canPersist = true
+        self.defaults = defaults
+        habits = testHabits
+        log = loadLog()
+        recompute()
+    }
+
     static var preview: HabitStore { HabitStore(previewHabits: samples) }
 
     // For previews only: the first constellation just got full, to watch the

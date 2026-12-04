@@ -22,3 +22,13 @@ enum JourneyMenu {
         return String(localized: "\(state.journey.habitTitle) · أنت فقط")
     }
 }
+
+// How an invite code is shown in the list: short, the first and last groups only
+// ("5DED9…1X083"). The full code is unchanged: it's what's copied, shared and checked.
+enum InviteCodeDisplay {
+    static func short(_ code: String) -> String {
+        let full = InviteCode.formatted(code)
+        guard code.count > 10 else { return full }
+        return "\(code.prefix(5))…\(code.suffix(5))"
+    }
+}

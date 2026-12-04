@@ -4398,6 +4398,46 @@
           }
         }
       }
+    },
+    "شجّعته اليوم" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encouraged today"
+          }
+        }
+      }
+    },
+    "يرسل التشجيع" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending encouragement"
+          }
+        }
+      }
+    },
+    "تم النسخ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied"
+          }
+        }
+      }
+    },
+    "نسخ الرمز" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy code"
+          }
+        }
+      }
     }
   },
   "version" : "1.3"

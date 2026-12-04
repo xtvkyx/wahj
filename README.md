@@ -61,23 +61,25 @@ Screenshots live in `docs/screenshots/` (taken in dark mode from each screen's X
 
 ## Features
 
-- Mark a habit as done to earn a star.
-- Stars build constellations, including Big Dipper, Orion, Cassiopeia and Scorpius.
-- Daily streaks, with a monthly streak recovery feature.
-- Create habits with an icon, days, a reminder and a duration.
-- Do habits with friends, invite them from the iOS share sheet and see their progress.
-- Encourage friends and follow shared habit progress.
-- Explore your personal sky and completed constellations.
-- Arabic, right-to-left, light and dark mode.
+- Mark a habit as done once a day to earn 5 points; 100 points light up a constellation.
+- Seven constellations: Little Dipper, Big Dipper, Cassiopeia, Orion, Scorpius, Draco and Suhail. Completing one opens the next.
+- Daily streaks, with one monthly restore that forgives a whole missed day across your habits.
+- Create habits with an icon, days, a duration and reminders (several a day if you like).
+- Do habits with friends: invite them with a link or code from the iOS share sheet, follow your shared star together and see each other's progress.
+- Encourage friends once a day.
+- Explore your personal sky and completed constellations in My Sky.
+- Arabic (right-to-left) and English, light and dark mode, Purple and Navy themes.
 
 ## Tech stack
 
-- **Swift** — App programming language.
-- **SwiftUI** — Native iOS user interface.
-- **SwiftData** — Local data persistence, where used by the current implementation.
-- **CloudKit** — Apple's cloud services for app data and synchronization.
-- **Apple frameworks** — Native iOS functionality and local notifications.
-- **Color Sets** in the asset catalog for light and dark mode.
+- **Swift** and **SwiftUI** — the app and its interface.
+- **SwiftData** — personal habits, completions and settings, synced through the user's private iCloud database (CloudKit).
+- **CloudKit** — Friends: each member's shared journey zone (CloudKit sharing), invites in the public database, change notifications.
+- **Sign in with Apple** — the account.
+- **UserNotifications** — habit reminders and encouragement notifications.
+- **Universal Links** (Associated Domains) — invite links that open Wahj directly.
+- **Swift Testing** — automated tests in `WahjTests`.
+- **Color Sets** in the asset catalog for light and dark mode and both themes.
 
 ## Privacy
 
@@ -90,31 +92,36 @@ Wahj uses Apple's platform services for its data and synchronization features.
 
 ## Getting started
 
-**Requirements:** Xcode 27.2 or later and an iPhone or simulator running iOS 17.0 or later.
+**Requirements:** Xcode 27 or later and an iPhone or simulator running iOS 17.0 or later. iCloud sync and Friends need a device (or simulator) signed in to iCloud; signing needs an Apple Developer team with the iCloud, Sign in with Apple and Associated Domains capabilities.
 
 ```bash
-git clone https://github.com/lolo67fa/wahj.git
+git clone https://github.com/xtvkyx/wahj.git
+cd wahj
+git checkout app-store
 ```
 
-Open `Wahj.xcodeproj` in Xcode, select an iPhone simulator or connected device, and press **Cmd + R**.
+Open `Wahj.xcodeproj` in Xcode, select an iPhone simulator or connected device, and press **Cmd + R**. Run the tests with **Cmd + U**.
 
 ## Project structure
 
 ```text
 wahj/
-├── Lamis/            My Habits, Missed Habit, Add Habit, Settings
-├── Lujain/           Home, first star, completed constellation
-├── Mays/             Friends screens
-├── Zaha/             Friends screens
-├── Shared/           Theme, StarryBackground, BottomTabBar
-├── Wahj/             App entry point, onboarding, shared resources
+├── Lamis/            My Habits, Missed Habit, Settings, habit store, reminders, sharing, meteor
+│   └── Persistence/  SwiftData store and iCloud identity
+├── Lujain/           Home, My Sky, first star, completed constellation
+├── Mays/             Friends: journey page, choose a star, accept an invite
+├── Zaha/             Friends: home, start a habit together
+├── Shared/           Theme, backgrounds, tab bar, progress rules, Friends (CloudKit), notifications
+├── Wahj/             App entry point, onboarding, Add Habit, assets and translations
+├── WahjTests/        Automated tests (Swift Testing)
+├── Config/           Info.plist additions
 ├── docs/             Screenshots, icons and project documentation
 └── Wahj.xcodeproj    Xcode project
 ```
 
 The project uses shared components and resources across its screens. The original team contributions are documented below.
 
-> **Xcode:** A new file must be added to the Xcode project, not only copied into the folder, or it will not build. There is only one `@main` file (`Wahj/WahjApp.swift`). The project uses synchronized folders, so new files inside the project's synchronized directories are added to the target automatically.
+> **Xcode:** The project uses folder references: a new file inside `Wahj/`, `Shared/`, `Lamis/`, `Lujain/`, `Mays/` or `Zaha/` is added to the app automatically (and inside `WahjTests/` to the tests). There is only one `@main` file (`Wahj/WahjApp.swift`).
 
 > **Colors:** Use `Theme` or `AppTheme` and the Color Sets in `Wahj/Assets.xcassets`. Each Color Set has a light and dark value, and the app follows the appearance chosen in onboarding or Settings.
 
@@ -129,17 +136,17 @@ Colors are Color Sets in `Wahj/Assets.xcassets` (named `ThemeBg`, `ThemePink` an
 
 | Light | Dark | Name | Used for |
 |:---:|:---:|---|---|
-| ![FAF0FB](https://img.shields.io/badge/%20%20%20%20%20%20%20-FAF0FB) `#FAF0FB` | ![2F2240](https://img.shields.io/badge/%20%20%20%20%20%20%20-2F2240) `#2F2240` | `Theme.bg` | Screen background |
-| ![F4E3F6](https://img.shields.io/badge/%20%20%20%20%20%20%20-F4E3F6) `#F4E3F6` | ![3F2B55](https://img.shields.io/badge/%20%20%20%20%20%20%20-3F2B55) `#3F2B55` | `Theme.card` | Cards, buttons, tab bar |
-| ![DDBFE2](https://img.shields.io/badge/%20%20%20%20%20%20%20-DDBFE2) `#DDBFE2` | ![5A3F73](https://img.shields.io/badge/%20%20%20%20%20%20%20-5A3F73) `#5A3F73` | `Theme.border` | Borders and thin lines |
-| ![A0448F](https://img.shields.io/badge/%20%20%20%20%20%20%20-A0448F) `#A0448F` | ![E6B4E1](https://img.shields.io/badge/%20%20%20%20%20%20%20-E6B4E1) `#E6B4E1` | `Theme.pink` | Buttons, progress bars, icons |
+| ![FAF0FB](https://img.shields.io/badge/%20%20%20%20%20%20%20-FAF0FB) `#FAF0FB` | ![33203F](https://img.shields.io/badge/%20%20%20%20%20%20%20-33203F) `#33203F` | `Theme.bg` | Screen background |
+| ![F4E3F6](https://img.shields.io/badge/%20%20%20%20%20%20%20-F4E3F6) `#F4E3F6` | ![4B2F5C](https://img.shields.io/badge/%20%20%20%20%20%20%20-4B2F5C) `#4B2F5C` | `Theme.card` | Cards, buttons, tab bar |
+| ![DDBFE2](https://img.shields.io/badge/%20%20%20%20%20%20%20-DDBFE2) `#DDBFE2` | ![6A4A7C](https://img.shields.io/badge/%20%20%20%20%20%20%20-6A4A7C) `#6A4A7C` | `Theme.border` | Borders and thin lines |
+| ![A0448F](https://img.shields.io/badge/%20%20%20%20%20%20%20-A0448F) `#A0448F` | ![F2B3E6](https://img.shields.io/badge/%20%20%20%20%20%20%20-F2B3E6) `#F2B3E6` | `Theme.pink` | Buttons, progress bars, icons |
 | ![FFF6D6](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFF6D6) `#FFF6D6` | ![FBEFC8](https://img.shields.io/badge/%20%20%20%20%20%20%20-FBEFC8) `#FBEFC8` | `Theme.cream` | Selected icon background |
-| ![E6C4E6](https://img.shields.io/badge/%20%20%20%20%20%20%20-E6C4E6) `#E6C4E6` | ![9B6BC0](https://img.shields.io/badge/%20%20%20%20%20%20%20-9B6BC0) `#9B6BC0` | `Theme.tabActive` | Selected tab |
-| ![38204A](https://img.shields.io/badge/%20%20%20%20%20%20%20-38204A) `#38204A` | ![FFFFFF](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFFFFF) `#FFFFFF` | `Theme.text` | Text and icons |
-| ![FFFFFF](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFFFFF) `#FFFFFF` | ![2F2240](https://img.shields.io/badge/%20%20%20%20%20%20%20-2F2240) `#2F2240` | `Theme.onAccent` | Text on pink buttons |
+| ![E6C4E6](https://img.shields.io/badge/%20%20%20%20%20%20%20-E6C4E6) `#E6C4E6` | ![6E3F8A](https://img.shields.io/badge/%20%20%20%20%20%20%20-6E3F8A) `#6E3F8A` | `Theme.tabActive` | Selected tab |
+| ![38204A](https://img.shields.io/badge/%20%20%20%20%20%20%20-38204A) `#38204A` | ![FFF4FD](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFF4FD) `#FFF4FD` | `Theme.text` | Text and icons |
+| ![FFFFFF](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFFFFF) `#FFFFFF` | ![33203F](https://img.shields.io/badge/%20%20%20%20%20%20%20-33203F) `#33203F` | `Theme.onAccent` | Text on pink buttons |
 | ![F2B544](https://img.shields.io/badge/%20%20%20%20%20%20%20-F2B544) `#F2B544` | ![FFD60A](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFD60A) `#FFD60A` | `Theme.starLit` | Filled star |
 
-`Theme.decorLine` and `Theme.decorDot` are used by `StarryBackground`. The light/dark choice is saved with `@AppStorage("appearance")` and applied in `Wahj/WahjApp.swift`.
+`Theme.decorLine` and `Theme.decorDot` are used by `StarryBackground`. The light/dark choice is saved with `@AppStorage("appearance")` and applied in `Wahj/WahjApp.swift`. The table shows the Purple theme; the Navy theme has its own Color Sets (`Navy…`).
 
 ## Future Work
 

@@ -22,6 +22,8 @@ Miss a day and your star waits for you instead of going out.
 
 ---
 
+**Contents:** [About](#about) · [Features](#features) · [Technical Overview](#tech-stack) · [Getting Started](#getting-started) · [Design](#design) · [Future Work](#future-work) · [Team](#team)
+
 ## Screenshots
 
 <table>

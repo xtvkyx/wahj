@@ -65,7 +65,7 @@ enum SharedStarScore {
         }
 
         let starts = Array(doneByDay.keys) + counted.map(\.joined)
-        guard var day = starts.min().flatMap(date(fromKey:)) else { return 0 }
+        guard var day = starts.min().flatMap({ date(fromKey: $0) }) else { return 0 }
         let last = max(today, doneByDay.keys.max() ?? today)
 
         var points = 0

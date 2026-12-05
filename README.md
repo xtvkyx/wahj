@@ -62,7 +62,7 @@ Screenshots live in `docs/screenshots/` (taken in dark mode from each screen's X
 ## Features
 
 - Mark a habit as done once a day to earn 5 points; 100 points light up a constellation.
-- Seven constellations: Little Dipper, Big Dipper, Cassiopeia, Orion, Scorpius, Draco and Suhail. Completing one opens the next.
+- Ten constellations: Little Dipper, Big Dipper, Cassiopeia, Orion, Scorpius, Draco, Suhail, Al-Thurayya, Al-Mirzam and Al-Simak. Completing one opens the next.
 - Daily streaks, with one monthly restore that forgives a whole missed day across your habits.
 - Create habits with an icon, days, a duration and reminders (several a day if you like).
 - Do habits with friends: invite them with a link or code from the iOS share sheet, follow your shared star together and see each other's progress.

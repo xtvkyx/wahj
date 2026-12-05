@@ -7,8 +7,12 @@
 //  this replaces where it saves.
 //
 //  The models are CloudKit-compatible (every property has a default, no unique
-//  constraints, no required relationships), so personal iCloud sync can be
-//  switched on later. For now sync is OFF: cloudKitDatabase is .none.
+//  constraints, no required relationships). Personal iCloud sync is on (the private
+//  database, see `container`); without iCloud the same store opens local-only.
+//
+//  Saving never deletes what isn't in memory: changes from another device can reach the
+//  store before HabitStore re-reads it, and deleting "what memory doesn't have" erased them.
+//  Only the user's own deletions (deleteHabit, deleteCompletion) remove records.
 //
 //  Safety:
 //   - Before the first import, the old data is written to a backup file that is never deleted.
@@ -153,7 +157,14 @@ final class StoredProfile {
 @MainActor
 final class PersonalStore {
     let owner: String
+    private let container: ModelContainer
     private var context: ModelContext
+
+    // What this store has seen: read on the last load, or inserted here and saved. A record that
+    // is in memory but missing from the store was deleted on another device if it was seen
+    // (it isn't recreated), and is new on this device if it wasn't (it's inserted).
+    private var seenHabitIDs: Set<UUID> = []
+    private var seenCompletionKeys: Set<String> = []
 
     static let schema = Schema([
         StoredHabit.self, StoredCompletion.self, StoredTap.self,
@@ -215,16 +226,21 @@ final class PersonalStore {
         }
     }
 
-    init?(owner: String) {
+    convenience init?(owner: String) {
         guard let container = Self.container else { return nil }
+        self.init(owner: owner, container: container)
+    }
+
+    // Also used by tests, with an in-memory container (never iCloud).
+    init(owner: String, container: ModelContainer) {
         self.owner = owner
+        self.container = container
         context = ModelContext(container)
         context.autosaveEnabled = false
     }
 
     // A fresh context, so changes that iCloud imported in the background are read.
     func refresh() {
-        guard let container = Self.container else { return }
         context = ModelContext(container)
         context.autosaveEnabled = false
     }
@@ -342,10 +358,11 @@ final class PersonalStore {
         }
         guard commit() else { return false }
 
-        // Verify before marking it done.
+        // Verify before marking it done: everything imported is stored (records that came
+        // from iCloud meanwhile are kept, so the store may hold more).
         let completions = Set(log.records.filter(\.isUserCompletion).map { "\($0.habitID)_\($0.day)" })
-        guard storedHabits().count == realHabits.count,
-              Set(storedCompletions().map { "\($0.habitID)_\($0.day)" }) == completions else { return false }
+        guard Set(storedHabits().map(\.id)).isSuperset(of: realHabits.map(\.id)),
+              Set(storedCompletions().map { "\($0.habitID)_\($0.day)" }).isSuperset(of: completions) else { return false }
 
         context.insert(StoredMigration(owner: owner, habitCount: realHabits.count, completionCount: completions.count))
         return commit()
@@ -417,6 +434,9 @@ final class PersonalStore {
                 log.forgiven.append(ForgivenDay(habitID: stored.habitID, day: stored.day))
             }
         }
+        // What's stored now is what this store has seen (see seenHabitIDs).
+        seenHabitIDs = Set(habits.map(\.id))
+        seenCompletionKeys = seen
         return (habits, log)
     }
 
@@ -440,20 +460,37 @@ final class PersonalStore {
     // (Deleting a habit keeps its completions, so earned points stay.)
     func save(habits: [Habit]) {
         let real = habits.filter { !$0.isDemoData }
-        var stored = Dictionary(storedHabits().map { ($0.id, $0) }, uniquingKeysWith: { a, b in
+        let stored = Dictionary(storedHabits().map { ($0.id, $0) }, uniquingKeysWith: { a, b in
             context.delete(b)   // an accidental duplicate of the same habit: keep one
             return a
         })
+        var inserted: [UUID] = []
         for (index, habit) in real.enumerated() {
-            let record = stored.removeValue(forKey: habit.id) ?? {
-                let new = StoredHabit(owner: owner, id: habit.id)
-                context.insert(new)
-                return new
-            }()
+            if let record = stored[habit.id] {
+                Self.copy(habit, order: index, into: record)
+                continue
+            }
+            // Missing from the store: deleted on another device if this store saw it (the next
+            // reload drops it from memory), otherwise new on this device.
+            guard !seenHabitIDs.contains(habit.id) else { continue }
+            let record = StoredHabit(owner: owner, id: habit.id)
+            context.insert(record)
             Self.copy(habit, order: index, into: record)
+            inserted.append(habit.id)
         }
-        for leftover in stored.values { context.delete(leftover) }
-        commit()
+        // Stored habits that memory doesn't have are kept: they may have just come from iCloud.
+        if commit() { seenHabitIDs.formUnion(inserted) }
+    }
+
+    // The user deleted this habit here: its record goes (and the deletion reaches iCloud).
+    @discardableResult
+    func deleteHabit(id: UUID) -> Bool {
+        let owner = self.owner
+        for record in fetch(FetchDescriptor<StoredHabit>(predicate: #Predicate { $0.owner == owner && $0.id == id })) {
+            context.delete(record)
+        }
+        seenHabitIDs.remove(id)
+        return commit()
     }
 
     // Mirrors the completion log and forgiven days (demo entries are never stored).
@@ -464,12 +501,16 @@ final class PersonalStore {
         var have = Set<String>()
         for stored in storedCompletions() {
             let key = "\(stored.habitID)_\(stored.day)"
-            if wanted[key] == nil || !have.insert(key).inserted { context.delete(stored) }
+            if !have.insert(key).inserted { context.delete(stored) }   // the same day twice: keep one
         }
-        for (key, record) in wanted where !have.contains(key) {
+        // Missing from the store: inserted if new on this device; not recreated if this store
+        // saw it (deleted on another device). Stored completions memory doesn't have are kept.
+        var inserted: [String] = []
+        for (key, record) in wanted where !have.contains(key) && !seenCompletionKeys.contains(key) {
             context.insert(StoredCompletion(owner: owner, habitID: record.habitID, day: record.day,
                                             constellationIndex: record.constellationIndex,
                                             recordedAt: record.recordedAt))
+            inserted.append(key)
         }
 
         let owner = self.owner
@@ -481,7 +522,20 @@ final class PersonalStore {
             context.insert(StoredForgivenDay(owner: owner, habitID: day.habitID, day: day.day))
             forgivenHave.insert("\(day.habitID)_\(day.day)")
         }
-        commit()
+        if commit() { seenCompletionKeys.formUnion(inserted) }
+    }
+
+    // The user undid this day's completion here: its record goes (and the deletion reaches iCloud).
+    @discardableResult
+    func deleteCompletion(habitID: UUID, day: String) -> Bool {
+        let owner = self.owner
+        for record in fetch(FetchDescriptor<StoredCompletion>(
+            predicate: #Predicate { $0.owner == owner && $0.habitID == habitID && $0.day == day })) {
+            context.delete(record)
+        }
+        // Not "seen" any more: completing the same day again is a new completion.
+        seenCompletionKeys.remove("\(habitID)_\(day)")
+        return commit()
     }
 
     // A "+" tap: its own record with a unique ID.

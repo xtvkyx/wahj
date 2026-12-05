@@ -293,6 +293,8 @@ final class JourneyService {
     @ObservationIgnored fileprivate var mine: [String: MemberZone] = [:]               // journeyId -> my zone
     @ObservationIgnored fileprivate var friends: [String: [String: MemberZone]] = [:]  // journeyId -> member -> zone
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
+    // Completion requests of one journey run in tap order (Lamis/OrderedTasks.swift).
+    @ObservationIgnored private let completionRequests = OrderedTasks()
     @ObservationIgnored private var pollTask: Task<Void, Never>?
     @ObservationIgnored private var needsAnotherRefresh = false
     @ObservationIgnored private var generation = 0
@@ -439,16 +441,24 @@ final class JourneyService {
             for journeyId in joined { await acceptNewMembers(of: journeyId) }
 
             var friendsNow: [String: [String: MemberZone]] = [:]
+            var failedZones: Set<JourneyRefreshMerge.ZoneKey> = []
             for zone in try await sharedDB.allRecordZones() {
                 guard let journeyId = JourneyRecords.journeyID(fromZone: zone.zoneID.zoneName),
-                      joined.contains(journeyId),
-                      let content = try? await records(in: zone.zoneID, of: sharedDB) else { continue }
-                friendsNow[journeyId, default: [:]][zone.zoneID.ownerName] = parse(content, owner: zone.zoneID.ownerName)
+                      joined.contains(journeyId) else { continue }
+                let owner = zone.zoneID.ownerName
+                do {
+                    friendsNow[journeyId, default: [:]][owner] = parse(try await records(in: zone.zoneID, of: sharedDB),
+                                                                       owner: owner)
+                } catch {
+                    // Couldn't read this friend now: keep what was loaded before (not "they left").
+                    failedZones.insert(JourneyRefreshMerge.ZoneKey(journeyId: journeyId, owner: owner))
+                    journeyTrace("friend zone not fetched: \(Self.describe(error))")
+                }
             }
 
             guard generation == self.generation else { return }
             mine = mineNow
-            friends = friendsNow
+            friends = JourneyRefreshMerge.keepingFailedZones(loaded: friendsNow, failed: failedZones, previous: friends)
             publish()
             syncError = nil
             await deliverCheers()
@@ -920,24 +930,35 @@ final class JourneyService {
         } else {
             mine[journeyId]?.days.remove(day)
         }
+        // Noted at the tap, so a refresh before the request runs never re-sends an undone day,
+        // and catch-up sync knows today's completion was made here (Lamis/OrderedTasks.swift).
+        if done {
+            removePendingDeletion(journeyId, day)
+            ownCompletions.add(journeyId, day, madeAt: doneAt)
+        } else {
+            addPendingDeletion(journeyId, day)
+            ownCompletions.remove(journeyId, day)
+        }
         publish()
-        Task {
+        // One after another in tap order: a quick "done" then "undo" can't finish the other way round.
+        completionRequests.enqueue(journeyId) { [weak self] in
+            guard let self else { return }
             do {
                 if done {
-                    removePendingDeletion(journeyId, day)
-                    let result = try await privateDB.modifyRecords(saving: [completionRecord(journeyId, day: day, at: doneAt)],
-                                                                   deleting: [], savePolicy: .changedKeys)
+                    let result = try await self.privateDB.modifyRecords(
+                        saving: [self.completionRecord(journeyId, day: day, at: doneAt)],
+                        deleting: [], savePolicy: .changedKeys)
                     // A record that didn't save comes back here, not as a thrown error.
                     for case .failure(let error) in result.saveResults.values { throw error }
+                    self.ownCompletions.uploaded(journeyId, day, madeAt: doneAt)   // kept if it failed
                 } else {
-                    addPendingDeletion(journeyId, day)
-                    try await deleteCompletion(journeyId, day)
+                    try await self.deleteCompletion(journeyId, day)
                 }
-                try await syncStreak(of: habit, journeyId: journeyId)
+                try await self.syncStreak(of: habit, journeyId: journeyId)
             } catch {
                 // Kept for the next refresh (adds come back from the personal log, deletions from the pending list).
                 journeyTrace("syncCompletion failed: \(Self.describe(error))")
-                syncError = error.localizedDescription
+                self.syncError = friendsErrorMessage(error)
             }
         }
     }
@@ -957,6 +978,11 @@ final class JourneyService {
     }
     private func removePendingDeletion(_ journeyId: String, _ day: String) {
         UserDefaults.standard.set(Array(pendingDeletions().subtracting(["\(journeyId)|\(day)"])), forKey: pendingKey)
+    }
+
+    // Shared completions this device made itself and hasn't uploaded yet (Lamis/OrderedTasks.swift).
+    private var ownCompletions: OwnSharedCompletions {
+        OwnSharedCompletions(defaults: .standard, key: "journeys.ownCompletions.\(accountID ?? "")")
     }
 
     // Called when the app comes back to the front.
@@ -986,9 +1012,12 @@ final class JourneyService {
         }
         let pending = pendingDeletions()
         let calendar = Calendar.current
+        let todayKey = DayKey.key(for: .now)
+        let own = ownCompletions
+        own.removeDays(before: todayKey)
         for habit in store.habits {
-            guard let journeyId = habit.sharedJourneyID, let own = mine[journeyId],
-                  let member = own.member, member.active else { continue }
+            guard let journeyId = habit.sharedJourneyID, let zone = mine[journeyId],
+                  let member = zone.member, member.active else { continue }
 
             var missing: [CKRecord] = []
             var day = calendar.startOfDay(for: member.joinedAt ?? .now)
@@ -996,7 +1025,13 @@ final class JourneyService {
             var steps = 0
             while day <= today, steps < 400 {
                 let key = DayKey.key(for: day)
-                if store.isCompleted(habit, on: day), !own.days.contains(key), !pending.contains("\(journeyId)|\(key)") {
+                // Today only if this device made it: another device's undo may not have reached
+                // this device's personal data yet (Lamis/OrderedTasks.swift, JourneyCatchUp).
+                if JourneyCatchUp.shouldUpload(day: key, today: todayKey,
+                                               doneInPersonalLog: store.isCompleted(habit, on: day),
+                                               onJourney: zone.days.contains(key),
+                                               pendingUndo: pending.contains("\(journeyId)|\(key)"),
+                                               madeOnThisDevice: own.contains(journeyId, key)) {
                     // The real time it was done (its Riyadh date counts), else that day's midnight.
                     let doneAt = store.log.records.last { $0.habitID == habit.id && $0.day == key }?.recordedAt
                     missing.append(completionRecord(journeyId, day: key, at: doneAt ?? day))
@@ -1018,6 +1053,7 @@ final class JourneyService {
                     if let key = record["day"] as? String {
                         mine[journeyId]?.days.insert(key)
                         mine[journeyId]?.recordedAt[key] = record["recordedAt"] as? Date
+                        own.remove(journeyId, key)   // uploaded: the note isn't needed any more
                     }
                 }
                 if fields["streak"] != nil { mine[journeyId]?.member?.streak = habit.streak }

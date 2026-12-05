@@ -123,6 +123,13 @@ final class HabitStore {
         recompute()
     }
 
+    // Tests only: the same, also saving to the given store (in memory, never iCloud).
+    convenience init(testHabits: [Habit], defaults: UserDefaults, store: PersonalStore) {
+        self.init(testHabits: testHabits, defaults: defaults)
+        sync = store
+        save()
+    }
+
     static var preview: HabitStore { HabitStore(previewHabits: samples) }
 
     // For previews only: the first constellation just got full, to watch the
@@ -461,6 +468,7 @@ final class HabitStore {
         let id = habits[index].id
         let key = DayKey.key(for: .now)
         log.records.removeAll { $0.habitID == id && $0.day == key }
+        sync?.deleteCompletion(habitID: id, day: key)   // saving alone never deletes (see PersonalStore)
         saveLog()
     }
 
@@ -529,6 +537,7 @@ final class HabitStore {
     // Its log entries stay, so points already earned aren't taken away.
     func delete(_ habit: Habit) {
         habits.removeAll { $0.id == habit.id }
+        sync?.deleteHabit(id: habit.id)   // saving alone never deletes (see PersonalStore)
         recompute()
     }
 

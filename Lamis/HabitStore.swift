@@ -89,8 +89,14 @@ final class HabitStore {
     // Empty once signed out, so the previous account's name never shows.
     var displayName: String { canPersist ? defaults.string(forKey: "displayName") ?? "" : "" }
 
-    // The habit to show on the "missed habit" screen, if any.
-    var missedHabit: Habit?
+    // The "missed habit" screen: every habit that missed a day, shown once together (the
+    // monthly restore and "start a new streak" act on all of them), not one screen per habit.
+    struct MissedSummary: Identifiable, Equatable {
+        let habits: [Habit]
+        // Stable for the same set of habits, so reopening the app doesn't show the screen again.
+        var id: String { habits.map(\.id.uuidString).joined(separator: ",") }
+    }
+    var missedSummary: MissedSummary?
     // Set when a habit reaches its full duration, to show a congratulations alert.
     var justFinished: Habit?
     // Missed habits the user closed with X button; asked again next time the app opens.
@@ -290,7 +296,7 @@ final class HabitStore {
         accountID = newAccountID
         habits = []
         log = HabitLog()
-        missedHabit = nil
+        missedSummary = nil
         justFinished = nil
         skippedMissedIDs = []
 
@@ -635,17 +641,28 @@ final class HabitStore {
     // (saverDate) comes first, so the page's restore button always helps the habit shown.
     func showNextMissed() {
         let waiting = habits.filter { hasMissedDay($0) && !skippedMissedIDs.contains($0.id) }
-        if canUseSaver, let day = saverDate,
-           let onThatDay = waiting.first(where: { missedDays(of: $0).contains(day) }) {
-            missedHabit = onThatDay
-        } else {
-            missedHabit = waiting.first
+        guard !waiting.isEmpty else {
+            if missedSummary != nil { missedSummary = nil }
+            return
         }
+        // Habits that missed the day the restore brings back come first.
+        var ordered = waiting
+        if canUseSaver, let day = saverDate {
+            ordered = waiting.filter { missedDays(of: $0).contains(day) }
+                + waiting.filter { !missedDays(of: $0).contains(day) }
+        }
+        let summary = MissedSummary(habits: ordered)
+        if missedSummary != summary { missedSummary = summary }
     }
 
-    // X button on the missed page: don't ask again until the app is opened next time.
-    func skipMissed(_ habit: Habit) {
-        skippedMissedIDs.insert(habit.id)
+    // X button on the missed page: don't ask about these habits again until the app is opened next time.
+    func skipMissed(_ summary: MissedSummary) {
+        skippedMissedIDs.formUnion(summary.habits.map(\.id))
+    }
+
+    // "Start a new streak" on the missed page: every habit shown starts again.
+    func restartMissed(_ summary: MissedSummary) {
+        for habit in summary.habits { resolveMissed(habit, resetProgress: true) }
     }
 
     // A habit is missed if one of its chosen days passed (before today) without being completed.

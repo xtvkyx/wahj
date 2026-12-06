@@ -26,15 +26,16 @@ struct RootView: View {
                 FriendsTab(selectedTab: $selectedTab)
             }
         }
-        // After one missed page closes, show the next missed habit (if any).
-        .fullScreenCover(item: $store.missedHabit, onDismiss: { store.showNextMissed() }) { habit in
+        // One missed page for all habits that missed a day. After it closes, it's shown again
+        // only if habits still have a missed day (e.g. an older one the monthly restore doesn't cover).
+        .fullScreenCover(item: $store.missedSummary, onDismiss: { store.showNextMissed() }) { summary in
             MissedHabitView(
-                habitName: habit.name,
+                habitName: summary.habits.map(\.name).formatted(.list(type: .and).locale(appLocale)),
                 canUseSaver: store.canUseSaver,
                 restoreDate: store.saverDate,
-                onUseSaver: { store.useSaver(habit) },
-                onRestart: { store.restart(habit) },
-                onClose: { store.skipMissed(habit) }
+                onUseSaver: { if let first = summary.habits.first { store.useSaver(first) } },
+                onRestart: { store.restartMissed(summary) },
+                onClose: { store.skipMissed(summary) }
             )
         }
         .alert("مبروك!", isPresented: Binding(

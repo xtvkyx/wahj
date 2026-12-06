@@ -129,9 +129,9 @@ struct FriendsScreen: View {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("الأصدقاء")
-                            .font(.system(size: 28, weight: .bold))
+                            .scaledFont(size: 28, weight: .bold)
                         Text("رحلة صغيرة… ونور يجمعكم")
-                            .font(.system(size: 15))
+                            .scaledFont(size: 15)
                             .foregroundStyle(FriendsTheme.subtle)
                     }
                     .foregroundStyle(FriendsTheme.text)
@@ -174,10 +174,10 @@ struct FriendsScreen: View {
                         .padding(.top, 13)
                     VStack(spacing: 10) {
                         Text("مع بعض، العادة أحلى")
-                            .font(.system(size: 26, weight: .bold))
+                            .scaledFont(size: 26, weight: .bold)
                             .foregroundStyle(FriendsTheme.text)
                         Text("عادة واحدة، أنت وصديقك، ونجمة تطوّرونها سوا.")
-                            .font(.system(size: 15))
+                            .scaledFont(size: 15)
                             .foregroundStyle(FriendsTheme.subtle)
                     }
                     .multilineTextAlignment(.center)
@@ -185,7 +185,7 @@ struct FriendsScreen: View {
                     .padding(.top, 32)
                     NavigationLink(value: FriendsRoute.chooseHabit) {
                         Text("ابدأ عادة مع صديق")
-                            .font(.system(size: 18, weight: .bold))
+                            .scaledFont(size: 18, weight: .bold)
                             .foregroundStyle(FriendsTheme.background)
                             .frame(maxWidth: .infinity)
                             .frame(minHeight: 52)
@@ -194,10 +194,10 @@ struct FriendsScreen: View {
                     .padding(.top, 42)
                     VStack(alignment: .leading, spacing: 8) {
                         Text("لكل عادة رحلتها")
-                            .font(.system(size: 17, weight: .bold))
+                            .scaledFont(size: 17, weight: .bold)
                             .foregroundStyle(FriendsTheme.yellow)
                         Text("تقدر تبدأ المذاكرة مع صديق آخر.\nكل رحلة لها عادة وجدول ورصيد مستقل.")
-                            .font(.system(size: 14))
+                            .scaledFont(size: 14)
                             .foregroundStyle(FriendsTheme.subtle)
                             .lineSpacing(3)
                     }
@@ -208,7 +208,7 @@ struct FriendsScreen: View {
                     .padding(.top, 34)
 
                     Button("عندك رمز دعوة؟") { isEnteringCode = true }
-                        .font(.system(size: 15, weight: .semibold))
+                        .scaledFont(size: 15, weight: .semibold)
                         .foregroundStyle(FriendsTheme.pink)
                         .frame(maxWidth: .infinity)
                         .frame(minHeight: 44)
@@ -323,18 +323,18 @@ struct StartHabitTogetherScreen: View {
                         }
                         .accessibilityLabel("رجوع")
                         Text("ابدؤوا عادة سوا")
-                            .font(.system(size: 20, weight: .bold))
+                            .scaledFont(size: 20, weight: .bold)
                         Spacer()
                     }
                     .foregroundStyle(AppTheme.text)
                     .padding(.top, 12)
                     Text("وش العادة اللي تبغون\nتبدؤونها سوا؟")
-                        .font(.system(size: 26, weight: .bold))
+                        .scaledFont(size: 26, weight: .bold)
                         .foregroundStyle(AppTheme.text)
                         .lineSpacing(6)
                         .padding(.top, 36)
                     Text("اختر عادة واحدة")
-                        .font(.system(size: 15))
+                        .scaledFont(size: 15)
                         .foregroundStyle(FriendsTheme.subtle)
                         .padding(.top, 32)
                         .padding(.bottom, 14)
@@ -349,10 +349,10 @@ struct StartHabitTogetherScreen: View {
                         isAddingHabit = true
                     } label: {
                         Text("أضف عادة جديدة")
-                            .font(.system(size: 17, weight: .semibold))
+                            .scaledFont(size: 17, weight: .semibold)
                             .foregroundStyle(AppTheme.text)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 54)
+                            .frame(minHeight: 54)
                             .background(FriendsTheme.card.opacity(0.85), in: Capsule())
                     }
                     .padding(.top, 22)
@@ -368,10 +368,10 @@ struct StartHabitTogetherScreen: View {
                     }
                 } label: {
                     Text("المتابعة")
-                        .font(.system(size: 17, weight: .semibold))
+                        .scaledFont(size: 17, weight: .semibold)
                         .foregroundStyle(AppTheme.onAccent)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 58)
+                        .frame(minHeight: 58)
                         .background(selectedID == nil ? FriendsTheme.pink.opacity(0.55) : FriendsTheme.pink,
                                     in: Capsule())
                 }
@@ -398,9 +398,9 @@ struct TogetherHabitRow: View {
             HStack {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(option.title)
-                        .font(.system(size: 18, weight: .bold))
+                        .scaledFont(size: 18, weight: .bold)
                     Text(option.subtitle)
-                        .font(.system(size: 13))
+                        .scaledFont(size: 13)
                         .foregroundStyle(FriendsTheme.subtle)
                 }
                 Spacer()

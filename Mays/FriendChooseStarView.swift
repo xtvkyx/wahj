@@ -32,7 +32,7 @@ struct FriendChooseStarView: View {
                     }
                     .accessibilityLabel("رجوع")
                     Text("اختار نجمتكم")
-                        .font(.system(size: 22, weight: .bold))
+                        .scaledFont(size: 22, weight: .bold)
                     Spacer()
                 }
                 .foregroundStyle(AppTheme.text)
@@ -69,7 +69,7 @@ struct FriendChooseStarView: View {
                     }
                     .foregroundStyle(AppTheme.onAccent)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 56)
+                    .frame(minHeight: 56)
                     .background(AppTheme.accent, in: Capsule())
                 }
                 .disabled(isWorking || habit == nil)
@@ -131,12 +131,12 @@ struct FriendStarCard: View {
 
                 HStack {
                     Text(StarProgress.names[index])
-                        .font(.system(size: 18, weight: .bold))
+                        .scaledFont(size: 18, weight: .bold)
                         .foregroundStyle(AppTheme.onSky)
                     Spacer()
                     if isSelected {
                         Text("مختارة")
-                            .font(.system(size: 11, weight: .semibold))
+                            .scaledFont(size: 11, weight: .semibold)
                             .foregroundStyle(AppTheme.onSkyAccentText)
                             .padding(.horizontal, 12)
                             .padding(.vertical, 4)
@@ -144,12 +144,15 @@ struct FriendStarCard: View {
                     }
                 }
                 Text("١٠٠ نقطة لكل مجموعة")
-                    .font(.system(size: 11))
+                    .scaledFont(size: 11)
                     .foregroundStyle(AppTheme.onSkyAccent)
             }
             .padding(14)
         }
-        .frame(height: 200)
+        .frame(minHeight: 200)
+        // 200 pt as before (its background would otherwise fill all the space offered);
+        // taller only when bigger text needs it.
+        .fixedSize(horizontal: false, vertical: true)
         .clipShape(RoundedRectangle(cornerRadius: 22))
         .overlay {
             RoundedRectangle(cornerRadius: 22)

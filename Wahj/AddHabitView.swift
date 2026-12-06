@@ -19,6 +19,7 @@ struct AddHabitView: View {
     // بعد أول عادة ينتقل التطبيق من صفحات البداية إلى الصفحات الرئيسية.
     @AppStorage("hasCompletedOnboarding")
     private var hasCompletedOnboarding = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     // عند تمرير عادة، الصفحة تعدّلها بدل إضافة عادة جديدة.
     private let editing: Habit?
@@ -133,12 +134,12 @@ struct AddHabitView: View {
                     saveHabit()
                 } label: {
                     Text(editing == nil ? String(localized: "ابدأ رحلتك") : String(localized: "حفظ"))
-                        .font(.system(size: 17, weight: .bold))
+                        .scaledFont(size: 17, weight: .bold)
                         .foregroundStyle(
                             AppTheme.background
                         )
                         .frame(maxWidth: .infinity)
-                        .frame(height: 56)
+                        .frame(minHeight: 56)
                         .background(pink, in: Capsule())
                         // الظل تحت الزر فقط، مو على النص
                         .compositingGroup()
@@ -197,7 +198,7 @@ struct AddHabitView: View {
             .accessibilityLabel("رجوع")
 
             Text(editing == nil ? String(localized: "أضف عادة") : String(localized: "تعديل العادة"))
-                .font(.system(size: 24, weight: .bold))
+                .scaledFont(size: 24, weight: .bold)
 
             Spacer()
         }
@@ -208,11 +209,11 @@ struct AddHabitView: View {
             sectionLabel(String(localized: "اسم العادة"))
 
             TextField("قراءة ١٠ صفحات", text: $habitName)
-                .font(.system(size: 16))
+                .scaledFont(size: 16)
                 .multilineTextAlignment(.leading)
                 .tint(pink)
                 .padding(.horizontal, 18)
-                .frame(height: 56)
+                .frame(minHeight: 56)
                 .background(
                     surface,
                     in: RoundedRectangle(cornerRadius: 18)
@@ -271,41 +272,53 @@ struct AddHabitView: View {
         VStack(alignment: .leading, spacing: 10) {
             sectionLabel(String(localized: "الأيام"))
 
-            HStack(spacing: 7) {
-                ForEach(dayLabels.indices, id: \.self) { index in
-                    let day = index
-                    let selected = selectedDays.contains(day)
-
-                    Button {
-                        if selected {
-                            selectedDays.remove(day)
-                        } else {
-                            selectedDays.insert(day)
-                        }
-                    } label: {
-                        Text(dayLabels[index])
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(
-                                selected ? surface : pink
-                            )
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 44)
-                            .background(
-                                selected ? pink : rowColor,
-                                in: RoundedRectangle(cornerRadius: 14)
-                            )
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 14)
-                                    .stroke(pink, lineWidth: 1)
-                            }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(dayNames[index])
-                    .accessibilityAddTraits(
-                        selected ? .isSelected : []
-                    )
+            // One row as before; at accessibility text sizes two rows (4 + 3), so the bigger
+            // letters fit and every day stays visible and tappable.
+            if dynamicTypeSize.isAccessibilitySize {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: 4), spacing: 7) {
+                    dayChips
+                }
+            } else {
+                HStack(spacing: 7) {
+                    dayChips
                 }
             }
+        }
+    }
+
+    private var dayChips: some View {
+        ForEach(dayLabels.indices, id: \.self) { index in
+            let day = index
+            let selected = selectedDays.contains(day)
+
+            Button {
+                if selected {
+                    selectedDays.remove(day)
+                } else {
+                    selectedDays.insert(day)
+                }
+            } label: {
+                Text(dayLabels[index])
+                    .scaledFont(size: 16, weight: .semibold)
+                    .foregroundStyle(
+                        selected ? surface : pink
+                    )
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 44)
+                    .background(
+                        selected ? pink : rowColor,
+                        in: RoundedRectangle(cornerRadius: 14)
+                    )
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 14)
+                            .stroke(pink, lineWidth: 1)
+                    }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(dayNames[index])
+            .accessibilityAddTraits(
+                selected ? .isSelected : []
+            )
         }
     }
 
@@ -327,12 +340,12 @@ struct AddHabitView: View {
                             reminderTime,
                             format: .dateTime.hour().minute()
                         )
-                        .font(.system(size: 15))
+                        .scaledFont(size: 15)
 
                         Spacer()
                     }
                     .frame(maxWidth: .infinity)
-                    .frame(height: 56)
+                    .frame(minHeight: 56)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -376,7 +389,7 @@ struct AddHabitView: View {
                 Spacer()
 
                 Text(timesText(dailyGoal))
-                    .font(.system(size: 17, weight: .bold))
+                    .scaledFont(size: 17, weight: .bold)
                     .monospacedDigit()
 
                 Spacer()
@@ -400,7 +413,7 @@ struct AddHabitView: View {
             // usual English stepper); the buttons are listed + first, so the row is laid out RTL.
             .environment(\.layoutDirection, .rightToLeft)
             .padding(.horizontal, 14)
-            .frame(height: 56)
+            .frame(minHeight: 56)
             .background(
                 rowColor,
                 in: RoundedRectangle(cornerRadius: 18)
@@ -437,7 +450,7 @@ struct AddHabitView: View {
                 } label: {
                     HStack(spacing: 6) {
                         Text(daysText(duration))
-                            .font(.system(size: 17, weight: .bold))
+                            .scaledFont(size: 17, weight: .bold)
                             .monospacedDigit()
                         Image(systemName: "chevron.up.chevron.down")
                             .font(.caption.weight(.semibold))
@@ -471,7 +484,7 @@ struct AddHabitView: View {
             // usual English stepper); the buttons are listed + first, so the row is laid out RTL.
             .environment(\.layoutDirection, .rightToLeft)
             .padding(.horizontal, 14)
-            .frame(height: 56)
+            .frame(minHeight: 56)
             .background(
                 rowColor,
                 in: RoundedRectangle(cornerRadius: 18)
@@ -487,7 +500,7 @@ struct AddHabitView: View {
     private var durationPickerSheet: some View {
         VStack(spacing: 12) {
             Text("المدة")
-                .font(.system(size: 20, weight: .bold))
+                .scaledFont(size: 20, weight: .bold)
                 .padding(.top, 24)
 
             Picker(String(localized: "المدة"), selection: $pendingDuration) {
@@ -504,17 +517,17 @@ struct AddHabitView: View {
                 showDurationPicker = false
             } label: {
                 Text("تم")
-                    .font(.system(size: 17, weight: .bold))
+                    .scaledFont(size: 17, weight: .bold)
                     .foregroundStyle(surface)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 50)
+                    .frame(minHeight: 50)
                     .background(pink, in: Capsule())
             }
             .buttonStyle(.plain)
             .padding(.horizontal, 24)
             .padding(.bottom, 20)
         }
-        .presentationDetents([.height(350)])
+        .presentationDetents(sheetDetents)
         .presentationDragIndicator(.visible)
         .presentationBackground(rowColor)
         .environment(\.layoutDirection, appLayoutDirection)
@@ -534,7 +547,7 @@ struct AddHabitView: View {
     private var timePickerSheet: some View {
         VStack(spacing: 12) {
             Text("وقت التذكير")
-                .font(.system(size: 20, weight: .bold))
+                .scaledFont(size: 20, weight: .bold)
                 .padding(.top, 24)
 
             // Hours on the left and minutes on the right in both languages
@@ -548,24 +561,30 @@ struct AddHabitView: View {
                 showTimePicker = false
             } label: {
                 Text("تم")
-                    .font(.system(size: 17, weight: .bold))
+                    .scaledFont(size: 17, weight: .bold)
                     .foregroundStyle(surface)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 50)
+                    .frame(minHeight: 50)
                     .background(pink, in: Capsule())
             }
             .buttonStyle(.plain)
             .padding(.horizontal, 24)
             .padding(.bottom, 20)
         }
-        .presentationDetents([.height(350)])
+        .presentationDetents(sheetDetents)
         .presentationDragIndicator(.visible)
         .presentationBackground(rowColor)
     }
 
+    // The two wheel sheets: 350 pt as before; full height at accessibility text sizes,
+    // where the bigger title and "Done" wouldn't fit in 350 pt.
+    private var sheetDetents: Set<PresentationDetent> {
+        dynamicTypeSize.isAccessibilitySize ? [.large] : [.height(350)]
+    }
+
     private func sectionLabel(_ title: String) -> some View {
         Text(title)
-            .font(.system(size: 14, weight: .semibold))
+            .scaledFont(size: 14, weight: .semibold)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 

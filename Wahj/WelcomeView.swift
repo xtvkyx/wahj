@@ -14,7 +14,6 @@ struct WelcomeView: View {
     private var reduceMotion
 
     @State private var animateStar = false
-    @State private var showNextMessage = false
     // صفحة الشرح الحالية: ٠ الترحيب، ١ شرح العادات
     @State private var page = 0
     @State private var showStarSelection = false
@@ -114,11 +113,6 @@ struct WelcomeView: View {
                     animateStar = true
                 }
             }
-        }
-        .alert("الصفحة التالية", isPresented: $showNextMessage) {
-            Button("تمام", role: .cancel) {}
-        } message: {
-            Text("نربط شاشة المجموعة النجمية بعد تصميمها.")
         }
     }
 

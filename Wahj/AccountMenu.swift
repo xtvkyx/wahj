@@ -21,8 +21,7 @@ struct SettingsButton: View {
                 .font(.title3)
                 .foregroundStyle(Theme.pink)
                 .frame(width: 44, height: 44)
-                .background(Theme.card, in: Circle())
-                .overlay(Circle().stroke(Theme.border, lineWidth: 1))
+                .background(WahjGlass(shape: Circle()))   // the same glass as the other round buttons
         }
         .accessibilityLabel("الإعدادات")
         .navigationDestination(isPresented: $isOpen) {

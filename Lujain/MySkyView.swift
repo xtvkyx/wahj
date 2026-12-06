@@ -90,10 +90,14 @@ struct MySkyView: View {
 
             VStack(spacing: 10) {
                 topBar
+                // Header and panel keep the height their text needs (larger text sizes wrap
+                // instead of being cut off); the sky takes what's left.
                 header
+                    .fixedSize(horizontal: false, vertical: true)
                 sky
                     .frame(maxHeight: .infinity)
                 todayPanel
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, showsBackButton ? 16 : 0)
@@ -165,7 +169,7 @@ struct MySkyView: View {
                 .environment(\.colorScheme, appColorScheme)
             }
             Text("سمائي")
-                .font(.system(size: 24, weight: .bold))
+                .scaledFont(size: 24, weight: .bold)
                 .foregroundStyle(AppTheme.text)
             Spacer()
             if isMoved {
@@ -199,11 +203,11 @@ struct MySkyView: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
                 Text(name)
-                    .font(.system(size: 22, weight: .bold))
+                    .scaledFont(size: 22, weight: .bold)
                     .foregroundStyle(AppTheme.text)
                 Spacer()
                 Text("\(arabicNumber(Int(displayedPoints.rounded()))) / ١٠٠ نقطة")
-                    .font(.system(size: 16, weight: .semibold))
+                    .scaledFont(size: 16, weight: .semibold)
                     .foregroundStyle(AppTheme.accent)
                     .contentTransition(.numericText(value: displayedPoints))
             }
@@ -486,7 +490,7 @@ struct MySkyView: View {
                     Text("اختار مجموعتك التالية").bold()
                         .foregroundStyle(AppTheme.onAccent)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 50)
+                        .frame(minHeight: 50)
                         .background(AppTheme.accent, in: Capsule())
                 }
             }
@@ -499,7 +503,7 @@ struct MySkyView: View {
                 Text("كمّل عاداتك").bold()
                     .foregroundStyle(complete ? AppTheme.text : AppTheme.onAccent)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 50)
+                    .frame(minHeight: 50)
                     .background(complete ? AppTheme.elevated : AppTheme.accent, in: Capsule())
             }
         }
@@ -762,14 +766,14 @@ private struct CelebrationOverlay: View {
                         Text("اختار مجموعتك التالية").bold()
                             .foregroundStyle(AppTheme.onAccent)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 50)
+                            .frame(minHeight: 50)
                             .background(AppTheme.accent, in: Capsule())
                     }
                 }
                 Button("تم", action: onClose)
                     .foregroundStyle(AppTheme.text)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 44)
+                    .frame(minHeight: 44)
             }
             .padding(22)
             .background(AppTheme.surface, in: RoundedRectangle(cornerRadius: 26))

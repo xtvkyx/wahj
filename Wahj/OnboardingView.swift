@@ -52,7 +52,6 @@ struct OnboardingView: View {
 
     @State private var name = ""
     @State private var showNamePage = false
-    @State private var showSavedAlert = false
     @State private var showWelcome = false
 
     @FocusState private var nameFocused: Bool
@@ -75,6 +74,10 @@ struct OnboardingView: View {
                     }
                 }
                 .scrollDismissesKeyboard(.interactively)
+                // The name page's way back to the look page, over the corner (the page doesn't move).
+                .overlay(alignment: .topLeading) {
+                    if showNamePage { backButton }
+                }
 
                 footer
                     .padding(.top, 20)
@@ -91,11 +94,23 @@ struct OnboardingView: View {
         .onAppear {
             name = savedName
         }
-        .alert("تم حفظ اسمك", isPresented: $showSavedAlert) {
-            Button("تمام", role: .cancel) {}
-        } message: {
-            Text("يا هلا \(savedName)! نربط الشاشة التالية بعد تصميمها.")
+    }
+
+    // Back to the look page, like Add Habit's back button: on the right pointing right in
+    // Arabic, on the left pointing left in English (chevron.backward follows the layout direction).
+    private var backButton: some View {
+        Button {
+            nameFocused = false
+            showNamePage = false   // the typed name stays in `name`
+        } label: {
+            Image(systemName: "chevron.backward")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(IntroColors.pink)
+                .frame(width: 44, height: 44)
+                .background(WahjGlass(shape: Circle()))
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel("رجوع")
     }
 
     // MARK: - اختيار المظهر

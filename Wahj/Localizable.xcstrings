@@ -160,6 +160,16 @@
     "%@" : {
 
     },
+    "%@ · أنت فقط" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · only you"
+          }
+        }
+      }
+    },
     "%@ · تضيء بعد %@" : {
       "localizations" : {
         "ar" : {
@@ -269,7 +279,6 @@
       }
     },
     "%@ من %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1415,6 +1424,16 @@
         }
       }
     },
+    "الثريا" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al-Thurayya"
+          }
+        }
+      }
+    },
     "الثلاثاء" : {
       "localizations" : {
         "en" : {
@@ -1581,7 +1600,18 @@
         }
       }
     },
+    "السماك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al-Simak"
+          }
+        }
+      }
+    },
     "الصفحة التالية" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1744,6 +1774,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Duration: %@"
+          }
+        }
+      }
+    },
+    "المرزم" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al-Mirzam"
           }
         }
       }
@@ -2308,6 +2348,16 @@
         }
       }
     },
+    "تم النسخ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied"
+          }
+        }
+      }
+    },
     "تم تغيير اللغة" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2320,6 +2370,7 @@
       }
     },
     "تم حفظ اسمك" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2696,6 +2747,16 @@
         }
       }
     },
+    "رحلاتك الثانية" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your other journeys"
+          }
+        }
+      }
+    },
     "رحلة صغيرة… ونور يجمعكم" : {
       "localizations" : {
         "en" : {
@@ -2857,36 +2918,6 @@
         }
       }
     },
-    "الثريا" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Al-Thurayya"
-          }
-        }
-      }
-    },
-    "السماك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Al-Simak"
-          }
-        }
-      }
-    },
-    "المرزم" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Al-Mirzam"
-          }
-        }
-      }
-    },
     "سهيل" : {
       "localizations" : {
         "en" : {
@@ -2913,6 +2944,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Encourage %@"
+          }
+        }
+      }
+    },
+    "شجّعته اليوم" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encouraged today"
           }
         }
       }
@@ -4116,11 +4157,22 @@
       }
     },
     "نربط شاشة المجموعة النجمية بعد تصميمها." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "We'll connect the constellation screen once it's designed."
+          }
+        }
+      }
+    },
+    "نسخ الرمز" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy code"
           }
         }
       }
@@ -4290,6 +4342,7 @@
       }
     },
     "يا هلا %@! نربط الشاشة التالية بعد تصميمها." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4325,6 +4378,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restores %@ for all your habits, so your streak continues."
+          }
+        }
+      }
+    },
+    "يرسل التشجيع" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending encouragement"
           }
         }
       }
@@ -4405,66 +4468,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Daily"
-          }
-        }
-      }
-    },
-    "رحلاتك الثانية" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your other journeys"
-          }
-        }
-      }
-    },
-    "%@ · أنت فقط" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · only you"
-          }
-        }
-      }
-    },
-    "شجّعته اليوم" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Encouraged today"
-          }
-        }
-      }
-    },
-    "يرسل التشجيع" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sending encouragement"
-          }
-        }
-      }
-    },
-    "تم النسخ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copied"
-          }
-        }
-      }
-    },
-    "نسخ الرمز" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copy code"
           }
         }
       }

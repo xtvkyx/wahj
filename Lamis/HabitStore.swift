@@ -176,18 +176,40 @@ final class HabitStore {
     // nil if it couldn't be opened; the old storage below is then used on its own.
     @ObservationIgnored private var sync: PersonalStore?
 
-    // True while a new device is still receiving the account's data, so a returning
-    // user isn't shown onboarding meanwhile. Used once personal iCloud sync is on.
+    // True while a new device is still receiving the account's data (nothing stored yet,
+    // iCloud sync on), so a returning user isn't shown onboarding meanwhile (SignedInRootView
+    // shows the restoring spinner). Always ends: Lamis/AccountRestoration.swift.
     private(set) var isRestoringAccount = false
+    @ObservationIgnored private var restoration = AccountRestoration()
+    @ObservationIgnored private var restorationTimeout: Task<Void, Never>?
+    @ObservationIgnored private var restorationStartedAt = Date.distantPast
 
     func finishedRestoringAccount() {
-        if isRestoringAccount { isRestoringAccount = false }
+        settleRestoration(.downloadFinished)
+    }
+
+    // Moves the restoration on. When profile writes are released, the restored profile is
+    // applied to this device first, and only then are this device's settings saved to it.
+    private func settleRestoration(_ event: AccountRestoration.Event) {
+        let wasHolding = restoration.holdsProfileWrites
+        let noteAction = restoration.handle(event)
+        if isRestoringAccount != restoration.isWaiting { isRestoringAccount = restoration.isWaiting }
+        if !restoration.isWaiting { restorationTimeout?.cancel(); restorationTimeout = nil }
+        // The note was written when the wait began; it goes only if the profile came meanwhile.
+        if noteAction == .clear { sync?.clearProvisionalProfile() }
+        if wasHolding, !restoration.holdsProfileWrites, let store = sync {
+            store.applyProfile(to: defaults)
+            store.saveProfile(from: defaults)
+        }
     }
 
     // Opens the account's SwiftData storage. The first time, it imports the old storage
     // after writing a backup file; until that import is verified the old storage stays in use.
     private func openPersonalStore(for accountID: String) {
         guard let store = PersonalStore(owner: accountID) else { return }
+        #if DEBUG
+        startRestoreDelay()
+        #endif
         if !store.isMigrated {
             var settings: [String: String] = [:]
             for key in ["displayName", "hasCompletedOnboarding", "selectedStarIndex", saverKey] {
@@ -201,9 +223,35 @@ final class HabitStore {
         habits = loaded.habits + habits.filter(\.isDemoData)
         log = loaded.log
         sync = store
-        store.saveProfile(from: defaults)
-        store.applyProfile(to: defaults)
+        // Listening first: from here on no iCloud event can be missed (one that happened
+        // before is caught up below from what PersonalStore recorded).
         observeCloudChanges()
+        // Nothing stored yet and iCloud on: this may be a returning user whose data is still
+        // arriving. Wait for it (spinner) and don't write this device's settings to the profile
+        // until then, so they can't replace the account's synced name and look. The note goes
+        // on the device now, so it survives the app being closed before the wait ends.
+        if AccountRestoration.needsRestore(isSyncing: PersonalStore.isSyncing, hasAccountData: store.hasAccountData) {
+            restorationStartedAt = .now
+            if restoration.start() == .begin { store.beginProvisionalProfile(since: restorationStartedAt) }
+            isRestoringAccount = true
+            restorationTimeout = Task { [weak self] in
+                try? await Task.sleep(for: AccountRestoration.timeout)
+                guard !Task.isCancelled else { return }
+                self?.settleRestoration(.timedOut)
+            }
+            // iCloud already finished setting up (failed) or downloading before we listened.
+            if PersonalStore.lastSetup?.succeeded == false || PersonalStore.lastImport != nil {
+                receiveCloudData(.downloadFinished)
+            }
+        } else if store.isProvisional() {
+            // A previous launch's wait ended without the profile (e.g. timed out, then closed):
+            // apply what the account has first, then save this device's settings.
+            store.applyProfile(to: defaults)
+            store.saveProfile(from: defaults)
+        } else {
+            store.saveProfile(from: defaults)
+        }
+        store.applyProfile(to: defaults)
     }
 
     // Opens `owner`'s data. The first time, it adopts `previous` (data from before Sign in with Apple, or
@@ -243,6 +291,24 @@ final class HabitStore {
             },
             NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.scheduleProfileSave() }
+            },
+            // The first iCloud download (import) finished, or sync couldn't be set up: whatever
+            // the account has is here now, so the restoring wait ends (it never hangs on a failure).
+            NotificationCenter.default.addObserver(forName: NSPersistentCloudKitContainer.eventChangedNotification,
+                                                   object: nil, queue: .main) { [weak self] note in
+                guard let event = note.userInfo?[NSPersistentCloudKitContainer.eventNotificationUserInfoKey]
+                        as? NSPersistentCloudKitContainer.Event, event.endDate != nil else { return }
+                let type = event.type, succeeded = event.succeeded
+                MainActor.assumeIsolated {
+                    guard let self, let store = self.sync else { return }
+                    if type == .export, succeeded { store.noteProfileUploaded() }
+                    // A download finished, or sync couldn't be set up (no download will come).
+                    guard type == .import || (type == .setup && !succeeded) else { return }
+                    var arrival: CloudArrival = []
+                    if self.restoration.holdsProfileWrites { arrival.formUnion([.reload, .downloadFinished]) }
+                    if type == .import { arrival.insert(.imported) }
+                    self.receiveCloudData(arrival)
+                }
             }
         ]
     }
@@ -252,15 +318,66 @@ final class HabitStore {
         reloadTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(500))
             guard !Task.isCancelled else { return }
-            self?.reloadFromStore()
+            self?.receiveCloudData(.reload)
         }
     }
+
+    // What arrived from iCloud and what the app does about it (in this order):
+    // re-read the store, end the restoring wait, let the provisional note expire.
+    struct CloudArrival: OptionSet {
+        let rawValue: Int
+        static let reload = CloudArrival(rawValue: 1)
+        static let downloadFinished = CloudArrival(rawValue: 2)
+        static let imported = CloudArrival(rawValue: 4)
+    }
+
+    // Every way iCloud data reaches the app goes through here.
+    func receiveCloudData(_ arrival: CloudArrival) {
+        #if DEBUG
+        if restoreDelay.hold(arrival) { return }
+        #endif
+        applyCloudData(arrival)
+    }
+
+    private func applyCloudData(_ arrival: CloudArrival) {
+        if arrival.contains(.reload) { reloadFromStore() }
+        if arrival.contains(.downloadFinished), restoration.holdsProfileWrites { settleRestoration(.downloadFinished) }
+        // Re-read first (an arrived profile is reconciled), then the note may go.
+        if arrival.contains(.imported) { sync?.expireProvisionalIfAlone() }
+    }
+
+    #if DEBUG
+    // Debug builds only, for the restore device test (T3/T4/T3b): launched with
+    // `-WahjDelayRestore <seconds>`, the app leaves what iCloud has delivered unread for that
+    // long after the account's storage opens, then handles it once. The download isn't touched:
+    // Core Data keeps storing the records as usual; only the app's reading of them waits.
+    @ObservationIgnored var restoreDelay = RestoreDelay(seconds: UserDefaults.standard.double(forKey: "WahjDelayRestore"))
+    @ObservationIgnored private var restoreDelayTask: Task<Void, Never>?
+
+    private func startRestoreDelay() {
+        guard let until = restoreDelay.start() else { return }
+        restoreDelayTask?.cancel()
+        restoreDelayTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(max(0, until.timeIntervalSinceNow)))
+            guard !Task.isCancelled else { return }
+            self?.releaseRestoreDelay()
+        }
+    }
+
+    // The delay is over: what arrived meanwhile is handled now, once.
+    func releaseRestoreDelay(now: Date = .now) {
+        guard let held = restoreDelay.release(now: now) else { return }
+        applyCloudData(held)
+    }
+    #endif
 
     private func scheduleProfileSave() {
         profileTask?.cancel()
         profileTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(500))
             guard !Task.isCancelled, let self, self.canPersist else { return }
+            // Held while a returning user's profile may still be arriving (saved once it's in).
+            guard !self.restoration.holdsProfileWrites else { return }
             self.sync?.saveProfile(from: self.defaults)
         }
     }
@@ -276,6 +393,8 @@ final class HabitStore {
         let merged = loaded.habits + demo
         if merged != habits { habits = merged }
         store.applyProfile(to: defaults)
+        // The account's profile has arrived from iCloud: restoring is done.
+        if restoration.holdsProfileWrites, store.hasSyncedProfile { settleRestoration(.profileArrived) }
         // Taps from several devices reached today's goal together: today counts as done (once).
         for index in habits.indices
         where habits[index].todayCount > 0 && habits[index].isDoneToday && !isCompleted(habits[index], on: .now) {
@@ -291,6 +410,8 @@ final class HabitStore {
         // Reminders belong to the previous account; don't show its habit names to the next one.
         UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
         sync = nil
+        restoration.reset()
+        restorationTimeout?.cancel(); restorationTimeout = nil
         isRestoringAccount = false
         canPersist = false
         accountID = newAccountID
@@ -619,7 +740,7 @@ final class HabitStore {
     func checkForNewDay() {
         // iCloud change notifications aren't guaranteed: also re-read the store when
         // the app comes back to the front.
-        reloadFromStore()
+        receiveCloudData(.reload)
         resetCountsIfNewDay()
         recompute()
         skippedMissedIDs = []

@@ -94,11 +94,12 @@ struct WahjApp: App {
                     newValue.activate()
                 }
                 // Chosen on this device just now: the synced profile mustn't put the old value back.
-                .onChange(of: colorTheme) {
-                    UserDefaults.standard.set(Date.now, forKey: PersonalStore.deviceSettingsChangedKey)
+                // (A value the synced profile itself just put here isn't a choice: PersonalStore.)
+                .onChange(of: colorTheme) { _, newValue in
+                    PersonalStore.recordDeviceChoice(ColorTheme.storageKey, value: newValue.rawValue)
                 }
-                .onChange(of: appearance) {
-                    UserDefaults.standard.set(Date.now, forKey: PersonalStore.deviceSettingsChangedKey)
+                .onChange(of: appearance) { _, newValue in
+                    PersonalStore.recordDeviceChoice("appearance", value: newValue.rawValue)
                 }
                 // wahj://invite/CODE (والروابط القديمة https://wahj-ad44b.web.app/i/CODE)
                 // تنحفظ الدعوة وتفتح بعد تسجيل الدخول والتهيئة.

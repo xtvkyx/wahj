@@ -173,9 +173,10 @@ final class PersonalStore {
 
     static let cloudContainerID = "iCloud.com.Lamis-AlJabli.wahj"
 
-    // Personal data syncs through the user's private iCloud database (CloudKit,
-    // Development environment until promoted). If iCloud can't be used, the same
-    // store opens without sync, so nothing on the device is lost.
+    // Personal data syncs through the user's private iCloud database (CloudKit): the
+    // Development environment for builds run from Xcode, Production for TestFlight and
+    // App Store builds. If iCloud can't be used, the same store opens without sync, so
+    // nothing on the device is lost.
     // nil only if the store can't be opened at all; HabitStore then uses the old storage.
     static let container: ModelContainer? = {
         let synced = ModelConfiguration("WahjPersonal", schema: schema,
@@ -195,6 +196,7 @@ final class PersonalStore {
     // The last iCloud sync events (setup, import, export), for diagnostics and Settings.
     private(set) static var lastExport: (date: Date, succeeded: Bool)?
     private(set) static var lastImport: (date: Date, succeeded: Bool)?
+    private(set) static var lastSetup: (date: Date, succeeded: Bool)?
     // Logger is thread-safe (Sendable), so the CloudKit event observer can use it from any thread.
     nonisolated private static let cloudLog = Logger(subsystem: "com.Lamis-AlJabli.wahj", category: "icloud-sync")
     private static var eventObserver: NSObjectProtocol?
@@ -222,6 +224,7 @@ final class PersonalStore {
             MainActor.assumeIsolated {
                 if event.type == .export { lastExport = (event.endDate ?? .now, event.succeeded) }
                 if event.type == .import { lastImport = (event.endDate ?? .now, event.succeeded) }
+                if event.type == .setup { lastSetup = (event.endDate ?? .now, event.succeeded) }
             }
         }
     }
@@ -239,6 +242,9 @@ final class PersonalStore {
         context.autosaveEnabled = false
     }
 
+    // This device's wall clock (tests set a skewed one). Profile times come from ProfileClock.
+    var now: () -> Date = { Date.now }
+
     // A fresh context, so changes that iCloud imported in the background are read.
     func refresh() {
         context = ModelContext(container)
@@ -254,33 +260,60 @@ final class PersonalStore {
 
     static let profileKeys = ["displayName", "hasCompletedOnboarding", "selectedStarIndex", "sky.celebrated.v1"]
 
-    // Saves the device's current settings into the profile.
-    func saveProfile(from defaults: UserDefaults) {
-        let profile = currentProfile()
-        let name = defaults.string(forKey: "displayName") ?? ""
-        let onboarded = defaults.bool(forKey: "hasCompletedOnboarding")
-        let star = defaults.integer(forKey: "selectedStarIndex")
-        let celebrated = Self.union(profile.celebrated, defaults.string(forKey: "sky.celebrated.v1") ?? "")
-        let appearance = UserDefaults.standard.string(forKey: "appearance") ?? ""
-        let colorTheme = UserDefaults.standard.string(forKey: ColorTheme.storageKey) ?? ""
+    // The account's profile as one set of values, the same on every device: the profiles
+    // (normally one; two devices may each have one) are never deleted, only read together.
+    struct ProfileValues: Equatable {
+        var displayName = ""
+        var hasCompletedOnboarding = false
+        var selectedStarIndex = 0
+        var celebrated = ""
+        var appearance = ""
+        var colorTheme = ""
+        var updatedAt = Date.distantPast
+    }
+
+    // Saves the device's current settings into the profile, only when they differ from it
+    // (so values the profile just put on this device are never written back). They go into this
+    // device's own profile record, as the full set of values, so its older fields can't win.
+    // `settings` is where the device keeps its appearance, color theme and notes (.standard;
+    // tests pass their own).
+    func saveProfile(from defaults: UserDefaults, settings: UserDefaults = .standard) {
+        adoptArrivedProfile(settings: settings)
+        let records = profiles()
+        let current = Self.merged(records) ?? ProfileValues()
+        var next = current
         // Empty or missing values on a fresh device never overwrite what other devices synced.
-        var changed = false
-        if !name.isEmpty, profile.displayName != name { profile.displayName = name; changed = true }
-        if onboarded && !profile.hasCompletedOnboarding { profile.hasCompletedOnboarding = true; changed = true }
-        if defaults.object(forKey: "selectedStarIndex") != nil, profile.selectedStarIndex != star {
-            profile.selectedStarIndex = star; changed = true
+        let name = defaults.string(forKey: "displayName") ?? ""
+        if !name.isEmpty { next.displayName = name }
+        if defaults.bool(forKey: "hasCompletedOnboarding") { next.hasCompletedOnboarding = true }
+        if defaults.object(forKey: "selectedStarIndex") != nil {
+            next.selectedStarIndex = defaults.integer(forKey: "selectedStarIndex")
         }
-        if profile.celebrated != celebrated { profile.celebrated = celebrated; changed = true }
-        if !appearance.isEmpty, profile.appearance != appearance { profile.appearance = appearance; changed = true }
-        if !colorTheme.isEmpty, profile.colorTheme != colorTheme { profile.colorTheme = colorTheme; changed = true }
-        if changed { profile.updatedAt = .now }
-        commit()
+        next.celebrated = Self.union(current.celebrated, defaults.string(forKey: "sky.celebrated.v1") ?? "")
+        let appearance = settings.string(forKey: "appearance") ?? ""
+        let colorTheme = settings.string(forKey: ColorTheme.storageKey) ?? ""
+        if !appearance.isEmpty { next.appearance = appearance }
+        if !colorTheme.isEmpty { next.colorTheme = colorTheme }
+        guard next != current else { return }
+
+        let target = ownRecord(in: records, settings: settings) ?? records.first ?? {
+            let created = StoredProfile(owner: owner)
+            context.insert(created)
+            return created
+        }()
+        // Later than everything this device has seen or written, whatever its clock says.
+        next.updatedAt = ProfileClock.tick(after: current.updatedAt, settings: settings, now: now())
+        Self.write(next, into: target)
+        if commit() { claim(target, settings: settings) }
     }
 
     // Writes the profile (e.g. after another device changed it) into the device's settings.
-    func applyProfile(to defaults: UserDefaults) {
-        let profile = currentProfile()
-        guard profile.updatedAt > .distantPast else { return }   // nothing saved yet
+    func applyProfile(to defaults: UserDefaults, settings: UserDefaults = .standard) {
+        adoptArrivedProfile(settings: settings)
+        // Reading never creates a profile; there's nothing to apply until one was saved.
+        guard let profile = Self.merged(profiles()), profile.updatedAt > .distantPast else { return }
+        // Seen here: anything this device writes or chooses from now on is ordered after it.
+        ProfileClock.observe(profile.updatedAt, settings: settings)
         if !profile.displayName.isEmpty, defaults.string(forKey: "displayName") != profile.displayName {
             defaults.set(profile.displayName, forKey: "displayName")
         }
@@ -296,34 +329,171 @@ final class PersonalStore {
             defaults.set(celebrated, forKey: "sky.celebrated.v1")
         }
         // Appearance and color theme: a choice made on this device after the profile was
-        // last saved wins (it's on its way to the profile), so it's never put back.
-        let deviceChange = UserDefaults.standard.object(forKey: Self.deviceSettingsChangedKey) as? Date ?? .distantPast
-        guard profile.updatedAt > deviceChange else { return }
-        if !profile.appearance.isEmpty, UserDefaults.standard.string(forKey: "appearance") != profile.appearance {
-            UserDefaults.standard.set(profile.appearance, forKey: "appearance")
-        }
-        if !profile.colorTheme.isEmpty, UserDefaults.standard.string(forKey: ColorTheme.storageKey) != profile.colorTheme {
-            UserDefaults.standard.set(profile.colorTheme, forKey: ColorTheme.storageKey)
+        // last saved wins (it's on its way to the profile), so it's never put back. A setting
+        // this device never chose (not stored: the screen shows its default) isn't a choice,
+        // so the profile's value is always applied to it. What's applied is noted, so the
+        // change it causes isn't taken for a choice (recordDeviceChoice).
+        let deviceChange = settings.object(forKey: Self.deviceSettingsChangedKey) as? Date ?? .distantPast
+        let profileIsNewer = profile.updatedAt > deviceChange
+        for (key, value) in [("appearance", profile.appearance), (ColorTheme.storageKey, profile.colorTheme)] {
+            guard !value.isEmpty, settings.string(forKey: key) != value,
+                  profileIsNewer || settings.object(forKey: key) == nil else { continue }
+            settings.set(value, forKey: Self.appliedKey(key))
+            settings.set(value, forKey: key)
         }
     }
 
-    // The one profile of this account. Two devices may each have created one before
-    // syncing: they're merged (newest values, onboarding stays done, celebrations combined).
-    private func currentProfile() -> StoredProfile {
+    // A profile saved for this account is here (from this device or arrived from iCloud).
+    var hasSyncedProfile: Bool {
+        (Self.merged(profiles())?.updatedAt ?? .distantPast) > .distantPast
+    }
+
+    // Anything of the account is stored on this device yet: a saved profile or a habit.
+    var hasAccountData: Bool {
+        hasSyncedProfile || !storedHabits().isEmpty
+    }
+
+    // MARK: Choices made on this device
+
+    private static func appliedKey(_ key: String) -> String { "profileApplied." + key }
+    static func choiceKey(_ key: String) -> String { deviceSettingsChangedKey + "." + key }
+
+    // The appearance or color theme changed on this device (WahjApp). Counted as a choice only
+    // if the profile didn't just put that value there (restoring a look isn't choosing one).
+    // The time comes from ProfileClock, so a choice made after a profile arrived is always
+    // later than that profile, even if this device's clock is behind.
+    static func recordDeviceChoice(_ key: String, value: String, settings: UserDefaults = .standard,
+                                   now: Date = .now) {
+        guard settings.string(forKey: appliedKey(key)) != value else { return }
+        settings.removeObject(forKey: appliedKey(key))
+        let stamp = ProfileClock.tick(settings: settings, now: now)
+        settings.set(stamp, forKey: deviceSettingsChangedKey)
+        settings.set(stamp, forKey: choiceKey(key))
+    }
+
+    // MARK: A profile started on this device before the account's profile arrived
+
+    // Device-local notes (never synced): which profile record this device writes to, and
+    // whether it was started while this device couldn't find the account's profile.
+    private var ownKey: String { "profile.own." + owner }
+    private var provisionalKey: String { "profile.provisional." + owner }
+
+    // The restoring wait found no profile: what this device saves next is provisional
+    // until it's known no other profile of the account exists.
+    // `since` is kept on ProfileClock's scale (never earlier than what this device has seen),
+    // so it compares correctly with the look-choice times.
+    func beginProvisionalProfile(since start: Date, settings: UserDefaults = .standard) {
+        let since = max(start, ProfileClock.current(settings: settings))
+        settings.set(["since": since, "uploaded": false], forKey: provisionalKey)
+    }
+
+    func isProvisional(settings: UserDefaults = .standard) -> Bool { settings.dictionary(forKey: provisionalKey) != nil }
+
+    // The account's profile arrived during the wait (before this device saved one).
+    func clearProvisionalProfile(settings: UserDefaults = .standard) {
+        settings.removeObject(forKey: provisionalKey)
+    }
+
+    // This device's changes reached iCloud.
+    func noteProfileUploaded(settings: UserDefaults = .standard) {
+        guard var note = settings.dictionary(forKey: provisionalKey),
+              ownRecord(in: profiles(), settings: settings) != nil else { return }
+        note["uploaded"] = true
+        settings.set(note, forKey: provisionalKey)
+    }
+
+    // A download finished after this device's profile was uploaded, and it's still the only
+    // one: the account has no other profile, so this one is simply the account's profile.
+    func expireProvisionalIfAlone(settings: UserDefaults = .standard) {
+        guard let note = settings.dictionary(forKey: provisionalKey), note["uploaded"] as? Bool == true else { return }
+        let records = profiles()
+        guard let own = ownRecord(in: records, settings: settings),
+              records.allSatisfy({ $0 === own || $0.updatedAt == .distantPast }) else { return }
+        settings.removeObject(forKey: provisionalKey)
+    }
+
+    // The account's profile arrived after this device started its own (provisional) one:
+    // this device's record takes the arrived name and star, and keeps its appearance and
+    // color theme only where they were chosen on this device after the wait began. Then
+    // the note goes. Nothing is deleted.
+    private func adoptArrivedProfile(settings: UserDefaults) {
+        guard let note = settings.dictionary(forKey: provisionalKey), let since = note["since"] as? Date else { return }
+        let records = profiles()
+        guard let own = ownRecord(in: records, settings: settings) else {
+            // The account's profile came before this device saved one: nothing to reconcile.
+            if records.contains(where: { $0.updatedAt > .distantPast }) { settings.removeObject(forKey: provisionalKey) }
+            return
+        }
+        let others = records.filter { $0 !== own && $0.updatedAt > .distantPast }
+        guard let arrived = Self.merged(others) else { return }
+        if !arrived.displayName.isEmpty { own.displayName = arrived.displayName }
+        if others.contains(where: \.hasCompletedOnboarding) { own.selectedStarIndex = arrived.selectedStarIndex }
+        own.hasCompletedOnboarding = own.hasCompletedOnboarding || arrived.hasCompletedOnboarding
+        own.celebrated = Self.union(own.celebrated, arrived.celebrated)
+        for key in ["appearance", ColorTheme.storageKey] {
+            let chosenHere = (settings.object(forKey: Self.choiceKey(key)) as? Date ?? .distantPast) > since
+            if !chosenHere {
+                if key == "appearance" { own.appearance = "" } else { own.colorTheme = "" }
+            }
+        }
+        own.updatedAt = ProfileClock.tick(after: Self.merged(records)?.updatedAt ?? .distantPast,
+                                          settings: settings, now: now())
+        if commit() { settings.removeObject(forKey: provisionalKey) }
+    }
+
+    // MARK: Profile records
+
+    // This account's profiles, newest first; ties are ordered by their values, so every
+    // device reads them in the same order.
+    private func profiles() -> [StoredProfile] {
         let owner = self.owner
-        let all = fetch(FetchDescriptor<StoredProfile>(predicate: #Predicate { $0.owner == owner },
-                                                       sortBy: [SortDescriptor(\.updatedAt, order: .reverse)]))
-        guard let newest = all.first else {
-            let profile = StoredProfile(owner: owner)
-            context.insert(profile)
-            return profile
+        return fetch(FetchDescriptor<StoredProfile>(predicate: #Predicate { $0.owner == owner })).sorted { a, b in
+            if a.updatedAt != b.updatedAt { return a.updatedAt > b.updatedAt }
+            return (a.displayName, a.colorTheme, a.appearance, a.selectedStarIndex, a.celebrated)
+                 < (b.displayName, b.colorTheme, b.appearance, b.selectedStarIndex, b.celebrated)
         }
-        for extra in all.dropFirst() {
-            if extra.hasCompletedOnboarding { newest.hasCompletedOnboarding = true }
-            newest.celebrated = Self.union(newest.celebrated, extra.celebrated)
-            context.delete(extra)
-        }
-        return newest
+    }
+
+    // The merged values: the newest non-empty name (from a profile that finished onboarding,
+    // if any has one), appearance and color theme; the star of the newest profile that finished
+    // onboarding (onboarding includes choosing it, so 0 is a real choice there), else of the
+    // newest; onboarding done if any is; celebrations combined.
+    static func merged(_ records: [StoredProfile]) -> ProfileValues? {
+        guard let newest = records.first else { return nil }
+        var values = ProfileValues()
+        // Name and star first from a profile that finished onboarding: a newer, unfinished one
+        // (onboarding started elsewhere) can't replace them.
+        values.displayName = (records.first { $0.hasCompletedOnboarding && !$0.displayName.isEmpty }
+                              ?? records.first { !$0.displayName.isEmpty })?.displayName ?? ""
+        values.appearance = records.first { !$0.appearance.isEmpty }?.appearance ?? ""
+        values.colorTheme = records.first { !$0.colorTheme.isEmpty }?.colorTheme ?? ""
+        values.selectedStarIndex = (records.first(where: \.hasCompletedOnboarding) ?? newest).selectedStarIndex
+        values.hasCompletedOnboarding = records.contains(where: \.hasCompletedOnboarding)
+        values.celebrated = records.reduce("") { union($0, $1.celebrated) }
+        values.updatedAt = records.map(\.updatedAt).max() ?? .distantPast
+        return values
+    }
+
+    private static func write(_ values: ProfileValues, into record: StoredProfile) {
+        record.displayName = values.displayName
+        record.hasCompletedOnboarding = values.hasCompletedOnboarding
+        record.selectedStarIndex = values.selectedStarIndex
+        record.celebrated = values.celebrated
+        record.appearance = values.appearance
+        record.colorTheme = values.colorTheme
+        record.updatedAt = values.updatedAt
+    }
+
+    // The record this device writes to: the one it created or first wrote to (kept on the device).
+    private func ownRecord(in records: [StoredProfile], settings: UserDefaults) -> StoredProfile? {
+        guard let data = settings.data(forKey: ownKey),
+              let id = try? JSONDecoder().decode(PersistentIdentifier.self, from: data) else { return nil }
+        return records.first { $0.persistentModelID == id }
+    }
+
+    private func claim(_ record: StoredProfile, settings: UserDefaults) {
+        guard let data = try? JSONEncoder().encode(record.persistentModelID) else { return }
+        if settings.data(forKey: ownKey) != data { settings.set(data, forKey: ownKey) }
     }
 
     private static func union(_ a: String, _ b: String) -> String {
@@ -713,5 +883,49 @@ final class PersonalStore {
             return nil
         }
         return url
+    }
+}
+
+// A per-device hybrid logical clock for the profile's times (updatedAt and look choices).
+// Each time it gives is later than every time this device has seen (from any profile) or
+// given before, and never earlier than the device's clock: so a change made after seeing a
+// value is always ordered after it, even when the devices' clocks disagree. Its state is kept
+// on the device (UserDefaults), so this holds across relaunches. Times are whole milliseconds
+// (what iCloud keeps), and each new one is at least 1 ms after the last, so none are equal.
+// Two changes made on different devices without either seeing the other can't be put in real
+// order by this (nothing on the devices can); they're ordered by these times anyway.
+enum ProfileClock {
+    static let key = "profileClock.lastMilliseconds"
+
+    static func milliseconds(_ date: Date) -> Int64 {
+        Int64((date.timeIntervalSince1970 * 1000).rounded())
+    }
+
+    static func date(_ milliseconds: Int64) -> Date {
+        Date(timeIntervalSince1970: Double(milliseconds) / 1000)
+    }
+
+    // The latest time this device has seen or given (distantPast if none yet).
+    static func current(settings: UserDefaults) -> Date {
+        (settings.object(forKey: key) as? NSNumber).map { date($0.int64Value) } ?? .distantPast
+    }
+
+    // A time from another device's profile: everything given after it is later.
+    static func observe(_ seen: Date, settings: UserDefaults) {
+        let seenMilliseconds = milliseconds(seen)
+        if seenMilliseconds > lastMilliseconds(settings) {
+            settings.set(NSNumber(value: seenMilliseconds), forKey: key)
+        }
+    }
+
+    // A new time: later than `seen`, than every earlier one, and not before the device's clock.
+    static func tick(after seen: Date = .distantPast, settings: UserDefaults, now: Date = .now) -> Date {
+        let next = max(milliseconds(now), lastMilliseconds(settings) + 1, milliseconds(seen) + 1)
+        settings.set(NSNumber(value: next), forKey: key)
+        return date(next)
+    }
+
+    private static func lastMilliseconds(_ settings: UserDefaults) -> Int64 {
+        (settings.object(forKey: key) as? NSNumber)?.int64Value ?? milliseconds(.distantPast)
     }
 }

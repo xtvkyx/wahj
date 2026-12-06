@@ -1970,6 +1970,16 @@
         }
       }
     },
+    "بانتظار الأصدقاء" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for friends"
+          }
+        }
+      }
+    },
     "بساعدك على عاداتك كل يوم" : {
       "localizations" : {
         "en" : {

@@ -34,9 +34,39 @@ struct LeaveJourneyAndMeteorTests {
         let open = journey("J1", "Water", members: [("me", true), ("friend", true)])
         let other = journey("J2", "Read", members: [("me", true), ("friend", true)])
         let solo = journey("J3", "Walk", members: [("me", true)])
-        let listed = JourneyMenu.otherJourneys([open, other, solo], excluding: "J1")
-        #expect(listed.map(\.id) == ["J2", "J3"])
-        #expect(JourneyMenu.otherJourneys([open], excluding: "J1").isEmpty)
+        let listed = JourneyMenu.otherJourneys([open, other, solo], excluding: "J1", me: "me")
+        #expect(listed.map(\.id) == ["J2"])                      // the solo journey isn't in the menu
+        #expect(JourneyMenu.otherJourneys([open], excluding: "J1", me: "me").isEmpty)
+    }
+
+    // Only journeys with at least one friend still in them are in the menu; a journey whose
+    // friends all left counts as solo.
+    @Test func menuListsOnlySharedJourneys() {
+        let open = journey("J1", "Water", members: [("me", true), ("friend", true)])
+        let shared = journey("J2", "Read", members: [("me", true), ("left", false), ("friend", true)])
+        let neverJoined = journey("J3", "Walk", members: [("me", true)])
+        let everyoneLeft = journey("J4", "Run", members: [("me", true), ("left", false)])
+        let all = [open, shared, neverJoined, everyoneLeft]
+        #expect(JourneyMenu.otherJourneys(all, excluding: "J1", me: "me").map(\.id) == ["J2"])
+        #expect(JourneyMenu.hasFriends(shared, me: "me"))
+        #expect(!JourneyMenu.hasFriends(neverJoined, me: "me"))
+        #expect(!JourneyMenu.hasFriends(everyoneLeft, me: "me"))
+    }
+
+    // Solo journeys are still reachable: listed under "Waiting for friends", never the open one,
+    // and never a shared journey. Together the two lists hold every other journey exactly once.
+    @Test func soloJourneysAreWaitingForFriends() {
+        let open = journey("J1", "Water", members: [("me", true)])
+        let shared = journey("J2", "Read", members: [("me", true), ("friend", true)])
+        let neverJoined = journey("J3", "Walk", members: [("me", true)])
+        let everyoneLeft = journey("J4", "Run", members: [("me", true), ("left", false)])
+        let all = [open, shared, neverJoined, everyoneLeft]
+        let waiting = JourneyMenu.waitingJourneys(all, excluding: "J1", me: "me")
+        let menu = JourneyMenu.otherJourneys(all, excluding: "J1", me: "me")
+        #expect(waiting.map(\.id) == ["J3", "J4"])
+        #expect(Set(waiting.map(\.id) + menu.map(\.id)) == ["J2", "J3", "J4"])
+        #expect(Set(waiting.map(\.id)).isDisjoint(with: menu.map(\.id)))
+        #expect(JourneyMenu.waitingJourneys([shared], excluding: "J1", me: "me").isEmpty)
     }
 
     // A journey nobody else joined is marked, so it isn't mistaken for a personal habit.

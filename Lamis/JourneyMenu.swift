@@ -2,17 +2,29 @@
 //  JourneyMenu.swift
 //  Wahj
 //
-//  What the journey page's menu (Mays's friend.swift) lists to switch journeys: only the
-//  person's OTHER journeys (never the open one), each marked when nobody else has joined yet.
-//  It never lists personal habits: the input is the Friends journeys only.
+//  What the journey page (Mays's friend.swift) offers to switch journeys: the menu lists only
+//  the person's OTHER journeys that are shared, with at least one friend still in them. Journeys
+//  nobody else has joined (or every friend left) are listed under "Waiting for friends" on the
+//  page instead, so they can still be opened to invite someone or to leave.
+//  Neither lists personal habits: the input is the Friends journeys only.
 //
 
 import Foundation
 
 enum JourneyMenu {
-    // The person's other journeys, in the usual order (the open one left out).
-    static func otherJourneys(_ all: [JourneyState], excluding openID: String) -> [JourneyState] {
-        all.filter { $0.id != openID }
+    // At least one other member who is still in the journey.
+    static func hasFriends(_ state: JourneyState, me: String?) -> Bool {
+        state.members.contains { $0.id != me && $0.active }
+    }
+
+    // The menu: the person's other shared journeys, in the usual order (the open one left out).
+    static func otherJourneys(_ all: [JourneyState], excluding openID: String, me: String?) -> [JourneyState] {
+        all.filter { $0.id != openID && hasFriends($0, me: me) }
+    }
+
+    // "Waiting for friends": the person's other journeys with no friend in them, in the usual order.
+    static func waitingJourneys(_ all: [JourneyState], excluding openID: String, me: String?) -> [JourneyState] {
+        all.filter { $0.id != openID && !hasFriends($0, me: me) }
     }
 
     // "Water · only you" when no friend has joined yet (or every friend left).

@@ -92,6 +92,19 @@ struct FriendsListView: View {
                             .frame(height: 52)
                             .background(AppTheme.accent, in: Capsule())
                     }
+
+                    // Journeys nobody else has joined yet (not in the menu): open one to invite
+                    // someone or to leave it (Lamis/JourneyMenu.swift).
+                    let waiting = JourneyMenu.waitingJourneys(allStates, excluding: state.id, me: service.accountID)
+                    if !waiting.isEmpty {
+                        Text("بانتظار الأصدقاء")
+                            .font(.footnote.bold())
+                            .foregroundStyle(AppTheme.textSecondary)
+                            .padding(.top, 8)
+                        ForEach(waiting) { other in
+                            waitingRow(other)
+                        }
+                    }
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 16)
@@ -145,7 +158,8 @@ struct FriendsListView: View {
                 // Switching journeys: only the OTHER journeys, under a heading (Lamis/JourneyMenu.swift).
                 // Before, every journey was listed by its habit name right above "Leave", which looked
                 // like a list of personal habits.
-                let others = JourneyMenu.otherJourneys(allStates, excluding: state.id)
+                // Shared journeys only; solo ones are under "Waiting for friends" on the page.
+                let others = JourneyMenu.otherJourneys(allStates, excluding: state.id, me: service.accountID)
                 if !others.isEmpty {
                     Section("رحلاتك الثانية") {
                         ForEach(others) { other in
@@ -311,6 +325,31 @@ struct FriendsListView: View {
         .accessibilityLabel(done ? String(localized: "تم التشجيع")
                             : sending ? String(localized: "يرسل التشجيع")
                             : String(localized: "شجّع \(member.displayName)"))
+    }
+
+    // A journey waiting for friends: opens its page (invite someone or leave from there).
+    private func waitingRow(_ other: JourneyState) -> some View {
+        Button {
+            onSelectJourney(other.id)
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: other.journey.habitIcon)
+                    .foregroundStyle(AppTheme.accent)
+                    .frame(width: 24)
+                Text(other.journey.habitTitle)
+                    .font(.subheadline.bold())
+                    .foregroundStyle(AppTheme.text)
+                Spacer()
+                Image(systemName: "chevron.forward")
+                    .font(.caption.bold())
+                    .foregroundStyle(AppTheme.textSecondary)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(AppTheme.surface, in: RoundedRectangle(cornerRadius: 16))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private func inviteRow(_ invite: InviteSummary) -> some View {

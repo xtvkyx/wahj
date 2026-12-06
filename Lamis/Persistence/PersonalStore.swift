@@ -479,7 +479,7 @@ final class PersonalStore {
             inserted.append(habit.id)
         }
         // Stored habits that memory doesn't have are kept: they may have just come from iCloud.
-        if commit() { seenHabitIDs.formUnion(inserted) }
+        if commit() { seenHabitIDs.formUnion(inserted) } else { noteSaveFailure("habits") }
     }
 
     // The user deleted this habit here: its record goes (and the deletion reaches iCloud).
@@ -522,7 +522,7 @@ final class PersonalStore {
             context.insert(StoredForgivenDay(owner: owner, habitID: day.habitID, day: day.day))
             forgivenHave.insert("\(day.habitID)_\(day.day)")
         }
-        if commit() { seenCompletionKeys.formUnion(inserted) }
+        if commit() { seenCompletionKeys.formUnion(inserted) } else { noteSaveFailure("completions") }
     }
 
     // The user undid this day's completion here: its record goes (and the deletion reaches iCloud).
@@ -590,26 +590,75 @@ final class PersonalStore {
 
     // Permanently deletes every record of this owner. Each object is deleted one by one
     // (not a batch delete) so the deletions also reach the user's iCloud.
+    // Succeeds only if every read worked, the deletion was saved, and nothing of the owner is
+    // left: a read that failed would otherwise look like "nothing to delete".
     func deleteAllData() -> Bool {
         let owner = self.owner
-        fetch(FetchDescriptor<StoredHabit>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
-        fetch(FetchDescriptor<StoredCompletion>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
-        fetch(FetchDescriptor<StoredTap>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
-        fetch(FetchDescriptor<StoredForgivenDay>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
-        fetch(FetchDescriptor<StoredSaverUse>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
-        fetch(FetchDescriptor<StoredMigration>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
-        fetch(FetchDescriptor<StoredProfile>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
-        return commit()
+        do {
+            try fetchAll(FetchDescriptor<StoredHabit>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
+            try fetchAll(FetchDescriptor<StoredCompletion>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
+            try fetchAll(FetchDescriptor<StoredTap>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
+            try fetchAll(FetchDescriptor<StoredForgivenDay>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
+            try fetchAll(FetchDescriptor<StoredSaverUse>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
+            try fetchAll(FetchDescriptor<StoredMigration>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
+            try fetchAll(FetchDescriptor<StoredProfile>(predicate: #Predicate { $0.owner == owner })).forEach(context.delete)
+        } catch {
+            context.rollback()   // nothing half-deleted stays pending
+            return false
+        }
+        guard commit() else { return false }
+        return (try? remainingRecords()) == 0
+    }
+
+    // How many records of this owner are stored (checked after deleting).
+    private func remainingRecords() throws -> Int {
+        let owner = self.owner
+        return try fetchAll(FetchDescriptor<StoredHabit>(predicate: #Predicate { $0.owner == owner })).count
+            + fetchAll(FetchDescriptor<StoredCompletion>(predicate: #Predicate { $0.owner == owner })).count
+            + fetchAll(FetchDescriptor<StoredTap>(predicate: #Predicate { $0.owner == owner })).count
+            + fetchAll(FetchDescriptor<StoredForgivenDay>(predicate: #Predicate { $0.owner == owner })).count
+            + fetchAll(FetchDescriptor<StoredSaverUse>(predicate: #Predicate { $0.owner == owner })).count
+            + fetchAll(FetchDescriptor<StoredMigration>(predicate: #Predicate { $0.owner == owner })).count
+            + fetchAll(FetchDescriptor<StoredProfile>(predicate: #Predicate { $0.owner == owner })).count
     }
 
     private func fetch<T: PersistentModel>(_ descriptor: FetchDescriptor<T>) -> [T] {
-        (try? context.fetch(descriptor)) ?? []
+        (try? fetchAll(descriptor)) ?? []
     }
+
+    // A read that reports its failure (deleting must know the difference from "nothing there").
+    private func fetchAll<T: PersistentModel>(_ descriptor: FetchDescriptor<T>) throws -> [T] {
+        #if DEBUG
+        if failsReadsForTesting { throw StoreFailureForTesting() }
+        #endif
+        return try context.fetch(descriptor)
+    }
+
+    // A habit or completion save that didn't go through. Nothing is lost: the habits stay in
+    // memory and in the old storage on the device, and the next save writes them again.
+    private func noteSaveFailure(_ what: String) {
+        #if DEBUG
+        saveFailures += 1
+        print("[Store] saving \(what) failed; kept on the device, the next save tries again")
+        #endif
+    }
+
+    #if DEBUG
+    // Tests only: make the store's reads or saves fail, to check what happens then.
+    var failsReadsForTesting = false
+    var failsSavesForTesting = false
+    // Debug only: how many habit or completion saves failed (logged above).
+    private(set) var saveFailures = 0
+    struct StoreFailureForTesting: Error {}
+    #endif
 
     @discardableResult
     private func commit() -> Bool {
         guard context.hasChanges else { return true }
         do {
+            #if DEBUG
+            if failsSavesForTesting { throw StoreFailureForTesting() }
+            #endif
             try context.save()
             return true
         } catch {

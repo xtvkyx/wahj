@@ -39,20 +39,33 @@ enum AccountDeletion {
     static let justDeletedKey = "accountJustDeleted"
 
     static func deleteAccount(owner: String, journeys: JourneyService) async throws {
+        try await deleteAccount(owner: owner,
+                                deleteFriendsData: { try await journeys.deleteMyFriendsData() },
+                                personalStore: { PersonalStore(owner: owner) },
+                                settings: .standard,
+                                signOut: AppIdentity.signOut)
+    }
+
+    // The steps, in this order (tests pass their own friends deletion, store and settings).
+    static func deleteAccount(owner: String,
+                              deleteFriendsData: () async throws -> Void,
+                              personalStore: () -> PersonalStore?,
+                              settings: UserDefaults,
+                              signOut: () -> Void) async throws {
         // 1. Friends first: if this fails, nothing else has been deleted yet.
         do {
-            try await journeys.deleteMyFriendsData()
+            try await deleteFriendsData()
         } catch {
             throw AccountDeletionError.friends(error)
         }
 
-        // 2. Personal data (and its iCloud copy).
-        guard let store = PersonalStore(owner: owner), store.deleteAllData() else {
+        // 2. Personal data (and its iCloud copy). Not reported as deleted unless it all is.
+        guard let store = personalStore(), store.deleteAllData() else {
             throw AccountDeletionError.personalData
         }
 
         // 3. This device: settings, backups and reminders of the account.
-        UserDefaults.standard.removePersistentDomain(forName: "wahj.account.\(owner)")
+        settings.removePersistentDomain(forName: "wahj.account.\(owner)")
         if let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
             try? FileManager.default.removeItem(at: support.appendingPathComponent("WahjBackups/\(owner)"))
         }
@@ -60,7 +73,7 @@ enum AccountDeletion {
 
         // 4. End the Wahj session (the welcome screen shows; iCloud stays signed in) and let
         //    the welcome screen confirm the deletion once.
-        UserDefaults.standard.set(true, forKey: justDeletedKey)
-        AppIdentity.signOut()
+        settings.set(true, forKey: justDeletedKey)
+        signOut()
     }
 }

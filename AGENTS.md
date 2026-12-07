@@ -19,7 +19,7 @@ Wahj has two independent versions in this one GitHub repository:
 5. `app-store` starts from one commit of the App Store code as of 2026-11-30, so it shares no history with the Academy branches. `app-store-release` and `apple-migration` hold the earlier history (migration phases, teammates' commits) and are kept for reference and rollback until Lamis decides to delete them.
 6. Before any branch operation, inspect the Git state first and make sure no work is lost.
 7. If a branch already exists, inspect it instead of overwriting it.
-8. The planned Phase 1 backend branch is `phase1/apple-token-revocation`. Its intended starting point is commit `9875f5a71bd7df288a60662662da4fb27a8cb38b` on `app-store`. Verify that this commit is available and that the branch does not already exist before creating it.
+8. The Phase 1 backend branch phase1/apple-token-revocation has already been created from app-store. Before implementation, inspect its actual starting commit and confirm it contains the expected App Store code. Do not assume its starting commit without checking.
 9. The Phase 1 backend contributor must work only on `phase1/apple-token-revocation`. Do not commit backend work directly to `app-store` or `main`.
 10. Do not merge the Phase 1 branch into `app-store` without Lamis's explicit approval.
 11. Don't push anything to GitHub without Lamis's approval. Show the changes and intended destination branch first. Lamis may explicitly authorize pushes to `phase1/apple-token-revocation`; that authorization does not permit pushes to any other branch.

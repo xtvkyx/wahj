@@ -3,6 +3,10 @@
 //  Wahj
 //
 //  Permanently deletes the Wahj account that is signed in on this device:
+//    0. Sign in with Apple: Wahj's authorization is revoked with Apple first
+//       (Lamis/AppleTokenRevocation.swift); if that fails or is cancelled, nothing is deleted.
+//       Until the revocation function is deployed this step is skipped, and the user is shown
+//       how to stop using Sign in with Apple for Wahj in iPhone Settings.
 //    1. Friends (CloudKit): the user's own journey zones (progress, invites,
 //       encouragement), the public invite and directory records they created, and their
 //       access to friends' journeys. Other members' own data is never touched.
@@ -12,20 +16,22 @@
 //    3. On this device: the account's settings and its local backups and reminders.
 //  Then the Wahj session ends. iCloud itself is never signed out.
 //
-//  Sign in with Apple: revoking the app's Apple sign-in needs Apple's REST API with the
-//  app's private key on a server, which Wahj doesn't have; the user is shown how to stop
-//  using Sign in with Apple for Wahj in iPhone Settings instead.
-//
 
 import Foundation
 import UserNotifications
 
 enum AccountDeletionError: LocalizedError {
+    case appleSignInCancelled
+    case appleSignIn(Error)
     case friends(Error)
     case personalData
 
     var errorDescription: String? {
         switch self {
+        case .appleSignInCancelled:
+            return String(localized: "ألغيت تأكيد Apple، وما انحذف شي.")
+        case .appleSignIn:
+            return String(localized: "ما قدرنا نوقف تسجيل الدخول بـ Apple لوهج، فما انحذف شي. تأكد من الاتصال وحاول مرة ثانية.")
         case .friends:
             return String(localized: "ما قدرنا نحذف بيانات الأصدقاء من iCloud. تأكد من الاتصال وحاول مرة ثانية. ما انحذف شي من بياناتك الشخصية.")
         case .personalData:
@@ -40,19 +46,37 @@ enum AccountDeletion {
 
     static func deleteAccount(owner: String, journeys: JourneyService) async throws {
         try await deleteAccount(owner: owner,
+                                revokeAppleSignIn: {
+                                    // Only once the revocation function is deployed, and only for
+                                    // Sign in with Apple accounts (Lamis/AppleTokenRevocation.swift).
+                                    if let endpoint = AppleTokenRevocation.endpoint,
+                                       AppleTokenRevocation.applies(to: owner, endpoint: endpoint) {
+                                        try await AppleTokenRevocation.revoke(endpoint: endpoint)
+                                    }
+                                },
                                 deleteFriendsData: { try await journeys.deleteMyFriendsData() },
                                 personalStore: { PersonalStore(owner: owner) },
                                 settings: .standard,
                                 signOut: AppIdentity.signOut)
     }
 
-    // The steps, in this order (tests pass their own friends deletion, store and settings).
+    // The steps, in this order (tests pass their own revocation, friends deletion, store and settings).
     static func deleteAccount(owner: String,
+                              revokeAppleSignIn: () async throws -> Void = {},
                               deleteFriendsData: () async throws -> Void,
                               personalStore: () -> PersonalStore?,
                               settings: UserDefaults,
                               signOut: () -> Void) async throws {
-        // 1. Friends first: if this fails, nothing else has been deleted yet.
+        // 0. Sign in with Apple is revoked first: if that fails or is cancelled, nothing is deleted.
+        do {
+            try await revokeAppleSignIn()
+        } catch AppleTokenRevocation.Failure.cancelled {
+            throw AccountDeletionError.appleSignInCancelled
+        } catch {
+            throw AccountDeletionError.appleSignIn(error)
+        }
+
+        // 1. Friends next: if this fails, no data has been deleted yet.
         do {
             try await deleteFriendsData()
         } catch {

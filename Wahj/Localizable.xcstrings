@@ -688,6 +688,16 @@
         }
       }
     },
+    "ألغيت تأكيد Apple، وما انحذف شي." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You cancelled the Apple confirmation. Nothing was deleted."
+          }
+        }
+      }
+    },
     "أُلغيت هذه الدعوة" : {
       "localizations" : {
         "en" : {
@@ -3785,6 +3795,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "You couldn’t be signed out. Check your connection and try again."
+          }
+        }
+      }
+    },
+    "ما قدرنا نوقف تسجيل الدخول بـ Apple لوهج، فما انحذف شي. تأكد من الاتصال وحاول مرة ثانية." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We couldn't stop Sign in with Apple for Wahj, so nothing was deleted. Check your connection and try again."
           }
         }
       }

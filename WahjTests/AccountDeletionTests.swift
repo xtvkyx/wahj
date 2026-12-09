@@ -156,6 +156,50 @@ struct AccountDeletionTests {
         UserDefaults().removePersistentDomain(forName: "wahj.account.\(owner)")
     }
 
+    // Sign in with Apple is revoked before anything else; if that fails or is cancelled,
+    // nothing is deleted and the session stays.
+    @Test func revokingFailingOrCancelledDeletesNothing() async throws {
+        for failure in [AppleTokenRevocation.Failure.server(502), .cancelled] {
+            let shared = try container()
+            try fill(shared, owner, "Read")
+            let settings = UserDefaults(suiteName: "wahj.tests.delete.\(UUID().uuidString)")!
+            var steps: [String] = []
+            do {
+                try await AccountDeletion.deleteAccount(
+                    owner: owner,
+                    revokeAppleSignIn: { steps.append("revoke"); throw failure },
+                    deleteFriendsData: { steps.append("friends") },
+                    personalStore: { steps.append("personal"); return PersonalStore(owner: owner, container: shared) },
+                    settings: settings, signOut: { steps.append("signOut") })
+                Issue.record("deletion reported success")
+            } catch AccountDeletionError.appleSignInCancelled {
+                #expect(failure == .cancelled)
+            } catch AccountDeletionError.appleSignIn {
+                #expect(failure == .server(502))
+            }
+            #expect(steps == ["revoke"])
+            #expect(try count(shared, owner) == 3)
+            #expect(!settings.bool(forKey: AccountDeletion.justDeletedKey))
+        }
+    }
+
+    @Test func revokingComesFirstInASuccessfulDeletion() async throws {
+        let shared = try container()
+        try fill(shared, owner, "Read")
+        let settings = UserDefaults(suiteName: "wahj.tests.delete.\(UUID().uuidString)")!
+        var steps: [String] = []
+
+        try await AccountDeletion.deleteAccount(
+            owner: owner,
+            revokeAppleSignIn: { steps.append("revoke") },
+            deleteFriendsData: { steps.append("friends") },
+            personalStore: { steps.append("personal"); return PersonalStore(owner: owner, container: shared) },
+            settings: settings, signOut: { steps.append("signOut") })
+
+        #expect(steps == ["revoke", "friends", "personal", "signOut"])
+        #expect(try count(shared, owner) == 0)
+    }
+
     @Test func aSuccessfulDeletionRunsEveryStepInOrder() async throws {
         let shared = try container()
         try fill(shared, owner, "Read")

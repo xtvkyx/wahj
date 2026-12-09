@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "34W2334MUR.com.Lamis-AlJabli.wahj",
+          "34W2334MUR.com.Lamis-AlJabli.wahj.dev"
+        ],
+        "components": [
+          { "/": "/i/*", "comment": "Wahj friend invite: https://wahj-app.netlify.app/i/CODE" }
+        ]
+      }
+    ]
+  }
+}

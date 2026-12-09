@@ -1,6 +1,36 @@
-# Netlify: Wahj's serverless functions (Phase 1: Sign in with Apple revocation).
+# Netlify: Wahj's site (wahj-app.netlify.app).
+# Phase 1: Sign in with Apple revocation (functions). Phase 2: invite pages and Universal Links (site).
 # Secrets are Netlify environment variables, never in this repository (see netlify/README.md).
+
+[build]
+  publish = "netlify/site"
 
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
+
+# https://wahj-app.netlify.app/i/CODE: the invite page (it reads the code from the address).
+# 200 = rewrite, so the address stays /i/CODE; real files (none under /i/ but index.html) win.
+[[redirects]]
+  from = "/i/*"
+  to = "/i/index.html"
+  status = 200
+
+# iOS reads this to open /i/* links in Wahj; it must be JSON at exactly this path.
+[[headers]]
+  for = "/.well-known/apple-app-site-association"
+  [headers.values]
+    Content-Type = "application/json"
+
+# Every page: no tracking, nothing loaded from elsewhere, invite codes never sent on as a referrer.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    Referrer-Policy = "no-referrer"
+    X-Content-Type-Options = "nosniff"
+
+[[headers]]
+  for = "/i/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"

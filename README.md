@@ -22,7 +22,20 @@ Miss a day and your star waits for you instead of going out.
 
 ---
 
-**Contents:** [About](#about) · [Features](#features) · [Technical Overview](#tech-stack) · [Getting Started](#getting-started) · [Design](#design) · [Future Work](#future-work) · [Team](#team)
+## Wahj App Store Readiness
+
+*Last updated: 2026-12-10, after Phase 2 closed. Wahj is **not yet ready for App Store submission**.*
+
+| Measure | Progress | |
+|---|---|---|
+| **Development Progress** | `███████████████░░░░░` | **73%** |
+| **App Store Readiness** | `███████░░░░░░░░░░░░░` | **36%** |
+
+How it's calculated: each checklist in [Development Roadmap](#development-roadmap) gives every item a weight (importance and effort, 100 in total). An item counts only when it is **implemented and validated** (tested, and checked on a device where that matters). Implemented-but-unverified, unknown and not-started items count as 0. Update the numbers only when a milestone is genuinely completed.
+
+---
+
+**Contents:** [Readiness](#wahj-app-store-readiness) · [About](#about) · [Features](#features) · [Technical Overview](#tech-stack) · [Getting Started](#getting-started) · [Design](#design) · [Roadmap](#development-roadmap) · [Project Status](#project-status-and-decisions) · [Future Work](#future-work) · [Team](#team)
 
 ## Screenshots
 
@@ -149,6 +162,158 @@ Colors are Color Sets in `Wahj/Assets.xcassets` (named `ThemeBg`, `ThemePink` an
 | ![F2B544](https://img.shields.io/badge/%20%20%20%20%20%20%20-F2B544) `#F2B544` | ![FFD60A](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFD60A) `#FFD60A` | `Theme.starLit` | Filled star |
 
 `Theme.decorLine` and `Theme.decorDot` are used by `StarryBackground`. The light/dark choice is saved with `@AppStorage("appearance")` and applied in `Wahj/WahjApp.swift`. The table shows the Purple theme; the Navy theme has its own Color Sets (`Navy…`).
+
+## Development Roadmap
+
+### Phases
+
+| Phase | Purpose | Completed | Remaining | Status | Dependencies / blockers |
+|---|---|---|---|---|---|
+| Migration (Firebase to Apple) | Move data, identity and Friends to Apple's platform | SwiftData, private iCloud sync, Sign in with Apple, Friends on CloudKit, encouragement; Firebase removed from the app (2026-11-30). iCloud sync checked on an iPhone | Friends with two Apple Accounts (see Phase 1) | Completed with Deferred Validation | A second Apple Account |
+| Phase 1: Backend and account reliability | Everything the account needs before release | Sign in with Apple revocation (Netlify function, deployed and checked); account deletion revokes first; restore keeps a theme chosen during restore (T4); first-launch restore (T3, T3b, T5); 175 app tests and 11 backend tests; Release build check | Friends two-account test: **NOT VERIFIED** (no second usable Apple Account available) | **CLOSED** (2026-12-10) | A second Apple Account, for the deferred test only |
+| Phase 2: Invite hosting and privacy policy | Invite pages with a fallback for people without Wahj, the AASA file and Universal Links on the Netlify domain (no paid domain), plus preparing the privacy policy | Invite site live on `wahj-app.netlify.app`; app shares links there and still opens old `xtvkyx.github.io` links; both device checks passed; privacy policy draft prepared (not published) | Publish the privacy policy after Lamis reviews it (and adds the contact email) | **CLOSED** (2026-12-10) | Lamis's review of the policy text |
+| Phase 3: UX and first use | UX audit, guided onboarding with a constellation progress indicator, personalization, Settings audit, keeping the visual identity | Reference analysis done (2026-12-10); direction approved, not yet for implementation | Stages A–D below | Not Started (next) | Separate approval |
+| Phase 4: Visual polish | Final visual refinements | Nothing yet | To be defined | Not Started | Phase 3 |
+| Phase 5: App Store submission *(proposed, not yet agreed)* | Everything App Review needs (see the checklist below) | Account deletion, Sign in with Apple and its revocation, Production schema checked once, invite links on the Netlify domain | See App Store Readiness | Not Started | Phases 3–4, Lamis's approval |
+
+**Phase 2 record (2026-12-10):**
+- **Site:** `netlify/site/`
+  - `/i/CODE` serves the invite page with HTTP 200 (GitHub Pages returned 404 for it)
+  - the AASA file lists `com.Lamis-AlJabli.wahj` and `.dev` for `/i/*`
+  - a not-found page
+  - security headers: strict content security policy, `no-referrer`, `noindex` on invites
+  - configured in `netlify.toml`; the revocation function is unchanged
+- **App:**
+  - `InviteCode.webHost` is now `wahj-app.netlify.app`; `xtvkyx.github.io` links are still accepted
+  - `Wahj.entitlements` lists both domains
+- **Deploy:** Netlify CLI, from the working tree (not yet committed), deploy `6b19df55f16f39a5963cf599`. Apple's AASA CDN serves the new file.
+- **Rollback:**
+  - publish the previous deploy `6b198d147ac262e5b14eb974` in Netlify (Deploys, then Publish deploy)
+  - the app change is one host string plus one entitlement line
+  - the GitHub Pages site (`invite-site/`) was not touched, so old links keep working
+- **Tests:** backend and site 15/15. App: 176/176 on the iPhone 17 simulator, including the new Netlify host test.
+- **Live checks** (no Apple contact), all PASS:
+  - AASA (200, JSON, both apps)
+  - invite page (200, headers)
+  - bad code (not-found message)
+  - unknown page (404)
+  - function GET (405) and empty POST (400)
+  - Apple CDN copy of the AASA
+- **Device checks:** PASS, tapping the link in Notes opens the dev app; PASS, the link in Safari shows the fallback page.
+- **Not verified:**
+  - the main (release) app opening a Netlify link: needs a new build, since TestFlight Build 8 still shares GitHub Pages links
+  - an old `xtvkyx.github.io` link opening the new build: the dev app isn't in that site's AASA
+
+**Phase 3 stages** (direction approved on 2026-12-10, implementation not yet approved):
+- **A, release requirements and quick wins:**
+  - privacy manifest (`PrivacyInfo.xcprivacy`)
+  - export compliance (`ITSAppUsesNonExemptEncryption`)
+  - privacy policy, terms and support links in the app (sign-in screen and Settings)
+  - explaining notifications before iOS asks
+  - the missed-day screen fix (language mixing, cut-off names, plural)
+  - an English layout pass
+  - **optional habit after unlocking a star** (see below)
+- **B, guided onboarding:** constellation progress indicator, an interactive "light your first star", first-habit suggestions.
+- **C, discovery:** short tips after onboarding (TipKit), a finishing moment and Replay intro.
+- **D, Settings:** reorganized sections with one-line explanations.
+- **Deferred:**
+  - value pages before sign-in (#10)
+  - masculine/feminine Arabic forms of address (#11)
+  - any "takes under a minute" wording, until onboarding duration has been measured
+
+**UX issue: adding a habit after unlocking a star should be optional (not fixed).**
+
+*Current behavior:*
+- After a constellation is completed, "choose the next star" in `Lujain/MySkyView.swift` opens `Wahj/StarSelectionView.swift` as a sheet.
+- Tapping a star selects it right away, but the screen's only main button is "أضف عاداتك" (Add your habits), which opens `AddHabitView`. There's a back button, but nothing says "Continue" or "Done".
+- The same screen is used in onboarding, where adding the first habit is required.
+- No commit has addressed this, and no test covers this flow (`NewConstellationsTests` covers unlocking only).
+
+*Acceptance criteria:*
+- Completing a star unlocks the next one exactly as now (points, rewards and constellation logic unchanged).
+- When choosing the next star from My Sky, a clear "Done" or "Continue" action saves the choice and closes the screen without adding a habit.
+- Adding a habit stays available as an optional action.
+- Onboarding still asks for the first habit.
+- Works in Arabic (RTL) and English (LTR).
+
+*Tests:*
+- unit tests showing that choosing a star outside onboarding needs no new habit, and that onboarding still requires one
+- the existing constellation tests still pass
+- a device check of the celebration, choosing the next star, and closing without adding a habit
+
+### Development Progress checklist (73 of 100)
+
+| Category | Weight | Done | Status | Remaining work |
+|---|---:|---:|---|---|
+| Habits: create, edit, complete, points, streaks, monthly restore, reminders | 20 | 18 | Done, unit-tested and used daily on TestFlight | Reminder timing rules are provisional (awaiting a decision) |
+| Constellations and My Sky (ten constellations) | 10 | 10 | Done, used on device | None |
+| Account and data: Sign in with Apple, iCloud sync, restore, deletion and revocation | 20 | 20 | Done, validated in Phase 1 | None |
+| Friends: create a journey and invite (one account) | 5 | 5 | Done, checked with one account | None |
+| Friends: join, see each other's progress, encouragement (two accounts) | 10 | 0 | **NOT VERIFIED** | Two-account device test |
+| Arabic (RTL) | 5 | 5 | Done, used daily | None |
+| English (LTR) | 3 | 0 | Implemented, not fully checked on a device | A full English device pass |
+| Language mixing on the missed-day screen | 2 | 0 | Known issue | Fix (Phase 3) |
+| Themes and appearance: Purple, Navy, light and dark | 5 | 4 | Done; Navy checked on a device | Light mode device pass |
+| Onboarding and first use | 10 | 4 | Current flow works (T3b) | Phase 3 improvements |
+| Settings | 5 | 2 | Current Settings works | Phase 3 Settings audit |
+| Invite links and hosting | 5 | 5 | Done: Netlify invite site live; dev app opens links on a device; fallback page checked in Safari (Phase 2) | None |
+
+### App Store Readiness checklist (36 of 100)
+
+| Category | Weight | Done | Status | Remaining work |
+|---|---:|---:|---|---|
+| Release build that uploads to App Store Connect | 10 | 7 | Process proven (TestFlight builds 1–8); current code not uploaded | Fresh archive and upload when approved |
+| CloudKit Production schema | 10 | 8 | Checked read-only on 2026-12-06 | Re-check for changes before submission |
+| Account deletion with Sign in with Apple revocation (Guideline 5.1.1(v)) | 10 | 10 | Done and checked on a device | None |
+| Revocation backend live | 5 | 5 | Done | None |
+| Privacy policy: URL, and a link inside the app | 10 | 0 | Draft prepared (`netlify/drafts/privacy.html`), **not published**; the app has no link yet | Lamis reviews and adds the contact email; publish at `/privacy`; link it in the app (Phase 3 A) |
+| Privacy manifest (`PrivacyInfo.xcprivacy`) | 5 | 0 | **Missing** (Wahj uses UserDefaults, which needs a declared reason) | Add the manifest (Phase 3 A) |
+| App Privacy answers in App Store Connect | 5 | 0 | Unknown | Fill in |
+| Store listing: name, subtitle, description, keywords, category, age rating, support URL | 10 | 0 | Unknown | Write (Arabic and English) |
+| App Store screenshots | 10 | 0 | Not made (README images are Xcode previews) | Make the required sizes |
+| Export compliance (`ITSAppUsesNonExemptEncryption`) | 2 | 0 | Not set in Info.plist | Set it (Phase 3 A) |
+| Final device regression on the release build with Production data | 10 | 3 | Production restore checked on Build 8 (2026-12-06); Phase 1 tests ran on the development build | Full pass on the submission build |
+| Friends with two Apple Accounts | 5 | 0 | **NOT VERIFIED** | Two-account test |
+| Universal Links on the release domain | 5 | 3 | Netlify site and Apple's CDN serve the AASA for both apps; checked on a device with the dev build | Check with the release app (new build) |
+| Notes for App Review | 3 | 0 | Not written | Explain sign-in, Friends and deletion |
+
+## Project Status and Decisions
+
+*For future work sessions: the established state, so settled questions aren't asked again. Rules live in [AGENTS.md](AGENTS.md).*
+
+| Area | Current state |
+|---|---|
+| Project identity | A habit app where completed habits earn stars that build real constellations. Purple space theme (Navy is an additional choice), Nujaima the star mascot, constellation artwork. No emojis anywhere |
+| Architecture | SwiftUI. `Wahj/ContentView.swift` handles sign-in, then `Wahj/SignedInRootView.swift` shows onboarding (theme and name, welcome, choose a star, first habit), then `Lamis/RootView.swift` shows the tabs (Home, My Habits, My Sky, Friends). Settings opens from the gear button (`Wahj/AccountMenu.swift`, `Lamis/SettingsView.swift`). Data: SwiftData plus CloudKit (`Lamis/Persistence/`), Friends in `Shared/SharedJourneys.swift`. Revocation backend in `netlify/` |
+| Language support | Arabic (RTL, default) and English (LTR), chosen in Wahj (`Lamis/AppLanguage.swift`), applied live with `appLayoutDirection`. All strings are in `Wahj/Localizable.xcstrings`. Check both directions for every UI change |
+| Branch rules | App Store work only on `app-store`; Academy work (`main`, `integration/*`) stays separate and is never merged or pushed to |
+| Phase 1 and 2 | Both **CLOSED** on 2026-12-10. Phase 1's Friends two-account test is deferred: **NOT VERIFIED** (no second usable Apple Account available). Don't repeat completed tests unless an issue requires it |
+| Git state (2026-12-10) | `app-store`: the Phase 2 commit (implementation plus this documentation) sits on top of `bc6becb`; both are **not yet pushed** to `origin/app-store` (`1ccf7bc`), and pushing needs approval. Not committed: `netlify/drafts/privacy.html` (awaiting review). Never commit: the local `.dev` configuration (`Wahj.xcodeproj/project.xcproj`) and `xcshareddata/xcodecloud/` |
+| UX review | Based on two reference recordings of another habit app (onboarding and first use, plus Settings), used as inspiration only, never copied |
+| Workflow | Analyze first, present recommendations, wait for Lamis's approval, then implement in approved stages. No commits, pushes, deploys, TestFlight or Production changes without explicit approval |
+
+**Decisions already made:**
+- The Purple theme stays exactly as it is; new themes are extra choices.
+- Points, stars and streaks always come from the completion log.
+- Restoring a streak forgives a whole calendar day (all habits), once a month.
+- Shared-star deductions are off; re-enable them only with a version check.
+- The Friends journey menu lists journeys with an active friend; solo journeys appear under "Waiting for friends".
+- The Sign in with Apple button: the system button when its language matches Wahj's, otherwise Apple's official artwork.
+- The revocation backend:
+  - deployed with the Netlify CLI only: no GitHub connection, no automatic deploys
+  - secrets only in Netlify settings, never in the repository or a chat
+- CloudKit Production and Apple Developer settings change only with explicit approval.
+- The reference app is inspiration only.
+- New screens, UI elements, onboarding changes and visual additions use the existing **Purple theme as the design baseline**: no new Navy-based styling, no unnecessary palette growth. Navy stays as an existing option, unchanged (decided 2026-12-10).
+
+**Pending (genuinely open):**
+- Push `bc6becb` and the Phase 2 commit to `origin/app-store`: awaiting approval.
+- Friends two-account test: NOT VERIFIED, needs a second Apple Account.
+- Reminder timing rules: provisional, awaiting a decision.
+- Whether the monthly streak restore follows the Hijri or Gregorian month: last recorded as open (2026-12-03), current status unknown.
+- Publish the privacy policy: needs Lamis's review of `netlify/drafts/privacy.html` and a contact email.
+- Phase 3 (next): direction approved on 2026-12-10, implementation not yet approved. #10 and #11 deferred. Includes the optional-habit-after-star fix.
+- README and AGENTS.md changes: kept uncommitted until Lamis says otherwise.
 
 ## Future Work
 

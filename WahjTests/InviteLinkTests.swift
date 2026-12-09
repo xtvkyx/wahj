@@ -26,9 +26,15 @@ struct InviteLinkTests {
         #expect(InviteCode.from(url: InviteCode.webLink(for: code)) == code)
     }
 
+    // New invites are shared on Wahj's Netlify site (netlify/site).
+    @Test func sharedLinkIsOnTheNetlifySite() {
+        #expect(InviteCode.webLink(for: code).absoluteString == "https://wahj-app.netlify.app/i/\(code)")
+    }
+
     // Invites sent before this change keep working.
     @Test func existingAppLinksStillWork() {
         #expect(InviteCode.from(url: InviteCode.appLink(for: code)) == code)
+        #expect(InviteCode.from(url: URL(string: "https://xtvkyx.github.io/i/\(code)")!) == code)
         #expect(InviteCode.from(url: URL(string: "https://wahj-ad44b.web.app/i/\(code)")!) == code)
     }
 

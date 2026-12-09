@@ -10,7 +10,7 @@ Wahj has two independent versions in this one GitHub repository:
 |---|---|
 | Apple Developer Academy project | `main` (and the team's `integration/*` branches) |
 | App Store version | `app-store` (its own history, started 2026-11-30; shares no commits with `main`) |
-| Phase 1 backend (Lamis) | `phase1/apple-token-revocation` (created from the approved `app-store` checkpoint; isolated from all other branches) |
+| Phase 1 backend (Lamis) | `phase1/apple-token-revocation` (created from the approved `app-store` checkpoint; isolated from all other branches). Its work was fast-forwarded into `app-store` with Lamis's approval; Phase 1 closed on 2026-12-10 |
 
 1. All App Store development happens on `app-store`, except for approved, isolated feature branches created from it for review.
 2. Push the App Store version only to `app-store`, never to `main` or any Academy branch.
@@ -28,6 +28,9 @@ Wahj has two independent versions in this one GitHub repository:
 
 - Always end every response with a short summary of the work session: what was completed, files changed, tests and build results, commits, what's pending or needs approval, and what's next. Separate completed work from work that is only prepared or not yet tested.
 - Continue implementing rather than repeatedly presenting plans.
+- Before running tests, make sure Xcode's run destination is a simulator (for example "iPhone 17"). Xcode switches to Lamis's iPhone when it's connected; tests then run inside the dev app on the phone, and tests that read source files fail.
+- For a new phase or UX work: analyze first, present recommendations, wait for Lamis's approval, then implement in approved stages.
+- The current project state, phase status, readiness percentages, decisions and pending items are in README.md ("Wahj App Store Readiness", "Development Roadmap", "Project Status and Decisions"). Read them before asking Lamis about something already settled, and update them when a milestone is genuinely completed.
 - Ask only when authorization or Lamis's involvement is genuinely required (Apple account, device, deployment, destructive or irreversible actions); keep working on everything else.
 - Clearly report completed work, tests, commits and pending items. Never call something verified if it was only implemented or tested on one simulator.
 - Do only what was asked; don't change teammates' work unless it is required, and say so.
@@ -66,6 +69,13 @@ The backend implementation is expected to use these environment variable names:
 - `APPLE_CLIENT_IDS`
 
 The allowed client IDs must be checked against an explicit `APPLE_CLIENT_IDS` allowlist. Do not hardcode private credentials or commit secret values.
+
+### Invite site (Phase 2, closed 2026-12-10)
+
+- `netlify/site/` is the invite site on `wahj-app.netlify.app`: `/i/CODE` invite page with a fallback for people without Wahj, and `/.well-known/apple-app-site-association` for Universal Links (main and `.dev` app). `netlify.toml` configures it alongside the revocation function.
+- The app shares `https://wahj-app.netlify.app/i/CODE` (`InviteCode.webHost`) and still accepts the old GitHub Pages links. Keep `invite-site/` (GitHub Pages, `xtvkyx.github.io`) unchanged so links shared from earlier builds keep working.
+- The privacy policy draft is `netlify/drafts/privacy.html`. It isn't published until Lamis approves its text.
+- Same rules as the function: deploy only with the Netlify CLI and Lamis's approval; record the previous deploy ID for rollback.
 
 ### Backend safety rules
 

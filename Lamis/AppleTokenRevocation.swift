@@ -9,8 +9,8 @@
 //  key and asks Apple to revoke. Nothing secret is in the app; the code is used once and never
 //  stored or logged.
 //
-//  Until the function is deployed, `endpoint` is nil and deletion works as before: the welcome
-//  screen tells the user how to stop using Sign in with Apple in iPhone Settings.
+//  If `endpoint` is nil, deletion works as before: the welcome screen tells the user how to stop
+//  using Sign in with Apple in iPhone Settings.
 //
 
 import Foundation
@@ -18,9 +18,8 @@ import AuthenticationServices
 import UIKit
 
 enum AppleTokenRevocation {
-    // The deployed function, e.g. https://<site>.netlify.app/.netlify/functions/revoke-apple.
-    // Set only after Lamis deploys it.
-    static let endpoint: URL? = nil
+    // The deployed function (Netlify project wahj-app).
+    static let endpoint: URL? = URL(string: "https://wahj-app.netlify.app/.netlify/functions/revoke-apple")
 
     enum Failure: Error, Equatable {
         case cancelled          // the user closed Apple's sheet

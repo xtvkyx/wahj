@@ -10,7 +10,7 @@ Wahj has two independent versions in this one GitHub repository:
 |---|---|
 | Apple Developer Academy project | `main` (and the team's `integration/*` branches) |
 | App Store version | `app-store` (its own history, started 2026-11-30; shares no commits with `main`) |
-| Phase 1 backend contribution | `phase1/apple-token-revocation` (created from the approved `app-store` checkpoint; isolated from all other branches) |
+| Phase 1 backend (Lamis) | `phase1/apple-token-revocation` (created from the approved `app-store` checkpoint; isolated from all other branches) |
 
 1. All App Store development happens on `app-store`, except for approved, isolated feature branches created from it for review.
 2. Push the App Store version only to `app-store`, never to `main` or any Academy branch.
@@ -20,7 +20,7 @@ Wahj has two independent versions in this one GitHub repository:
 6. Before any branch operation, inspect the Git state first and make sure no work is lost.
 7. If a branch already exists, inspect it instead of overwriting it.
 8. The Phase 1 backend branch phase1/apple-token-revocation has already been created from app-store. Before implementation, inspect its actual starting commit and confirm it contains the expected App Store code. Do not assume its starting commit without checking.
-9. The Phase 1 backend contributor must work only on `phase1/apple-token-revocation`. Do not commit backend work directly to `app-store` or `main`.
+9. Lamis develops the Phase 1 backend herself (with her coding assistant), on `phase1/apple-token-revocation` only. No other contributor is involved. Do not commit backend work directly to `app-store` or `main`.
 10. Do not merge the Phase 1 branch into `app-store` without Lamis's explicit approval.
 11. Don't push anything to GitHub without Lamis's approval. Show the changes and intended destination branch first. Lamis may explicitly authorize pushes to `phase1/apple-token-revocation`; that authorization does not permit pushes to any other branch.
 
@@ -42,22 +42,21 @@ Principle: Lamis's new work belongs to her and stays in her folder; existing tea
 3. Existing teammate files: when a change is needed in a teammate's file, update it where it is, keep its original ownership and authorship, and make only the necessary change. Never claim the original work. Original owners (Academy history): Ghala — `Wahj/` (app shell, onboarding), `Shared/SharedJourneys.swift`, `Shared/AppTheme.swift`, `Shared/HabitProgress.swift`, `Shared/NujaimaNotifications.swift`; Lujain — `Lujain/`; Mays — `Mays/`; Zaha — `Zaha/`; Lamis — `Lamis/`, `Shared/Theme.swift`.
 4. Commits: describe accurately what changed and who wrote it. Never overwrite, reassign or misrepresent anyone's existing work.
 5. Don't reorganize existing files unnecessarily; keep the project structure and Xcode references intact. Project-wide files stay where the tools need them (`AGENTS.md`, `CLAUDE.md`, `Wahj/Wahj.entitlements`, the scheme, the String Catalogs, `Config/Info.plist`).
-6. The authorized Phase 1 backend contributor may create and edit only the backend implementation, backend tests, backend package/configuration files, and backend documentation needed for Apple token revocation. This is a specific exception to the `Lamis/` folder rule; it does not transfer ownership of any existing app or teammate files.
-7. Before creating or editing a file, inspect the repository to confirm the current structure and avoid overwriting existing work. The proposed backend locations include `netlify/functions/`, its helper/library folder if needed, backend test files, `netlify/package.json`, `netlify.toml`, and backend documentation. Use the existing repository structure where it differs; do not create duplicate configurations.
+6. The Phase 1 backend (Lamis's work) lives outside `Lamis/`, because Xcode bundles every file in the app's folders: `netlify/` (functions, helpers, tests, `package.json`, documentation) and `netlify.toml` at the repository root. This is a specific exception to the `Lamis/` folder rule; it does not change the ownership of any existing app or teammate files.
+7. Before creating or editing a file, inspect the repository to confirm the current structure and avoid overwriting existing work. Use the existing repository structure where it differs; do not create duplicate configurations.
 
-## Authorized Phase 1 backend contribution
+## Phase 1 backend (Apple token revocation)
 
-The purpose of `phase1/apple-token-revocation` is to implement and locally test the server-side Apple Sign in token-revocation workflow needed by account deletion.
+The purpose of `phase1/apple-token-revocation` is to implement and locally test the server-side Apple Sign in token-revocation workflow needed by account deletion. Lamis develops it herself; no other contributor is involved.
 
-The authorized backend contributor may:
+The backend:
 
-- Implement the Netlify serverless function that receives the fresh Apple authorization code and the approved client ID from the app.
-- Implement the Apple client-secret JWT generation and Apple token exchange/revocation requests.
-- Validate input and allowed client IDs.
-- Handle Apple/API errors safely without exposing tokens, private keys, authorization codes, or other secrets in logs or responses.
-- Add automated backend tests using mocked network responses.
-- Add or update the backend's Node.js package configuration, Netlify function configuration, and documentation.
-- Document the required environment variable names and setup steps without adding real secret values.
+- Is a Netlify serverless function that receives the fresh Apple authorization code and the app's client ID: `POST /.netlify/functions/revoke-apple` with `{"authorizationCode": "...", "clientID": "..."}` (the contract the app already uses in `Lamis/AppleTokenRevocation.swift`; only a 200 means revoked).
+- Generates the Apple client-secret JWT (ES256) and makes Apple's token exchange and revocation requests.
+- Validates input and allowed client IDs.
+- Handles Apple/API errors safely without exposing tokens, private keys, authorization codes, or other secrets in logs or responses.
+- Has automated tests using mocked network responses.
+- Documents the required environment variable names and setup steps without real secret values (`netlify/README.md`).
 
 The backend implementation is expected to use these environment variable names:
 
@@ -68,20 +67,12 @@ The backend implementation is expected to use these environment variable names:
 
 The allowed client IDs must be checked against an explicit `APPLE_CLIENT_IDS` allowlist. Do not hardcode private credentials or commit secret values.
 
-### Backend contributor restrictions
+### Backend safety rules
 
-The backend contributor must not:
-
-- Edit Swift, SwiftUI, Xcode project, app UI, or iOS test files.
-- Change CloudKit schemas, CloudKit containers, entitlements, or app bundle identifiers.
-- Access, request, or store Lamis's Apple Developer credentials or private keys.
-- Access or change Lamis's Netlify account, site settings, environment-variable values, or deployment settings.
-- Deploy the function or perform a real Apple account revocation.
-- Delete Firebase resources or user data.
-- Modify `app-store`, `main`, or Academy branches.
-- Merge their work into another branch.
-
-The contributor does not need Xcode, an Apple Developer account, CloudKit access, or real Apple credentials to complete the backend implementation and mocked automated tests.
+- Keep backend changes on `phase1/apple-token-revocation`; it is merged into `app-store` only with Lamis's explicit approval.
+- Never put the Apple private key, other credentials or secret values in the repository or a chat. Lamis creates the key in her Apple Developer account and enters the values in Netlify's settings herself.
+- Deploy the function, change Netlify site settings, or perform a real Apple account revocation only with Lamis's explicit approval.
+- Don't change CloudKit schemas, containers, entitlements or bundle identifiers as part of backend work, and don't delete Firebase resources or user data.
 
 ### Backend testing requirements
 

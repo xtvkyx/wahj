@@ -1,0 +1,6 @@
+# Netlify: Wahj's serverless functions (Phase 1: Sign in with Apple revocation).
+# Secrets are Netlify environment variables, never in this repository (see netlify/README.md).
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"

@@ -3,3 +3,7 @@ xcuserdata/
 build/
 DerivedData/
 *.xcuserstate
+node_modules/
+.netlify/
+.env
+*.p8

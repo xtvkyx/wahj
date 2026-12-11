@@ -24,12 +24,12 @@ Miss a day and your star waits for you instead of going out.
 
 ## Wahj App Store Readiness
 
-*Last updated: 2026-12-10, after Phase 2 closed. Wahj is **not yet ready for App Store submission**.*
+*Last updated: 2026-12-11, after TestFlight build 1.0 (9) was uploaded. Wahj is **not yet ready for App Store submission**.*
 
 | Measure | Progress | |
 |---|---|---|
 | **Development Progress** | `███████████████░░░░░` | **73%** |
-| **App Store Readiness** | `███████░░░░░░░░░░░░░` | **36%** |
+| **App Store Readiness** | `█████████░░░░░░░░░░░` | **46%** |
 
 How these are calculated, and the full checklists: [Readiness Checklists](#readiness-checklists).
 
@@ -207,26 +207,26 @@ How it's calculated: each checklist below gives every item a weight (importance 
 | Friends: join, see each other's progress, encouragement (two accounts) | 10 | 0 | **NOT VERIFIED** | Two-account device test |
 | Arabic (RTL) | 5 | 5 | Done, used daily | None |
 | English (LTR) | 3 | 0 | Implemented, not fully checked on a device | A full English device pass |
-| Language mixing on the missed-day screen | 2 | 0 | Known issue | Fix (Phase 3) |
+| Language mixing on the missed-day screen | 2 | 0 | Fixed in Phase 3 and unit-tested; device check pending | Device check (TestFlight 1.0 (9)) |
 | Themes and appearance: Purple, Navy, light and dark | 5 | 4 | Done; Navy checked on a device | Light mode device pass |
-| Onboarding and first use | 10 | 4 | Current flow works (T3b) | Phase 3 improvements |
-| Settings | 5 | 2 | Current Settings works | Phase 3 Settings audit |
+| Onboarding and first use | 10 | 4 | Phase 3 guided onboarding, tips and finishing moment implemented and unit-tested; device check pending | Device check (TestFlight 1.0 (9)) |
+| Settings | 5 | 2 | Phase 3 Settings (four sections, intro replay, contact, terms) implemented and unit-tested; device check pending | Device check (TestFlight 1.0 (9)); privacy policy link |
 | Invite links and hosting | 5 | 5 | Done: Netlify invite site live; dev app opens links on a device; fallback page checked in Safari (Phase 2) | None |
 
-#### App Store Readiness (36 of 100)
+#### App Store Readiness (46 of 100)
 
 | Category | Weight | Done | Status | Remaining work |
 |---|---:|---:|---|---|
-| Release build that uploads to App Store Connect | 10 | 7 | Process proven (TestFlight builds 1–8); current code not uploaded | Fresh archive and upload when approved |
+| Release build that uploads to App Store Connect | 10 | 10 | Done: TestFlight 1.0 (9) with all Phase 3 work uploaded and accepted on 2026-12-11 | None (each later build: archive, export, upload when approved) |
 | CloudKit Production schema | 10 | 8 | Checked read-only on 2026-12-06 | Re-check for changes before submission |
 | Account deletion with Sign in with Apple revocation (Guideline 5.1.1(v)) | 10 | 10 | Done and checked on a device | None |
 | Revocation backend live | 5 | 5 | Done | None |
 | Privacy policy: URL, and a link inside the app | 10 | 0 | Draft prepared (`netlify/drafts/privacy.html`), **not published**; the app has no link yet | Lamis reviews and adds the contact email; publish at `/privacy`; link it in the app (Phase 3 A) |
-| Privacy manifest (`PrivacyInfo.xcprivacy`) | 5 | 0 | **Missing** (Wahj uses UserDefaults, which needs a declared reason) | Add the manifest (Phase 3 A) |
+| Privacy manifest (`PrivacyInfo.xcprivacy`) | 5 | 5 | Done: UserDefaults reason CA92.1, no tracking, no collected data; in build 1.0 (9) | None |
 | App Privacy answers in App Store Connect | 5 | 0 | Unknown | Fill in |
 | Store listing: name, subtitle, description, keywords, category, age rating, support URL | 10 | 0 | Unknown | Write (Arabic and English) |
 | App Store screenshots | 10 | 0 | Not made (README images are Xcode previews) | Make the required sizes |
-| Export compliance (`ITSAppUsesNonExemptEncryption`) | 2 | 0 | Not set in Info.plist | Set it (Phase 3 A) |
+| Export compliance (`ITSAppUsesNonExemptEncryption`) | 2 | 2 | Done: set to `NO` in Info.plist; in build 1.0 (9) | None |
 | Final device regression on the release build with Production data | 10 | 3 | Production restore checked on Build 8 (2026-12-06); Phase 1 tests ran on the development build | Full pass on the submission build |
 | Friends with two Apple Accounts | 5 | 0 | **NOT VERIFIED** | Two-account test |
 | Universal Links on the release domain | 5 | 3 | Netlify site and Apple's CDN serve the AASA for both apps; checked on a device with the dev build | Check with the release app (new build) |
@@ -265,16 +265,17 @@ How it's calculated: each checklist below gives every item a weight (importance 
 
 ### TestFlight
 
-*Prepared 2026-12-11, not uploaded yet (upload needs Lamis's approval).*
+*Uploaded 2026-12-11 with Lamis's approval; App Store Connect accepted it. Not submitted for App Review, not public.*
 
 | | |
 |---|---|
 | Build | Wahj **1.0 (9)**, from commit `2ca0e93` (all Phase 3 work), production app `com.Lamis-AlJabli.wahj` |
 | Archive | `~/Desktop/WahjBuilds/Wahj-app-store-2ca0e93.xcarchive` |
-| Exported for upload | `~/Desktop/WahjBuilds/export-2ca0e93/Wahj.ipa` (App Store Connect distribution, Apple Distribution signing, team 34W2334MUR) |
+| Exported | `~/Desktop/WahjBuilds/export-2ca0e93/Wahj.ipa` (App Store Connect distribution, Apple Distribution signing, team 34W2334MUR) |
+| Upload | 2026-12-11, from the same archive and options through Xcode's account (`xcodebuild -exportArchive`, destination upload); result "Upload succeeded", build 1.0 (9) (App Store Connect confirmed the previous build was 8) |
 | Checked | push and iCloud set to Production, TestFlight enabled, debugging off; privacy manifest present; export compliance `NO`; no debug switches, secrets, dev app ID or «وهج Dev» name; 202 tests passed on the same code |
 | CloudKit | Phase 3 adds no new iCloud record types or fields, so the Production schema needs no change for this build |
-| Next | Lamis approves the upload; then upload, wait for processing, add testers in App Store Connect. Later builds: new commit, archive, export (the build number goes up automatically) |
+| Next | Lamis handles processing and tester setup in App Store Connect. Later builds: new commit, archive, export, upload when approved (the build number goes up automatically) |
 
 ### Phase 3 Plan
 

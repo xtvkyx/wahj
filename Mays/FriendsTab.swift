@@ -12,6 +12,8 @@ enum FriendsRoute: Hashable {
 struct FriendsTab: View {
     @Binding var selectedTab: Int
     @Environment(JourneyService.self) private var service
+    // Nujaima's notification explanation, when a journey is started (Lamis/NotificationExplanation.swift).
+    @Environment(\.askForFriendsNotifications) private var askForFriendsNotifications
 
     // الصفحات المفتوحة
     @State private var path: [FriendsRoute] = []
@@ -46,12 +48,15 @@ struct FriendsTab: View {
                     StartHabitTogetherScreen { habit in
                         path.append(.chooseStar(habitID: habit.id))
                     }
+                    .hidesTabBar()   // pushed steps cover the tab bar (Lamis/RootView.swift), as before
                 case .chooseStar(let habitID):
                     FriendChooseStarView(habitID: habitID) { journeyID in
                         // بعد الدعوة نرجع لأول صفحة وتظهر الرحلة
                         selectedJourneyID = journeyID
                         path = []
+                        askForFriendsNotifications()
                     }
+                    .hidesTabBar()
                 }
             }
         }

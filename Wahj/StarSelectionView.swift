@@ -33,6 +33,13 @@ struct StarSelectionView: View {
     // عند عرض الصفحة كتبويب «نجمتي» يظهر شريط التبويبات بدل زر الرجوع.
     var selectedTab: Binding<Int>? = nil
 
+    // Onboarding: the main button adds the first habit. Choosing the next star (My Sky):
+    // the main button closes the screen, and adding a habit is optional (Lamis/StarSelectionPurpose.swift).
+    var purpose: StarSelectionPurpose = .onboarding
+
+    // In the guided onboarding: its progress indicator (Lamis/OnboardingProgress.swift).
+    var progressStep: (index: Int, total: Int)? = nil
+
     private let pink = AppTheme.accent
 
     private var validSelection: Bool {
@@ -90,10 +97,17 @@ struct StarSelectionView: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
 
+                if let progressStep {
+                    OnboardingProgress(current: progressStep.index, total: progressStep.total)
+                }
+
                 Button {
-                    showAddHabit = true
+                    switch purpose.mainAction {
+                    case .addHabit: showAddHabit = true
+                    case .done: dismiss()
+                    }
                 } label: {
-                    Text("أضف عاداتك")
+                    Text(purpose.mainAction == .done ? String(localized: "تم") : String(localized: "أضف عاداتك"))
                         .font(.system(size: 17, weight: .bold))
                         .foregroundStyle(
                             AppTheme.background
@@ -112,7 +126,19 @@ struct StarSelectionView: View {
                 .buttonStyle(.plain)
                 .disabled(!validSelection)
                 .padding(.horizontal, 10)
-                .padding(.bottom, selectedTab == nil ? 24 : 0)
+                .padding(.bottom, selectedTab == nil && !purpose.offersOptionalHabit ? 24 : 0)
+
+                // Choosing the next star: adding a habit is offered, never required.
+                if purpose.offersOptionalHabit {
+                    Button("أضف عادة جديدة") {
+                        showAddHabit = true
+                    }
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(pink)
+                    .frame(minHeight: 44)
+                    .disabled(!validSelection)
+                    .padding(.bottom, selectedTab == nil ? 16 : 0)
+                }
 
                 if let selectedTab {
                     BottomTabBar(selected: selectedTab)
@@ -124,7 +150,8 @@ struct StarSelectionView: View {
         }
         .environment(\.layoutDirection, appLayoutDirection)
         .sensoryFeedback(.impact(weight: .light), trigger: lockedTaps)
-        .fullScreenCover(isPresented: $showAddHabit) {
+        // Add Habit opens as a bottom sheet, the same everywhere (Lamis/LamisView.swift).
+        .sheet(isPresented: $showAddHabit) {
             AddHabitView()
         }        .onAppear {
             if !validSelection {

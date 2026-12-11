@@ -4,7 +4,9 @@ import SwiftUI
 // It reassures them (their star is still alive) and offers two choices:
 // use the monthly "streak saver" or start a brand new streak.
 struct MissedHabitView: View {
-    var habitName = ""
+    // Each missed habit's name, shown one per line (never joined into one sentence, so
+    // Arabic and English names don't run together).
+    var habitNames: [String] = []
     var canUseSaver = true
     // The missed calendar day the saver restores (for all habits due on it).
     var restoreDate: Date? = nil
@@ -43,15 +45,19 @@ struct MissedHabitView: View {
 
                 // rings
                 OrbitRings(rotation: rotation)
-                    .frame(width: 300, height: 300)
+                    .padding(20)
 
                 // star (front layer)
                 Image("sad_star")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 230, height: 230)
+                    .padding(55)
             }
-            .frame(width: 340, height: 340)
+            // Same proportions as before (340 / 300 / 230), but the star gives way first when
+            // the text needs room, so the title, note and names are never cut off.
+            .frame(maxWidth: 340, maxHeight: 340)
+            .aspectRatio(1, contentMode: .fit)
+            .layoutPriority(-1)
             .onAppear {
                 withAnimation(.linear(duration: 30).repeatForever(autoreverses: false)) {
                     rotation = -360
@@ -59,17 +65,24 @@ struct MissedHabitView: View {
             }
 
             VStack(spacing: 8) {
-                Text("افاا فاتتك عادة")
+                Text(missedHabitsTitle(habitNames.count))
                     .font(.system(size: 32, weight: .bold))
                     .foregroundStyle(AppTheme.text)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text("ولا يهمك! نجمتك ما انطفت. لك مرة كل شهر ترجع الستريك")
                     .font(.body)
                     .foregroundStyle(AppTheme.text.opacity(0.75))
                     .multilineTextAlignment(.center)
-                if !habitName.isEmpty {
-                    Text(habitName)
-                        .font(.headline)
-                        .foregroundStyle(Theme.pink)
+                    .fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: 4) {
+                    ForEach(Array(habitNames.enumerated()), id: \.offset) { _, name in
+                        Text(name)
+                            .font(.headline)
+                            .foregroundStyle(Theme.pink)
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
             .padding(.top, 8)

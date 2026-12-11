@@ -31,3 +31,15 @@ func streakDaysText(_ n: Int, arabic: Bool = appUsesArabic) -> String {
     default: return "\(arabicNumber(n)) يوم متتالي"
     }
 }
+
+// The missed-day screen's title, with the right agreement for how many habits were missed:
+// "افاا فاتتك عادة / عادتين / ٣ عادات / ١١ عادة" / "Oh no, you missed a habit / 3 habits"
+func missedHabitsTitle(_ n: Int, arabic: Bool = appUsesArabic) -> String {
+    guard arabic else { return n <= 1 ? "Oh no, you missed a habit" : "Oh no, you missed \(n) habits" }
+    switch n {
+    case ...1: return "افاا فاتتك عادة"
+    case 2: return "افاا فاتتك عادتين"
+    case 3...10: return "افاا فاتتك \(arabicNumber(n)) عادات"
+    default: return "افاا فاتتك \(arabicNumber(n)) عادة"
+    }
+}

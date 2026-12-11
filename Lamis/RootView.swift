@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 
 // The app's main screen: switches pages from the bottom tab bar,
 // shows the "missed habit" page when a day was missed,
@@ -10,27 +11,48 @@ struct RootView: View {
     // Kept across the redraw after changing the color theme or the language.
     @SceneStorage("wahj.selectedTab") private var selectedTab = 1
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    // Switching tabs (Lamis/TabSwitchTransition.swift): which way the pages drift.
+    @State private var drift: (arrival: CGFloat, departure: CGFloat) = (0, 0)
+    // A pushed screen (Add Habit, My Sky from Home, the Friends steps) hides the tab bar.
+    @State private var tabBarHidden = false
+    // Nujaima's notification explanation for Friends (Lamis/NotificationExplanation.swift).
+    @State private var isExplainingFriendsNotifications = false
+    // Joined through an invite: explain once the invite sheet has closed.
+    @State private var askAfterInvite = false
+    // The first habit's name right after the guided onboarding: the finishing moment, once.
+    @AppStorage(OnboardingFinish.firstHabitKey) private var onboardingFirstHabit = ""
 
     var body: some View {
         @Bindable var store = store
 
-        Group {
-            switch selectedTab {
-            case 1:
-                LamisView(selectedTab: $selectedTab)
-            case 0:
-                HomeView(selectedTab: $selectedTab)
-            case 2:
-                MySkyView(selectedTab: $selectedTab)
-            default:
-                FriendsTab(selectedTab: $selectedTab)
+        ZStack {
+            // Behind the pages while they cross, so nothing else shows through.
+            AppTheme.background.ignoresSafeArea()
+
+            page
+                .id(selectedTab)
+                .transition(TabSwitch.transition(arrival: drift.arrival, departure: drift.departure))
+        }
+        .onPreferenceChange(TabBarHiddenKey.self) { hidden in
+            tabBarHidden = hidden
+        }
+        // The one tab bar for all tabs: it stays still while the pages switch.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !tabBarHidden {
+                BottomTabBar(selected: tabSelection)
+                    .popoverTip(TabsTip(), arrowEdge: .bottom)
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 8)
+                    .environment(\.layoutDirection, appLayoutDirection)
             }
         }
         // One missed page for all habits that missed a day. After it closes, it's shown again
         // only if habits still have a missed day (e.g. an older one the monthly restore doesn't cover).
         .fullScreenCover(item: $store.missedSummary, onDismiss: { store.showNextMissed() }) { summary in
             MissedHabitView(
-                habitName: summary.habits.map(\.name).formatted(.list(type: .and).locale(appLocale)),
+                habitNames: summary.habits.map(\.name),
                 canUseSaver: store.canUseSaver,
                 restoreDate: store.saverDate,
                 onUseSaver: { if let first = summary.habits.first { store.useSaver(first) } },
@@ -50,12 +72,27 @@ struct RootView: View {
         .sheet(item: Binding(
             get: { inviteInbox.code.map(PendingInvite.init) },
             set: { if $0 == nil { inviteInbox.clear() } }
-        )) { pending in
+        ), onDismiss: {
+            if askAfterInvite {
+                askAfterInvite = false
+                askForFriendsNotifications()
+            }
+        }) { pending in
             InviteAcceptView(code: pending.code, onJoined: { _ in
+                askAfterInvite = true
                 inviteInbox.clear()
                 selectedTab = 3
             }, onClose: { inviteInbox.clear() })
         }
+        .notificationExplanation(.friends, isPresented: $isExplainingFriendsNotifications)
+        .fullScreenCover(isPresented: Binding(
+            get: { !onboardingFirstHabit.isEmpty },
+            set: { if !$0 { onboardingFirstHabit = "" } }
+        )) {
+            OnboardingFinishView(habitName: onboardingFirstHabit) { onboardingFirstHabit = "" }
+        }
+        .task { WahjTips.configure() }
+        .environment(\.askForFriendsNotifications, askForFriendsNotifications)
         // Check for a new day / missed days whenever the app comes back to the front.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
@@ -72,6 +109,46 @@ struct RootView: View {
                 store.checkForNewDay()
             }
         }
+    }
+
+    // Starting or joining a journey: Nujaima explains notifications if iOS hasn't asked yet.
+    private func askForFriendsNotifications() {
+        Task {
+            let status = await NotificationExplanation.currentStatus()
+            if NotificationExplanation.shouldAsk(status: status, wantsNotifications: true) {
+                isExplainingFriendsNotifications = true
+            }
+        }
+    }
+
+    @ViewBuilder private var page: some View {
+        switch selectedTab {
+        case 1:
+            LamisView(selectedTab: $selectedTab)
+        case 0:
+            HomeView(selectedTab: $selectedTab)
+        case 2:
+            MySkyView(selectedTab: $selectedTab)
+        default:
+            FriendsTab(selectedTab: $selectedTab)
+        }
+    }
+
+    // The tab bar's selection: sets the direction first, then switches on the next frame,
+    // so the page that leaves already drifts the right way.
+    private var tabSelection: Binding<Int> {
+        Binding(
+            get: { selectedTab },
+            set: { newTab in
+                guard newTab != selectedTab else { return }
+                drift = TabSwitch.offsets(from: selectedTab, to: newTab,
+                                          rightToLeft: appLayoutDirection == .rightToLeft,
+                                          reduceMotion: reduceMotion)
+                DispatchQueue.main.async {
+                    withAnimation(TabSwitch.arrival) { selectedTab = newTab }
+                }
+            }
+        )
     }
 }
 

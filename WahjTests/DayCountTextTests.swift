@@ -26,6 +26,16 @@ struct DayCountTextTests {
         #expect(streakDaysText(21, arabic: true) == "\(arabicNumber(21)) يوم متتالي")
     }
 
+    // The missed-day screen's title follows how many habits were missed (it was always singular).
+    @Test func missedHabitsTitleAgrees() {
+        #expect(missedHabitsTitle(1, arabic: true) == "افاا فاتتك عادة")
+        #expect(missedHabitsTitle(2, arabic: true) == "افاا فاتتك عادتين")
+        #expect(missedHabitsTitle(3, arabic: true) == "افاا فاتتك \(arabicNumber(3)) عادات")
+        #expect(missedHabitsTitle(11, arabic: true) == "افاا فاتتك \(arabicNumber(11)) عادة")
+        #expect(missedHabitsTitle(1, arabic: false) == "Oh no, you missed a habit")
+        #expect(missedHabitsTitle(4, arabic: false) == "Oh no, you missed 4 habits")
+    }
+
     @Test func englishCounts() {
         #expect(dayCountText(1, arabic: false) == "1 day")
         #expect(dayCountText(4, arabic: false) == "4 days")

@@ -139,14 +139,14 @@ enum NotificationCopy {
     static func reminder(habit: String, star: String, points: Int, seed: Int) -> Text {
         let left = max(HabitProgress.pointsPerConstellation - points, 0)
         let bodies = [
-            String(localized: "حان وقت «\(habit)»، إنجاز واحد ويضيء جزء جديد من «\(star)»"),
-            String(localized: "نُجيمة تستناك! «\(habit)» يقرّبك ٥ نقاط من نجمتك"),
-            String(localized: "خطوة صغيرة اليوم، نجمة أنور بكرة، يلا «\(habit)»"),
+            String(localized: "حان وقت «\(habit)»، إنجاز واحد ويضوي جزء جديد من «\(star)»"),
+            String(localized: "نجيمة تنتظرك! «\(habit)» يقربك ٥ نقاط من نجمتك"),
+            String(localized: "خطوة صغيرة اليوم تضوي نجمتك بكرة، يلا «\(habit)»"),
             String(localized: "«\(habit)» وقتها الحين، نجمتك متحمسة تشوفك"),
-            left > 0 ? String(localized: "باقي \(arabicNumber(left)) نقطة وتكتمل مجموعة «\(star)»، نبدأ «\(habit)» الحين؟")
+            left > 0 ? String(localized: "باقي \(pointsCount(left)) وتكتمل مجموعة «\(star)»، نبدأ «\(habit)» الحين؟")
                      : String(localized: "نجوم «\(star)» تلمع بفضلك، وقت «\(habit)»")
         ]
-        let titles = [String(localized: "نُجيمة تناديك"), String(localized: "وقت عادتك"), String(localized: "نُجيمة هنا")]
+        let titles = [String(localized: "نجيمة تناديك"), String(localized: "وقت عادتك"), String(localized: "نجيمة هنا")]
         return Text(title: titles[seed % titles.count], body: bodies[seed % bodies.count])
     }
 
@@ -155,28 +155,28 @@ enum NotificationCopy {
         let body: String
         if habits.count == 1 {
             let options = [
-                String(localized: "باقي «\(habits[0])» اليوم، وتضيء نجمتك"),
-                String(localized: "«\(habits[0])» تستناك الليلة، خلّ نجوم «\(star)» تلمع"),
+                String(localized: "باقي «\(habits[0])» اليوم وتضوي نجمتك"),
+                String(localized: "«\(habits[0])» تستناك الليلة، خل نجوم «\(star)» تلمع"),
                 String(localized: "إنجاز واحد يفصلك عن نجمة جديدة: «\(habits[0])»")
             ]
             body = options[seed % options.count]
         } else {
             let options = [
                 String(localized: "باقي \(habitsCount(habits.count)) اليوم… كل وحدة تضوي سماك أكثر"),
-                String(localized: "السماء تستناك الليلة، كمّل \(habitsCount(habits.count)) وخلّ نجوم «\(star)» تلمع"),
-                String(localized: "نُجيمة جهّزت النجوم، باقي \(habitsCount(habits.count)) اليوم")
+                String(localized: "السماء بانتظارك الليلة، كمل \(habitsCount(habits.count)) وخل نجوم «\(star)» تلمع"),
+                String(localized: "نجيمة جهزت النجوم، باقي \(habitsCount(habits.count)) اليوم")
             ]
             body = options[seed % options.count]
         }
-        let titles = [String(localized: "نُجيمة تسأل عنك\(who)"), String(localized: "مساء النور\(who)"), String(localized: "سماك تنتظرك")]
+        let titles = [String(localized: "نجيمة تسأل عنك\(who)"), String(localized: "مساء النور\(who)"), String(localized: "سماك تنتظرك")]
         return Text(title: titles[seed % titles.count], body: body)
     }
 
     static func streak(days: Int, remaining: Int, seed: Int) -> Text {
         let bodies = [
-            String(localized: "لا تخلّيه ينطفي! كمّل \(habitsCount(remaining)) قبل نهاية اليوم"),
-            String(localized: "نُجيمة حارسة على ستريكك، باقي \(habitsCount(remaining)) بس"),
-            String(localized: "\(arabicNumber(days)) أيام وأنت تضوي، خلّها \(arabicNumber(days + 1)) الليلة")
+            String(localized: "لا تخليه ينطفي! كمل \(habitsCount(remaining)) قبل نهاية اليوم"),
+            String(localized: "نجيمة تحرس ستريكك، باقي \(habitsCount(remaining)) بس"),
+            String(localized: "\(dayCountText(days)) وأنت تضوي، خلها \(arabicNumber(days + 1)) الليلة")
         ]
         return Text(title: String(localized: "ستريكك \(arabicNumber(days))"), body: bodies[seed % bodies.count])
     }
@@ -184,7 +184,20 @@ enum NotificationCopy {
     static func missYou(star: String, name: String) -> Text {
         let who = name.isEmpty ? "" : String(localized: " يا \(name)")
         return Text(title: String(localized: "اشتقنا لك\(who)"),
-                    body: String(localized: "نُجيمة تنطرك في السماء… نجوم «\(star)» تستناك ترجع تضويها"))
+                    body: String(localized: "نجيمة تنتظرك في السماء، ونجوم «\(star)» مشتاقة ترجع تضويها"))
+    }
+
+    // «نقطة واحدة»، «نقطتين»، «٥ نقاط»، «١٥ نقطة» (English: "1 point", "5 points")
+    static func pointsCount(_ n: Int) -> String {
+        guard appUsesArabic else {
+            return n == 1 ? "1 point" : "\(arabicNumber(n)) points"
+        }
+        switch n {
+        case 1: return "نقطة واحدة"
+        case 2: return "نقطتين"
+        case 3...10: return "\(arabicNumber(n)) نقاط"
+        default: return "\(arabicNumber(n)) نقطة"
+        }
     }
 
     // «عادة واحدة»، «عادتين»، «٣ عادات»، «١١ عادة» (English: "1 habit", "3 habits")
@@ -246,13 +259,12 @@ enum NujaimaNotifications {
         center.removePendingNotificationRequests(withIdentifiers: ids)
     }
 
-    // Asks once (the first time there is something to remind about).
+    // Never asks: iOS is asked only after Nujaima's explanation, when the person saves a habit
+    // with its reminder on (Lamis/NotificationExplanation.swift). Until then nothing is scheduled.
     private static func isAllowed(_ center: UNUserNotificationCenter) async -> Bool {
         let settings = await center.notificationSettings()
         switch settings.authorizationStatus {
         case .authorized, .provisional, .ephemeral: return true
-        case .notDetermined:
-            return (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
         default: return false
         }
     }

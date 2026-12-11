@@ -5,6 +5,9 @@
      notifications so iCloud (SwiftData sync) can deliver changes in the background. -->
 <plist version="1.0">
 <dict>
+	<!-- Export compliance: only Apple's standard encryption (HTTPS, iCloud), which is exempt. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

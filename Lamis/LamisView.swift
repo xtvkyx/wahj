@@ -1,4 +1,5 @@
 import SwiftUI
+import TipKit
 
 struct LamisView: View {
     @Environment(HabitStore.self) private var store
@@ -33,6 +34,7 @@ struct LamisView: View {
                     Spacer()
 
                     Button {
+                        WahjTips.usedAddHabit()
                         isAddingHabit = true
                     } label: {
                         // Same theme-tinted glass as the other secondary controls.
@@ -43,6 +45,7 @@ struct LamisView: View {
                             .background(WahjGlass(shape: Circle()))
                     }
                     .accessibilityLabel("أضف عادة")
+                    .popoverTip(AddHabitTip())
                 }
 
                 if store.habits.isEmpty {
@@ -73,12 +76,11 @@ struct LamisView: View {
                     }
                     .scrollIndicators(.hidden)
                 }
-
-                BottomTabBar(selected: $selectedTab)
             }
             .padding()
             .background { StarryBackground().environment(\.meteorLane, .myHabits) }
-            .navigationDestination(item: $editingHabit) { habit in
+            // Add and Edit Habit open as a bottom sheet (over the page and the tab bar).
+            .sheet(item: $editingHabit) { habit in
                 AddHabitView(editing: habit)
             }
             .confirmationDialog(
@@ -95,7 +97,7 @@ struct LamisView: View {
             } message: { _ in
                 Text("تنحذف العادة وتذكيراتها، وتبقى نقاطك ونجومك اللي جمعتها.")
             }
-            .navigationDestination(isPresented: $isAddingHabit) {
+            .sheet(isPresented: $isAddingHabit) {
                 AddHabitView()
             }
         }

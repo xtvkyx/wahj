@@ -31,7 +31,8 @@ struct SignedInRootView: View {
                     ProgressView().tint(AppTheme.text)
                 }
             } else {
-                OnboardingView()
+                // The guided first-time experience (Lamis/GuidedOnboarding.swift, Phase 3 Stage B).
+                GuidedOnboardingView()
             }
         }
         .onAppear {

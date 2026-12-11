@@ -1175,13 +1175,13 @@ final class JourneyService {
 
         let center = UNUserNotificationCenter.current()
         let settings = await center.notificationSettings()
-        if settings.authorizationStatus == .notDetermined {
-            _ = try? await center.requestAuthorization(options: [.alert, .sound, .badge])
-        }
+        // Not asked here: iOS is asked after Nujaima's explanation when a journey is started or
+        // joined (Lamis/NotificationExplanation.swift). The encouragement still shows in the journey.
+        guard settings.authorizationStatus != .notDetermined else { return }
         for cheer in fresh {
             let content = UNMutableNotificationContent()
             content.title = String(localized: "تشجيع من \(cheer.from)")
-            content.body = String(localized: "\(cheer.from) يشجعك في «\(cheer.habit)». كمّلوا نجمتكم سوا!")
+            content.body = String(localized: "\(cheer.from) يشجعك في «\(cheer.habit)». كملوا نجمتكم سوا!")
             content.sound = .default
             content.threadIdentifier = "wahj.cheers"
             let request = UNNotificationRequest(identifier: "wahj.cheer.\(cheer.id)", content: content, trigger: nil)

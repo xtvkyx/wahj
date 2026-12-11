@@ -218,11 +218,7 @@ struct FriendsScreen: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 16)
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                BottomTabBar(selected: $selectedTab)
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 8)
-            }
+            // The tab bar is drawn once by RootView (Lamis/RootView.swift).
         }
         .sheet(isPresented: $isEnteringCode) {
             InviteCodeEntryView()
@@ -383,7 +379,8 @@ struct StartHabitTogetherScreen: View {
         #if os(iOS) || os(tvOS) || os(visionOS)
         .toolbar(.hidden, for: .navigationBar)
         #endif
-        .fullScreenCover(isPresented: $isAddingHabit) {
+        // Add Habit opens as a bottom sheet, the same everywhere (Lamis/LamisView.swift).
+        .sheet(isPresented: $isAddingHabit) {
             AddHabitView()
         }
     }

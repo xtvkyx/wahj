@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Wahj's privacy manifest (required by the App Store).
+  - No tracking and no tracking domains: Wahj has no ads, analytics or third-party SDKs.
+  - Required-reason APIs: only UserDefaults (settings and per-account preferences, read and
+    written by Wahj itself; no App Group), reason CA92.1.
+  - Collected data: none. Habits and progress live on the device and in the user's private
+    iCloud database, which the developer can't access; the public iCloud database holds only
+    journey IDs and share links for invites. Keep this in step with App Store Connect's
+    App Privacy answers.
+-->
+<plist version="1.0">
+<dict>
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

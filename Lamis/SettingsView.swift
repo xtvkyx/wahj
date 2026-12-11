@@ -1,7 +1,8 @@
 import SwiftUI
 
-// Settings: color theme (Purple / Navy), appearance (same 3 options as Ghala's first-time page)
-// and a few general rows. Both are saved with @AppStorage in .standard; WahjApp applies them.
+// Settings (Phase 3, Stage D): four sections, each with a one-line explanation: Look (color
+// theme and light/dark, unchanged), Account, Notifications and language, About Wahj (replay the intro,
+// contact, terms, version).
 struct SettingsView: View {
     // Device-level (not per account), the same key the app and onboarding use.
     @AppStorage("appearance", store: .standard) private var appearance = Appearance.dark
@@ -15,25 +16,28 @@ struct SettingsView: View {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
     }
 
+    // Replay the intro (Stage C): Nujaima's welcome and "light your first star", nothing changed.
+    @State private var isReplayingIntro = false
+
+    // Apple's standard licence agreement (Wahj has no separate terms).
+    private let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
+    private let supportURL = URL(string: "mailto:wahj.support@gmail.com")!
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 header
 
-                // Color theme: Purple (original) or Navy (night sky)
-                section(title: String(localized: "اللون")) {
-                    HStack(spacing: 10) {
-                        ForEach(ColorTheme.allCases, id: \.self) { option in
-                            ColorThemeCard(option: option, isSelected: colorTheme == option) {
-                                colorTheme = option
+                // Look: color theme and light/dark (unchanged choices).
+                section(title: String(localized: "الشكل"), note: String(localized: "لون وهج وإذا تبيه فاتح أو داكن")) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack(spacing: 10) {
+                            ForEach(ColorTheme.allCases, id: \.self) { option in
+                                ColorThemeCard(option: option, isSelected: colorTheme == option) {
+                                    colorTheme = option
+                                }
                             }
                         }
-                    }
-                }
-
-                // Appearance
-                section(title: String(localized: "المظهر")) {
-                    VStack(spacing: 12) {
                         HStack(spacing: 10) {
                             // Light or Dark (Wahj starts in Dark)
                             ForEach([Appearance.light, Appearance.dark], id: \.self) { option in
@@ -46,23 +50,18 @@ struct SettingsView: View {
                 }
 
                 // Account (Ghala): who is signed in, and sign out
-                section(title: String(localized: "الحساب")) {
+                section(title: String(localized: "الحساب"), note: String(localized: "اسمك وتسجيل الدخول وحذف الحساب")) {
                     AccountSection()
                 }
 
-                // General
-                section(title: String(localized: "عام")) {
+                section(title: String(localized: "التنبيهات واللغة"), note: String(localized: "تذكيرات نجيمة ولغة التطبيق")) {
                     VStack(spacing: 0) {
                         Button {
                             if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
                                 openURL(url)
                             }
                         } label: {
-                            row(icon: "bell", title: String(localized: "الإشعارات")) {
-                                Image(systemName: "chevron.forward")
-                                    .font(.footnote.bold())
-                                    .foregroundStyle(Theme.text.opacity(0.4))
-                            }
+                            row(icon: "bell", title: String(localized: "الإشعارات")) { chevron }
                         }
                         .buttonStyle(.plain)
 
@@ -77,11 +76,38 @@ struct SettingsView: View {
                                     Text(language.nativeName)
                                         .font(.subheadline)
                                         .foregroundStyle(Theme.text.opacity(0.6))
-                                    Image(systemName: "chevron.forward")
-                                        .font(.footnote.bold())
-                                        .foregroundStyle(Theme.text.opacity(0.4))
+                                    chevron
                                 }
                             }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                section(title: String(localized: "عن وهج"), note: String(localized: "تعريف التطبيق والتواصل معنا")) {
+                    VStack(spacing: 0) {
+                        Button { isReplayingIntro = true } label: {
+                            row(icon: "sparkles", title: String(localized: "شوف التعريف مرة ثانية")) { chevron }
+                        }
+                        .buttonStyle(.plain)
+
+                        Divider().overlay(Theme.border)
+
+                        Link(destination: supportURL) {
+                            row(icon: "envelope", title: String(localized: "تواصل معنا")) {
+                                Text(verbatim: "wahj.support@gmail.com")
+                                    .font(.footnote)
+                                    .foregroundStyle(Theme.text.opacity(0.6))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                            }
+                        }
+                        .buttonStyle(.plain)
+
+                        Divider().overlay(Theme.border)
+
+                        Link(destination: termsURL) {
+                            row(icon: "doc.text", title: String(localized: "شروط الاستخدام")) { chevron }
                         }
                         .buttonStyle(.plain)
 
@@ -101,6 +127,15 @@ struct SettingsView: View {
         .background { StarryBackground() }
         .environment(\.layoutDirection, appLayoutDirection)
         .animation(.snappy, value: appearance)
+        .fullScreenCover(isPresented: $isReplayingIntro) {
+            GuidedOnboardingView(mode: .replay) { isReplayingIntro = false }
+        }
+    }
+
+    private var chevron: some View {
+        Image(systemName: "chevron.forward")
+            .font(.footnote.bold())
+            .foregroundStyle(Theme.text.opacity(0.4))
     }
 
     private var header: some View {
@@ -118,11 +153,16 @@ struct SettingsView: View {
     }
 
     // A titled group inside a rounded card.
-    private func section<Content: View>(title: String, @ViewBuilder content: () -> Content) -> some View {
+    private func section<Content: View>(title: String, note: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title)
-                .font(.headline)
-                .foregroundStyle(Theme.text)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.headline)
+                    .foregroundStyle(Theme.text)
+                Text(note)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.text.opacity(0.6))
+            }
             content()
                 .padding(14)
                 .background(Theme.card, in: RoundedRectangle(cornerRadius: 24))

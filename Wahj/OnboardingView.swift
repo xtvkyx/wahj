@@ -67,10 +67,13 @@ struct OnboardingView: View {
 
             VStack(spacing: 0) {
                 ScrollView {
+                    // The two pages cross-fade (see withAnimation below) instead of jumping.
                     if showNamePage {
                         namePage
+                            .transition(.opacity)
                     } else {
                         appearancePage
+                            .transition(.opacity)
                     }
                 }
                 .scrollDismissesKeyboard(.interactively)
@@ -101,7 +104,9 @@ struct OnboardingView: View {
     private var backButton: some View {
         Button {
             nameFocused = false
-            showNamePage = false   // the typed name stays in `name`
+            withAnimation(.easeInOut(duration: 0.2)) {
+                showNamePage = false   // the typed name stays in `name`
+            }
         } label: {
             Image(systemName: "chevron.backward")
                 .font(.system(size: 16, weight: .semibold))
@@ -302,7 +307,9 @@ struct OnboardingView: View {
                     nameFocused = false
                     savedName = cleanName
                     showWelcome = true                } else {
-                    showNamePage = true
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        showNamePage = true
+                    }
                 }
             } label: {
                 Text("متابعة")

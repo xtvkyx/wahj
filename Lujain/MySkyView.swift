@@ -118,14 +118,8 @@ struct MySkyView: View {
                 .transition(.opacity)
             }
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !showsBackButton {
-                BottomTabBar(selected: $selectedTab)
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 8)
-                    .environment(\.colorScheme, appColorScheme)
-            }
-        }
+        // The tab bar is drawn once by RootView (Lamis/RootView.swift); opened from Home it's hidden.
+        .hidesTabBar(showsBackButton)
         .toolbar(.hidden, for: .navigationBar)
         .environment(\.layoutDirection, appLayoutDirection)
         // «سمائي» سماء ليلية دائمًا، بدون ما تغيّر مظهر بقية التطبيق.
@@ -149,7 +143,7 @@ struct MySkyView: View {
             reveal(animated: false)
         }
         .sheet(isPresented: $isChoosingStar) {
-            StarSelectionView()
+            StarSelectionView(purpose: .nextStar)
         }
     }
 

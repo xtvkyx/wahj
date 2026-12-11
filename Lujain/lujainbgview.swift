@@ -177,13 +177,8 @@ struct HomeView: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 25)
-        .safeAreaInset(edge: .bottom) {
-            BottomTabBar(selected: $selectedTab)
-                .environment(\.layoutDirection, appLayoutDirection)
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 8)
-        }
+        // The tab bar is drawn once by RootView (Lamis/RootView.swift), so it stays still between tabs.
+        .padding(.bottom, 8)
     }
 
     private func dayNote(for day: DailyDashboard) -> String? {

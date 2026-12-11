@@ -110,11 +110,7 @@ struct FriendsListView: View {
                 .padding(.bottom, 16)
             }
             .scrollIndicators(.hidden)
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                BottomTabBar(selected: $selectedTab)
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 8)
-            }
+            // The tab bar is drawn once by RootView (Lamis/RootView.swift).
         }
         // الصفحة من اليمين لليسار
         .environment(\.layoutDirection, appLayoutDirection)

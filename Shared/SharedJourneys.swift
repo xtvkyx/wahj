@@ -464,6 +464,7 @@ final class JourneyService {
             publish()
             syncError = nil
             await deliverCheers()
+            await removeOldPublicInvites(in: mineNow)
             journeyTrace("refresh:\(joined.count) journeys, \(friendsNow.values.map(\.count).reduce(0, +)) friend zones")
             await reconcile()
             throttle.refreshed()
@@ -818,12 +819,22 @@ final class JourneyService {
             .sorted { $0.expiresAt > $1.expiresAt }
     }
 
+    // Cancelling deletes the public invite, so the code can't be opened again (an old build
+    // that only marked it cancelled is still refused by InviteValidity). The user's own copy
+    // stays, marked cancelled, so it's hidden from their list.
     func revokeInvite(_ code: String) async throws {
-        let shared = try await publicDB.record(for: JourneyRecords.publicInviteID(code))
-        shared["revoked"] = true
-        _ = try await publicDB.modifyRecords(saving: [shared], deleting: [], savePolicy: .changedKeys)
+        let publicID = JourneyRecords.publicInviteID(code)
+        var journeyId = mine.first { $0.value.invites.contains { $0.code == code } }?.key
+        if journeyId == nil, let shared = try? await publicDB.record(for: publicID) {
+            journeyId = shared["journeyID"] as? String
+        }
+        let result = try await publicDB.modifyRecords(saving: [], deleting: [publicID])
+        if case .failure(let error)? = result.deleteResults[publicID],
+           (error as? CKError)?.code != .unknownItem {
+            throw error
+        }
 
-        if let journeyId = shared["journeyID"] as? String {
+        if let journeyId {
             let own = CKRecord(recordType: JourneyRecords.inviteType,
                                recordID: CKRecord.ID(recordName: JourneyRecords.ownInviteName(code), zoneID: zoneID(journeyId)))
             own["revoked"] = true
@@ -836,20 +847,44 @@ final class JourneyService {
     func lookup(_ code: String) async throws -> InviteLookup {
         guard accountID != nil else { throw JourneyError.notSignedIn }
         journeyTrace("lookup invite")
-        let invite: InviteSummary
+        let parsed: InviteSummary?
         do {
             let record = try await afterServerWait { try await publicDB.record(for: JourneyRecords.publicInviteID(code)) }
-            guard let parsed = Self.invite(from: record, code: code) else { return .invalid }
-            invite = parsed
+            parsed = Self.invite(from: record, code: code)
         } catch let error as CKError where error.code == .unknownItem {
-            return .invalid
+            parsed = nil
         }
-        if invite.revoked { return .revoked }
-        if invite.isExpired { return .expired }
+        // Missing, cancelled or expired: stop here, before any journey link or data is read
+        // (even when an old record hasn't been cleaned up yet).
+        if let blocked = InviteValidity.blocked(parsed) { return blocked }
+        guard let invite = parsed else { return .invalid }
         // Checked on the server too: the user may have joined on another of their devices.
         let memberOnServer = isActiveMember(of: invite.journeyId) ? true : (try? await ownMemberIsActive(invite.journeyId)) == true
         if memberOnServer { return .alreadyMember(journeyId: invite.journeyId) }
         return .ready(invite)
+    }
+
+    // The user's own cancelled or expired invites: delete their public records (older ones
+    // included), once each. Runs within the normal Friends refresh; no background task.
+    private func removeOldPublicInvites(in zones: [String: MemberZone]) async {
+        guard let me = accountID else { return }
+        let key = "journeys.invitesCleared." + me
+        let done = Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
+        let codes = zones.values.flatMap(\.invites)
+            .filter { InviteValidity.needsCleanup($0) && !done.contains($0.code) }
+            .map(\.code)
+        guard !codes.isEmpty else { return }
+        let ids = codes.map(JourneyRecords.publicInviteID)
+        guard let result = try? await publicDB.modifyRecords(saving: [], deleting: ids) else { return }
+        let cleared = zip(codes, ids).filter { _, id in
+            switch result.deleteResults[id] {
+            case .success?: return true
+            case .failure(let error)?: return (error as? CKError)?.code == .unknownItem
+            case nil: return false
+            }
+        }.map(\.0)
+        UserDefaults.standard.set(Array(done.union(cleared)), forKey: key)
+        journeyTrace("old invites removed: \(cleared.count)")
     }
 
     private func isActiveMember(of journeyId: String) -> Bool {
@@ -1098,7 +1133,8 @@ final class JourneyService {
             _ = try await sharedDB.modifyRecordZones(saving: [], deleting: joined.map(\.zoneID))
         }
         _ = try? await sharedDB.modifySubscriptions(saving: [], deleting: [Self.friendsSubscriptionID])
-        for key in ["journeys.opened.", "journeys.cheersSeen.", "journeys.subscribed.", "journeys.pendingDeletions."] {
+        for key in ["journeys.opened.", "journeys.cheersSeen.", "journeys.subscribed.", "journeys.pendingDeletions.",
+                    "journeys.invitesCleared."] {
             UserDefaults.standard.removeObject(forKey: key + me)
         }
         journeyTrace("account deletion: \(ownZones.count) own zones, \(joined.count) joined, \(publicIDs.count) public records")

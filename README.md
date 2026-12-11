@@ -39,7 +39,7 @@ How these are calculated, and the full checklists: [Readiness Checklists](#readi
 |---|---|
 | **1. [The App](#the-app)** | [About](#about) · [Screenshots](#screenshots) · [Features](#features) · [Privacy](#privacy) |
 | **2. [Building Wahj](#building-wahj)** | [Getting Started](#getting-started) · [Tech Stack](#tech-stack) · [Project Structure](#project-structure) · [Design and Colors](#design-and-colors) |
-| **3. [Development Roadmap](#development-roadmap)** | [Phases](#phases) · [Readiness Checklists](#readiness-checklists) · [Phase 2 Record](#phase-2-record) · [Phase 3 Plan](#phase-3-plan) · [Future Work](#future-work) |
+| **3. [Development Roadmap](#development-roadmap)** | [Phases](#phases) · [Readiness Checklists](#readiness-checklists) · [Phase 2 Record](#phase-2-record) · [Phase 3 Plan](#phase-3-plan) · [Phase 4 Plan](#phase-4-plan) · [Phase 5 Plan](#phase-5-plan) · [Future Work](#future-work) |
 | **4. [Project Status and Decisions](#project-status-and-decisions)** | [Current State](#current-state) · [Decisions Already Made](#decisions-already-made) · [Pending Items](#pending-items) |
 | **5. [Team](#team)** | [Original Team](#original-team) · [Current Development](#current-development) |
 
@@ -188,9 +188,9 @@ Colors are Color Sets in `Wahj/Assets.xcassets` (named `ThemeBg`, `ThemePink` an
 | Migration (Firebase to Apple) | Move data, identity and Friends to Apple's platform | SwiftData, private iCloud sync, Sign in with Apple, Friends on CloudKit, encouragement; Firebase removed from the app (2026-11-30). iCloud sync checked on an iPhone | Friends with two Apple Accounts (see Phase 1) | Completed with Deferred Validation | A second Apple Account |
 | Phase 1: Backend and account reliability | Everything the account needs before release | Sign in with Apple revocation (Netlify function, deployed and checked); account deletion revokes first; restore keeps a theme chosen during restore (T4); first-launch restore (T3, T3b, T5); 175 app tests and 11 backend tests; Release build check | Friends two-account test: **NOT VERIFIED** (no second usable Apple Account available) | **CLOSED** (2026-12-10) | A second Apple Account, for the deferred test only |
 | Phase 2: Invite hosting and privacy policy | Invite pages with a fallback for people without Wahj, the AASA file and Universal Links on the Netlify domain (no paid domain), plus preparing the privacy policy | Invite site live on `wahj-app.netlify.app`; app shares links there and still opens old `xtvkyx.github.io` links; both device checks passed; privacy policy draft prepared (not published) | Publish the privacy policy after Lamis reviews it (and adds the contact email) | **CLOSED** (2026-12-10) | Lamis's review of the policy text |
-| Phase 3: UX and first use | UX audit, guided onboarding with a constellation progress indicator, personalization, Settings audit, keeping the visual identity | Reference analysis done (2026-12-10); direction approved, not yet for implementation | Stages A–D in [Phase 3 Plan](#phase-3-plan) | Not Started (next) | Separate approval |
-| Phase 4: Visual polish | Final visual refinements | Nothing yet | To be defined | Not Started | Phase 3 |
-| Phase 5: App Store submission *(proposed, not yet agreed)* | Everything App Review needs (see [Readiness Checklists](#readiness-checklists)) | Account deletion, Sign in with Apple and its revocation, Production schema checked once, invite links on the Netlify domain | See App Store Readiness | Not Started | Phases 3–4, Lamis's approval |
+| Phase 3: UX and first-use experience | UX audit, guided onboarding with a constellation progress indicator, personalization, Settings audit, keeping the visual identity | Reference analysis done (2026-12-10). Team feedback items 1–3 implemented, 188 tests pass, not committed (2026-12-11) | Deferred device checks (see [Phase 3 Plan](#phase-3-plan)); Stages A–D | **In Progress** (device checks deferred) | Each stage needs Lamis's approval |
+| Phase 4: Visual polish and final experience | Final visual refinements within the current design direction (no redesign, no new palette) | Nothing yet | [Phase 4 Plan](#phase-4-plan) | Not Started | Phase 3 |
+| Phase 5: App Store preparation and launch | Everything App Review needs (see [Readiness Checklists](#readiness-checklists)) and launch preparation ([Phase 5 Plan](#phase-5-plan)) | Account deletion, Sign in with Apple and its revocation, Production schema checked once, invite links on the Netlify domain | See App Store Readiness | Not Started | Phases 3–4, Lamis's approval |
 
 ### Readiness Checklists
 
@@ -267,16 +267,38 @@ How it's calculated: each checklist below gives every item a weight (importance 
 
 *Direction approved on 2026-12-10; implementation not yet approved.*
 
+#### Team feedback (added 2026-12-11)
+
+1. **Unlocking a new star seems to force adding a habit.** Check the current implementation first; if it's still there, make adding a habit optional. Details in [the issue below](#open-ux-issue-optional-habit-after-unlocking-a-star).
+   *Status (2026-12-11): the issue was still present; implemented and unit-tested, device check pending.*
+2. **Navigation between pages feels stiff.** Make the transitions smoother.
+   *Status (2026-12-11): tab switches now drift about 20 points in the tapped tab's direction while fading (0.15 s, mirrored for English) with one still tab bar in RootView; device check passed (all seven checks). Add and Edit Habit open as the native bottom sheet everywhere (close button, swipe-down blocked while there are unsaved changes, with a leave prompt); device check deferred. The onboarding fade is kept as is, since onboarding will be replaced.*
+3. **Notification messages need better wording.**
+   *Status (2026-12-11): 9 of 20 texts reworded (Arabic number agreement for points and days, a misspelling, consistent «تضوي», less repetition), with English updated; Lamis to review the wording.*
+4. **Prioritized habits:** either present them differently or give them more points. **Future consideration** (decided 2026-12-11): no new scoring system; points still come only from the completion log, 5 per day.
+
+#### Deferred device checks (not done; repeat with Lamis's screen recording)
+
+- **First star:** unlocking the next star from My Sky shows "Done" and doesn't require a habit. Couldn't be tested yet, because reaching it needs a completed first star.
+- **Add/Edit Habit sheet:**
+  1. the sheet's look and the space for the form
+  2. swipe down closes when nothing changed
+  3. swipe down is blocked with unsaved changes
+  4. the close button asks before leaving
+  5. the tab bar stays still behind the sheet
+- **Notification wording on the device:** shows only when a reminder fires.
+
 #### Stages
 
 - **A, release requirements and quick wins:**
-  - privacy manifest (`PrivacyInfo.xcprivacy`)
-  - export compliance (`ITSAppUsesNonExemptEncryption`)
+  - privacy manifest (`PrivacyInfo.xcprivacy`): *implemented 2026-12-11, `Wahj/PrivacyInfo.xcprivacy`, in the built app; no tracking, no collected data, UserDefaults reason CA92.1*
+  - export compliance (`ITSAppUsesNonExemptEncryption`): *implemented 2026-12-11, `NO` in `Config/Info.plist` (only Apple's standard HTTPS and iCloud encryption)*
   - privacy policy, terms and support links in the app (sign-in screen and Settings)
-  - explaining notifications before iOS asks
-  - the missed-day screen fix (language mixing, cut-off names, plural)
+  - explaining notifications before iOS asks: *implemented 2026-12-11 (`Lamis/NotificationExplanation.swift`). Nujaima explains, then iOS asks only after "Allow". It appears only when saving a habit with its reminder on, or starting or joining a journey; "Not now" means no prompt until the next such moment. Background scheduling and arriving encouragements no longer ask. Unit-tested; device check pending.*
+  - the missed-day screen fix (language mixing, cut-off names, plural): *implemented 2026-12-11: one name per line, a count-aware title (عادة / عادتين / ٣ عادات / ١١ عادة), and nothing is cut off; unit-tested, visual check pending*
   - an English layout pass
   - **optional habit after unlocking a star** (see [the issue below](#open-ux-issue-optional-habit-after-unlocking-a-star))
+  - invite-code fix: *done and committed 2026-12-11 (`Lamis/InviteValidity.swift`, `Shared/SharedJourneys.swift`). Missing, cancelled or expired codes are refused before any journey data is read; cancelling deletes the public invite; the inviter's refresh removes their own cancelled or expired public invites. Limitation: enforced by the app, not a server. Private-sharing redesign recorded for later. Unit-tested; device check pending.*
 - **B, guided onboarding:** constellation progress indicator, an interactive "light your first star", first-habit suggestions.
 - **C, discovery:** short tips after onboarding (TipKit), a finishing moment and Replay intro.
 - **D, Settings:** reorganized sections with one-line explanations.
@@ -287,7 +309,7 @@ How it's calculated: each checklist below gives every item a weight (importance 
 
 #### Open UX issue: optional habit after unlocking a star
 
-*Not fixed.*
+*Implemented on 2026-12-11 (not committed): from My Sky the main button is now "Done" and adding a habit is optional; onboarding still asks for the first habit. Unit tests pass; device check pending.*
 
 
 *Current behavior:*
@@ -307,6 +329,25 @@ How it's calculated: each checklist below gives every item a weight (importance 
 - unit tests showing that choosing a star outside onboarding needs no new habit, and that onboarding still requires one
 - the existing constellation tests still pass
 - a device check of the celebration, choosing the next star, and closing without adding a habit
+
+### Phase 4 Plan
+
+*Not started. Team feedback, added 2026-12-11. Preserve the current design direction: no full redesign, no new color palette.*
+
+1. Slightly refine the existing theme so it works better with purple.
+
+   *Also planned for Phase 4 (2026-12-11): the full Arabic copy review in batches, in everyday Saudi Arabic (the approved Sabbah-style voice). Lamis is planning to remove the Navy theme; don't change it until she decides.*
+
+2. Adjust the pink so it complements the purple instead of competing with it.
+3. Improve the home-screen star so it looks integrated with its orbit.
+
+### Phase 5 Plan
+
+*Not started. Added 2026-12-11.*
+
+- The App Store requirements in [Readiness Checklists](#readiness-checklists).
+- Create a Wahj LinkedIn presence as part of launch preparation.
+- Google sign-in: **future consideration only**, not to be implemented now.
 
 ### Future Work
 
@@ -340,7 +381,7 @@ Ideas we may explore later. They are not built, approved, or in progress.
 | Language support | Arabic (RTL, default) and English (LTR), chosen in Wahj (`Lamis/AppLanguage.swift`), applied live with `appLayoutDirection`. All strings are in `Wahj/Localizable.xcstrings`. Check both directions for every UI change |
 | Branch rules | App Store work only on `app-store`; Academy work (`main`, `integration/*`) stays separate and is never merged or pushed to |
 | Phase 1 and 2 | Both **CLOSED** on 2026-12-10. Phase 1's Friends two-account test is deferred: **NOT VERIFIED** (no second usable Apple Account available). Don't repeat completed tests unless an issue requires it |
-| Git state (2026-12-10) | `app-store` and `origin/app-store` are both at `dccdd69` (Phase 2 plus documentation, pushed with approval). Not committed: `netlify/drafts/privacy.html` (awaiting review). Never commit: the local `.dev` configuration (`Wahj.xcodeproj/project.xcproj`) and `xcshareddata/xcodecloud/` |
+| Git state (2026-12-11) | `app-store` and `origin/app-store`: the invite-code fix is committed and pushed. The other Phase 3 work (team-feedback items, Stage A items marked implemented) is implemented and tested but **not committed yet**. Not committed: `netlify/drafts/privacy.html` (awaiting review). Never commit: the local `.dev` configuration (`Wahj.xcodeproj/project.xcproj`) and `xcshareddata/xcodecloud/` |
 | UX review | Based on two reference recordings of another habit app (onboarding and first use, plus Settings), used as inspiration only, never copied |
 | Workflow | Analyze first, present recommendations, wait for Lamis's approval, then implement in approved stages. No commits, pushes, deploys, TestFlight or Production changes without explicit approval |
 

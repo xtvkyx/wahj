@@ -39,7 +39,7 @@ How these are calculated, and the full checklists: [Readiness Checklists](#readi
 |---|---|
 | **1. [The App](#the-app)** | [About](#about) · [Screenshots](#screenshots) · [Features](#features) · [Privacy](#privacy) |
 | **2. [Building Wahj](#building-wahj)** | [Getting Started](#getting-started) · [Tech Stack](#tech-stack) · [Project Structure](#project-structure) · [Design and Colors](#design-and-colors) |
-| **3. [Development Roadmap](#development-roadmap)** | [Phases](#phases) · [Readiness Checklists](#readiness-checklists) · [Phase 2 Record](#phase-2-record) · [Phase 3 Plan](#phase-3-plan) · [Phase 4 Plan](#phase-4-plan) · [Phase 5 Plan](#phase-5-plan) · [Future Work](#future-work) |
+| **3. [Development Roadmap](#development-roadmap)** | [Phases](#phases) · [Readiness Checklists](#readiness-checklists) · [Phase 2 Record](#phase-2-record) · [TestFlight](#testflight) · [Phase 3 Plan](#phase-3-plan) · [Phase 4 Plan](#phase-4-plan) · [Phase 5 Plan](#phase-5-plan) · [Future Work](#future-work) |
 | **4. [Project Status and Decisions](#project-status-and-decisions)** | [Current State](#current-state) · [Decisions Already Made](#decisions-already-made) · [Pending Items](#pending-items) |
 | **5. [Team](#team)** | [Original Team](#original-team) · [Current Development](#current-development) |
 
@@ -262,6 +262,19 @@ How it's calculated: each checklist below gives every item a weight (importance 
 - **Not verified:**
   - the main (release) app opening a Netlify link: needs a new build, since TestFlight Build 8 still shares GitHub Pages links
   - an old `xtvkyx.github.io` link opening the new build: the dev app isn't in that site's AASA
+
+### TestFlight
+
+*Prepared 2026-12-11, not uploaded yet (upload needs Lamis's approval).*
+
+| | |
+|---|---|
+| Build | Wahj **1.0 (9)**, from commit `2ca0e93` (all Phase 3 work), production app `com.Lamis-AlJabli.wahj` |
+| Archive | `~/Desktop/WahjBuilds/Wahj-app-store-2ca0e93.xcarchive` |
+| Exported for upload | `~/Desktop/WahjBuilds/export-2ca0e93/Wahj.ipa` (App Store Connect distribution, Apple Distribution signing, team 34W2334MUR) |
+| Checked | push and iCloud set to Production, TestFlight enabled, debugging off; privacy manifest present; export compliance `NO`; no debug switches, secrets, dev app ID or «وهج Dev» name; 202 tests passed on the same code |
+| CloudKit | Phase 3 adds no new iCloud record types or fields, so the Production schema needs no change for this build |
+| Next | Lamis approves the upload; then upload, wait for processing, add testers in App Store Connect. Later builds: new commit, archive, export (the build number goes up automatically) |
 
 ### Phase 3 Plan
 

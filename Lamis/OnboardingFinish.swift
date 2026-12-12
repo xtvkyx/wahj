@@ -34,7 +34,7 @@ struct OnboardingFinishView: View {
 
                 Text(name.isEmpty ? String(localized: "كذا أنت جاهز") : String(localized: "كذا أنت جاهز يا \(name)"))
                     .font(.title.bold())
-                Text(String(localized: "«\(habitName)» صارت في عاداتك، وكل ما سويتها تضوي جزء من نجمتك"))
+                Text(String(localized: "\(habitName) صارت في عاداتك، وكل ما سويتها تضوي جزء من نجمتك"))
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

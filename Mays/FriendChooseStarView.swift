@@ -31,7 +31,7 @@ struct FriendChooseStarView: View {
                             .frame(width: 44, height: 44)
                     }
                     .accessibilityLabel("رجوع")
-                    Text("اختار نجمتكم")
+                    Text(byGender(male: String(localized: "اختار نجمتكم"), female: String(localized: "اختاروا نجمتكم")))
                         .scaledFont(size: 22, weight: .bold)
                     Spacer()
                 }

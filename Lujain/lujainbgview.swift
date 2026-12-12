@@ -188,7 +188,7 @@ struct HomeView: View {
         if day.habits.isEmpty { return String(localized: "ما عندك عادات في هذا اليوم") }
         if isTodaySelected { return nil }
         return day.habits.first?.isFuture == true
-            ? String(localized: "ما تقدر تنجز عادات يوم ما جاء")
+            ? byGender(male: String(localized: "ما تقدر تنجز عادات يوم ما جاء"), female: String(localized: "ما تقدرين تنجزين عادات يوم ما جاء"))
             : String(localized: "الأيام اللي راحت للعرض بس")
     }
 }

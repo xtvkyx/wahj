@@ -24,23 +24,24 @@ struct NewConstellationsTests {
 
     @Test func shapesOfTheNewThree() {
         let thurayya = ConstellationDrawing(index: 7, progress: 0, locked: false)
-        #expect(thurayya.points.count == 9 && thurayya.edges.isEmpty)
+        // الثريا now has connecting lines (it showed only dots), and المرزم and السماك have their
+        // own six-star drawings (Lamis, 2026-12-12), different from each other.
+        #expect(thurayya.points.count == 9 && thurayya.edges.count == 9)
         for i in [8, 9] {
-            let pair = ConstellationDrawing(index: i, progress: 0, locked: false)
-            #expect(pair.points.count == 2 && pair.edges.count == 1)
+            let drawing = ConstellationDrawing(index: i, progress: 0, locked: false)
+            #expect(drawing.points.count == 6 && drawing.edges.count == 6)
         }
+        #expect(ConstellationDrawing(index: 8, progress: 0, locked: false).points
+                != ConstellationDrawing(index: 9, progress: 0, locked: false).points)
         // Suhail keeps its own drawing at index 6.
         #expect(ConstellationDrawing(index: 6, progress: 0, locked: false).points.count == 6)
     }
 
-    @Test func thurayyaLightsOneStarAtATime() {
+    @Test func thurayyaLightsAlongItsLines() {
         let path = ConstellationPath(index: 7)
         #expect(path.litStars(at: 0).isEmpty)
         #expect(path.litStars(at: 5) == [0])                // the brightest first
-        #expect(path.litStars(at: 50).count == 5)
-        #expect(path.litStars(at: 95).count == 9)
         #expect(path.litStars(at: 100).count == 9)
-        #expect(path.pointsUntilLit(from: 0) == 5)
     }
 
     @Test func pointsReachTheNewConstellationsInOrder() {

@@ -20,6 +20,10 @@ struct ContentView: View {
     @AppStorage(AppIdentity.withoutAccountKey, store: .standard) private var withoutAccount = false
     // Set right after the account was deleted (Lamis/AccountDeletion.swift): confirm it once.
     @AppStorage(AccountDeletion.justDeletedKey, store: .standard) private var accountJustDeleted = false
+    // The open tab and Settings (RootView, AccountMenu): reset on signing out, so signing in
+    // again opens Home instead of the Settings page the person signed out from.
+    @SceneStorage("wahj.selectedTab") private var selectedTab = 0
+    @SceneStorage("wahj.settingsOpen") private var settingsOpen = false
     @Environment(HabitStore.self) private var habitStore
     @Environment(JourneyService.self) private var journeyService
 
@@ -60,6 +64,8 @@ struct ContentView: View {
         guard let owner else {
             // Signed out: nothing of the account stays in memory; its data stays saved.
             if accountID != nil {
+                selectedTab = 0
+                settingsOpen = false
                 journeyService.activate(account: nil, store: habitStore)
                 habitStore.activate(account: nil)
                 accountID = nil

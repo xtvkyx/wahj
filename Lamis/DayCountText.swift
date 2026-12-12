@@ -49,7 +49,7 @@ func missedHabitsTitle(_ n: Int, arabic: Bool = appUsesArabic) -> String {
 func habitsLeftText(_ n: Int, arabic: Bool = appUsesArabic) -> String {
     guard arabic else { return n == 0 ? "All done today" : n == 1 ? "1 habit left" : "\(n) habits left" }
     switch n {
-    case ...0: return "خلصت عادات اليوم"
+    case ...0: return byGender(male: "خلصت عادات اليوم", female: "خلصتي عادات اليوم")
     case 1: return "باقي لك عادة"
     case 2: return "باقي لك عادتين"
     case 3...10: return "باقي لك \(arabicNumber(n)) عادات"

@@ -11,8 +11,8 @@ import SwiftUI
 import TipKit
 
 struct AddHabitTip: Tip {
-    var title: Text { Text("أضف عادتك من هنا") }
-    var message: Text? { Text("اختار أيامها ووقت التذكير، وتقدر تعدلها متى ما بغيت") }
+    var title: Text { Text(byGender(male: String(localized: "أضف عادتك من هنا"), female: String(localized: "أضيفي عادتك من هنا"))) }
+    var message: Text? { Text(byGender(male: String(localized: "اختار أيامها ووقت التذكير، وتقدر تعدلها متى ما بغيت"), female: String(localized: "اختاري أيامها ووقت التذكير، وتقدرين تعدلينها متى ما بغيتي"))) }
     var image: Image? { Image(systemName: "plus") }
     var options: [any TipOption] { [MaxDisplayCount(1)] }
 }
@@ -22,7 +22,7 @@ struct TabsTip: Tip {
     @Parameter static var usedAddHabit: Bool = false
 
     var title: Text { Text("نجمتك وأصدقائك") }
-    var message: Text? { Text("من «نجمتي» تشوف نجمتك وهي تكمل، ومن «أصدقائي» تبدأ عادة مع صديق") }
+    var message: Text? { Text(byGender(male: String(localized: "من نجمتي تشوف نجمتك وهي تكمل، ومن أصدقائي تبدأ عادة مع صديق"), female: String(localized: "من نجمتي تشوفين نجمتك وهي تكمل، ومن أصدقائي تبدئين عادة مع صديقة"))) }
     var image: Image? { Image(systemName: "sparkles") }
     var rules: [Rule] { [#Rule(Self.$usedAddHabit) { $0 == true }] }
     var options: [any TipOption] { [MaxDisplayCount(1)] }

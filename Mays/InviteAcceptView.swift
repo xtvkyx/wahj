@@ -64,7 +64,7 @@ struct InviteAcceptView: View {
             message(icon: "person.2.fill",
                     title: String(localized: "أنت عضو في هذي الرحلة"),
                     detail: String(localized: "ما يحتاج تنضم مرة ثانية."),
-                    action: (String(localized: "افتح الرحلة"), { onJoined(journeyId) }))
+                    action: (byGender(male: String(localized: "افتح الرحلة"), female: String(localized: "افتحي الرحلة")), { onJoined(journeyId) }))
 
         case .lookup(.expired):
             message(icon: "hourglass", title: String(localized: "انتهت صلاحية الدعوة"),
@@ -76,12 +76,12 @@ struct InviteAcceptView: View {
 
         case .lookup(.invalid):
             message(icon: "questionmark.circle", title: String(localized: "الدعوة غير صحيحة"),
-                    detail: String(localized: "تأكد من الرابط أو رمز الدعوة."), action: nil)
+                    detail: byGender(male: String(localized: "تأكد من الرابط أو رمز الدعوة."), female: String(localized: "تأكدي من الرابط أو رمز الدعوة.")), action: nil)
 
         case .joined(let journeyId):
             message(icon: "sparkles", title: String(localized: "انضممت للرحلة!"),
                     detail: String(localized: "العادة صارت ضمن عاداتك، وكل إنجاز يضيء نجمتكم المشتركة."),
-                    action: (String(localized: "افتح الرحلة"), { onJoined(journeyId) }))
+                    action: (byGender(male: String(localized: "افتح الرحلة"), female: String(localized: "افتحي الرحلة")), { onJoined(journeyId) }))
 
         case .failed(let text):
             message(icon: "wifi.exclamationmark", title: String(localized: "ما قدرنا نفتح الدعوة"),

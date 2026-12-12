@@ -109,7 +109,7 @@ struct MySkyView: View {
                     nextName: store.constellations.newlyOpened.isEmpty
                         ? nil
                         : store.constellations.newlyOpened
-                            .map { "«\(StarProgress.names[$0])»" }
+                            .map { "\(StarProgress.names[$0])" }
                             .joined(separator: String(localized: " و")),
                     reduceMotion: reduceMotion,
                     onChooseNext: { celebrating = false; isChoosingStar = true },
@@ -419,12 +419,12 @@ struct MySkyView: View {
         let starName = StarProgress.names[i]
         switch slotState(i) {
         case .complete:
-            return String(localized: "«\(starName)» مكتملة · ١٠٠ نقطة")
+            return String(localized: "\(starName) مكتملة · ١٠٠ نقطة")
         case .inProgress:
-            return String(localized: "«\(starName)» · \(arabicNumber(store.constellationPoints(i))) / ١٠٠ نقطة — اخترها من زر المجموعات")
+            return byGender(male: String(localized: "\(starName) · \(arabicNumber(store.constellationPoints(i))) / ١٠٠ نقطة — اخترها من زر المجموعات"), female: String(localized: "\(starName) · \(arabicNumber(store.constellationPoints(i))) / ١٠٠ نقطة — اختاريها من زر المجموعات"))
         case .locked:
             // كل مجموعة تكتمل تفتح وحدة جديدة بالترتيب
-            return String(localized: "«\(starName)» مقفلة · كل مجموعة تكملها تفتح وحدة جديدة")
+            return byGender(male: String(localized: "\(starName) مقفلة · كل مجموعة تكملها تفتح وحدة جديدة"), female: String(localized: "\(starName) مقفلة · كل مجموعة تكمليها تفتح وحدة جديدة"))
         }
     }
 
@@ -481,7 +481,7 @@ struct MySkyView: View {
 
             if complete && !store.constellations.openIndices.isEmpty {
                 Button { isChoosingStar = true } label: {
-                    Text("اختار مجموعتك التالية").bold()
+                    Text(byGender(male: String(localized: "اختار مجموعتك التالية"), female: String(localized: "اختاري مجموعتك التالية"))).bold()
                         .foregroundStyle(AppTheme.onAccent)
                         .frame(maxWidth: .infinity)
                         .frame(minHeight: 50)
@@ -494,7 +494,7 @@ struct MySkyView: View {
                 selectedTab = 1
                 if showsBackButton { dismiss() }
             } label: {
-                Text("كمّل عاداتك").bold()
+                Text(byGender(male: String(localized: "كمّل عاداتك"), female: String(localized: "كمّلي عاداتك"))).bold()
                     .foregroundStyle(complete ? AppTheme.text : AppTheme.onAccent)
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: 50)
@@ -749,7 +749,7 @@ private struct CelebrationOverlay: View {
                 Image(systemName: "sparkles")
                     .font(.system(size: 40))
                     .foregroundStyle(AppTheme.gold)
-                Text("اكتملت «\(name)»!")
+                Text("اكتملت \(name)!")
                     .font(.title2.bold())
                     .foregroundStyle(AppTheme.text)
                 Text(nextName.map { String(localized: "كل نجومها مضيئة، وانفتحت \($0)") } ?? String(localized: "كل نجومها مضيئة"))
@@ -757,7 +757,7 @@ private struct CelebrationOverlay: View {
                     .multilineTextAlignment(.center)
                 if nextName != nil {
                     Button(action: onChooseNext) {
-                        Text("اختار مجموعتك التالية").bold()
+                        Text(byGender(male: String(localized: "اختار مجموعتك التالية"), female: String(localized: "اختاري مجموعتك التالية"))).bold()
                             .foregroundStyle(AppTheme.onAccent)
                             .frame(maxWidth: .infinity)
                             .frame(minHeight: 50)

@@ -85,7 +85,7 @@ struct FriendsListView: View {
 
                     // رحلة جديدة مع صديقة
                     Button(action: onStartNew) {
-                        Text("ابدأ عادة مع صديق")
+                        Text(byGender(male: String(localized: "ابدأ عادة مع صديق"), female: String(localized: "ابدئي عادة مع صديقة")))
                             .bold()
                             .foregroundStyle(AppTheme.onAccent)
                             .frame(maxWidth: .infinity)
@@ -130,7 +130,7 @@ struct FriendsListView: View {
             }
         } message: {
             // Only this journey: the other journeys and friends aren't affected.
-            Text("تغادر رحلة «\(state.journey.habitTitle)» فقط، وتبقى رحلاتك الثانية. تبقى إنجازاتك السابقة في الرحلة، وتبقى عادتك عندك بدون مشاركة.")
+            Text(byGender(male: String(localized: "تغادر رحلة \(state.journey.habitTitle) فقط، وتبقى رحلاتك الثانية. تبقى إنجازاتك السابقة في الرحلة، وتبقى عادتك عندك بدون مشاركة."), female: String(localized: "تغادرين رحلة \(state.journey.habitTitle) فقط، وتبقى رحلاتك الثانية. تبقى إنجازاتك السابقة في الرحلة، وتبقى عادتك عندك بدون مشاركة.")))
         }
         .alert("صار خطأ", isPresented: Binding(
             get: { errorMessage != nil },

@@ -57,8 +57,8 @@ struct DiscoveryAndSettingsTests {
         #expect(add.contains("Text(saveButtonTitle)"))
         #expect(add.contains("""
                 return (isFirstHabit ?? store.habits.isEmpty)
-                    ? String(localized: "ابدأ رحلتك")
-                    : String(localized: "أضف عادة")
+                    ? byGender(male: String(localized: "ابدأ رحلتك"), female: String(localized: "ابدئي رحلتك"))
+                    : byGender(male: String(localized: "أضف عادة"), female: String(localized: "أضيفي عادة"))
         """))
         #expect(add.contains(".onAppear { isFirstHabit = store.habits.isEmpty }"))
     }
@@ -95,7 +95,11 @@ struct DiscoveryAndSettingsTests {
         #expect(!settings.contains("GuidedOnboardingView(mode: .replay)"))
         let welcome = try source("Wahj/WelcomeView.swift")
         #expect(welcome.contains("if let onFinishReplay {\n            onFinishReplay()"))
-        #expect(settings.contains("mailto:wahj.support@gmail.com"))
-        #expect(settings.contains("stdeula"))
+        // Contact opens the mail composer (no address on the row); privacy and terms are pages
+        // inside Wahj (Lamis/LegalPages.swift), never an outside website.
+        #expect(settings.contains("components.scheme = \"mailto\""))
+        #expect(settings.contains("LegalPageView(document: .privacy)"))
+        #expect(settings.contains("LegalPageView(document: .terms)"))
+        #expect(!settings.contains("stdeula"))
     }
 }

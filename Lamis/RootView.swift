@@ -9,7 +9,8 @@ struct RootView: View {
     @Environment(JourneyService.self) private var journeyService
     @Environment(InviteInbox.self) private var inviteInbox
     // Kept across the redraw after changing the color theme or the language.
-    @SceneStorage("wahj.selectedTab") private var selectedTab = 1
+    // Opens on Home (الرئيسية), including after signing in again.
+    @SceneStorage("wahj.selectedTab") private var selectedTab = 0
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -19,6 +20,8 @@ struct RootView: View {
     @State private var tabBarHidden = false
     // The floating tab bar's height with its bottom padding, measured (it grows with text size).
     @State private var tabBarHeight: CGFloat = 0
+    // ذكر / أنثى (Lamis/UserGender.swift): asked once of users who haven't chosen yet.
+    @AppStorage(UserGender.storageKey) private var gender = ""
     // Nujaima's notification explanation for Friends (Lamis/NotificationExplanation.swift).
     @State private var isExplainingFriendsNotifications = false
     // Joined through an invite: explain once the invite sheet has closed.
@@ -74,7 +77,7 @@ struct RootView: View {
             Button("شكراً") { }
         } message: { habit in
             // «٢١ يوم» with the right Arabic count (Lamis/DayCountText.swift).
-            Text("كملت رحلة «\(habit.name)»: \(dayCountText(habit.durationDays))!")
+            Text("كملت رحلة \(habit.name): \(dayCountText(habit.durationDays))!")
         }
         // A friend invite (link or code) opened before or after signing in.
         .sheet(item: Binding(
@@ -93,6 +96,11 @@ struct RootView: View {
             }, onClose: { inviteInbox.clear() })
         }
         .notificationExplanation(.friends, isPresented: $isExplainingFriendsNotifications)
+        // Existing users from before the choice existed: asked once, without restarting onboarding
+        // or touching any data; it closes as soon as they choose.
+        .sheet(isPresented: Binding(get: { gender.isEmpty }, set: { _ in })) {
+            GenderPromptView()
+        }
         .task { WahjTips.configure() }
         .environment(\.askForFriendsNotifications, askForFriendsNotifications)
         // Check for a new day / missed days whenever the app comes back to the front.

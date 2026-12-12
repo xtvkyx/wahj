@@ -25,7 +25,7 @@ func friendsErrorMessage(_ error: Error) -> String {
     }
     switch cloud.code {
     case .networkUnavailable, .networkFailure:
-        return String(localized: "ما فيه اتصال بالإنترنت. تأكد من الاتصال وحاول مرة ثانية.")
+        return byGender(male: String(localized: "ما فيه اتصال بالإنترنت. تأكد من الاتصال وحاول مرة ثانية."), female: String(localized: "ما فيه اتصال بالإنترنت. تأكدي من الاتصال وحاولي مرة ثانية."))
     case .notAuthenticated:
         return JourneyError.notSignedIn.localizedDescription
     case .quotaExceeded:

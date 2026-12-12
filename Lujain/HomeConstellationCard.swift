@@ -71,7 +71,7 @@ struct HomeConstellationCard: View {
 
     private var footnote: String {
         if isComplete, nextUnlocked {
-            return String(localized: "اكتملت! اختار مجموعتك التالية من نجمتي")
+            return byGender(male: String(localized: "اكتملت! اختار مجموعتك التالية من نجمتي"), female: String(localized: "اكتملت! اختاري مجموعتك التالية من نجمتي"))
         }
         if isComplete {
             return String(localized: "اكتملت \(name)!")

@@ -60,7 +60,7 @@ struct AccountSection: View {
                         .foregroundStyle(Theme.pink)
                         .frame(width: 32, height: 32)
                         .background(Theme.pink.opacity(0.15), in: RoundedRectangle(cornerRadius: 10))
-                    Text(displayName.isEmpty ? String(localized: "أضف اسمك") : displayName)
+                    Text(displayName.isEmpty ? byGender(male: String(localized: "أضف اسمك"), female: String(localized: "أضيفي اسمك")) : displayName)
                         .foregroundStyle(Theme.text)
                     Spacer()
                     Image(systemName: "pencil")
@@ -71,7 +71,7 @@ struct AccountSection: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(displayName.isEmpty ? String(localized: "أضف اسمك") : String(localized: "اسمك: \(displayName)"))
+            .accessibilityLabel(displayName.isEmpty ? byGender(male: String(localized: "أضف اسمك"), female: String(localized: "أضيفي اسمك")) : String(localized: "اسمك: \(displayName)"))
             .accessibilityHint("تغيير الاسم")
 
             Divider().overlay(Theme.border)
@@ -87,7 +87,7 @@ struct AccountSection: View {
                         .frame(width: 32, height: 32)
                         .background((signedInWithApple ? AppTheme.error : Theme.pink).opacity(0.15),
                                     in: RoundedRectangle(cornerRadius: 10))
-                    Text(signedInWithApple ? String(localized: "تسجيل الخروج") : String(localized: "سجّل دخولك بـ Apple"))
+                    Text(signedInWithApple ? String(localized: "تسجيل الخروج") : byGender(male: String(localized: "سجّل دخولك بـ Apple"), female: String(localized: "سجّلي دخولك بـ Apple")))
                         .foregroundStyle(signedInWithApple ? AppTheme.error : Theme.text)
                     Spacer()
                 }
@@ -102,7 +102,7 @@ struct AccountSection: View {
             Text(iCloudConnected
                  ? String(localized: "تتزامن عاداتك مع أجهزتك عن طريق iCloud.")
                  // Starts with an Arabic word, so the paragraph is laid out right to left.
-                 : String(localized: "هذا الجهاز مو متصل بـ iCloud: عاداتك محفوظة عليه، وتتزامن لما تسجل دخولك إلى iCloud من الإعدادات."))
+                 : byGender(male: String(localized: "هذا الجهاز مو متصل بـ iCloud: عاداتك محفوظة عليه، وتتزامن لما تسجل دخولك إلى iCloud من الإعدادات."), female: String(localized: "هذا الجهاز مو متصل بـ iCloud: عاداتك محفوظة عليه، وتتزامن لما تسجلين دخولك إلى iCloud من الإعدادات.")))
                 .font(.caption)
                 .foregroundStyle(AppTheme.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -135,7 +135,7 @@ struct AccountSection: View {
             Button("حذف الحساب نهائيًا", role: .destructive, action: deleteAccount)
             Button("إلغاء", role: .cancel) {}
         } message: {
-            Text("ينحذف نهائيًا من هذا الجهاز ومن iCloud: عاداتك وإنجازاتك ونقاطك ونجومك وإعداداتك، ورحلاتك مع الأصدقاء ودعواتك وتشجيعك، وتخرج من رحلات أصدقائك. ما ينحذف شي من بيانات أصدقائك. ما تقدر تتراجع عن هذا.")
+            Text(byGender(male: String(localized: "ينحذف نهائيًا من هذا الجهاز ومن iCloud: عاداتك وإنجازاتك ونقاطك ونجومك وإعداداتك، ورحلاتك مع الأصدقاء ودعواتك وتشجيعك، وتخرج من رحلات أصدقائك. ما ينحذف شي من بيانات أصدقائك. ما تقدر تتراجع عن هذا."), female: String(localized: "ينحذف نهائيًا من هذا الجهاز ومن iCloud: عاداتك وإنجازاتك ونقاطك ونجومك وإعداداتك، ورحلاتك مع الأصدقاء ودعواتك وتشجيعك، وتطلعين من رحلات أصدقائك. ما ينحذف شي من بيانات أصدقائك. ما تقدرين تتراجعين عن هذا.")))
         }
         .alert("ما اكتمل الحذف", isPresented: Binding(
             get: { deleteError != nil },
@@ -149,7 +149,7 @@ struct AccountSection: View {
             Button("تسجيل الخروج", role: .destructive) { AppIdentity.signOut() }
             Button("إلغاء", role: .cancel) {}
         } message: {
-            Text("عاداتك ونقاطك تبقى محفوظة في حسابك، وترجع لما تدخل بنفس Apple ID. حساب iCloud في جوالك ما يتأثر.")
+            Text(byGender(male: String(localized: "عاداتك ونقاطك تبقى محفوظة في حسابك، وترجع لما تدخل بنفس Apple ID. حساب iCloud في جوالك ما يتأثر."), female: String(localized: "عاداتك ونقاطك تبقى محفوظة في حسابك، وترجع لما تدخلين بنفس Apple ID. حساب iCloud في جوالك ما يتأثر.")))
         }
         .alert("تغيير الاسم", isPresented: $isEditingName) {
             TextField("اسمك", text: $newName)

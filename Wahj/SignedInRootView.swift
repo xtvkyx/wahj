@@ -51,11 +51,11 @@ struct SignedInRootView: View {
                     into: store
                 )
             }
-            Button("لا، ابدأ من جديد", role: .cancel) {
+            Button(byGender(male: String(localized: "لا، ابدأ من جديد"), female: String(localized: "لا، ابدئي من جديد")), role: .cancel) {
                 LegacyHabitMigration.decline(account: HabitStore.accountDefaults(for: accountID))
             }
         } message: {
-            Text("لقينا عادات محفوظة على هذا الجهاز من قبل ما تسجل دخولك. تبي تضيفها لحسابك؟ تبقى محفوظة على الجهاز في الحالتين.")
+            Text(byGender(male: String(localized: "لقينا عادات محفوظة على هذا الجهاز من قبل ما تسجل دخولك. تبي تضيفها لحسابك؟ تبقى محفوظة على الجهاز في الحالتين."), female: String(localized: "لقينا عادات محفوظة على هذا الجهاز من قبل ما تسجلين دخولك. تبين تضيفينها لحسابك؟ تبقى محفوظة على الجهاز في الحالتين.")))
         }
     }
 }

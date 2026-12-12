@@ -88,7 +88,7 @@ struct DashboardHabitRow: View {
         .accessibilityLabel(habit.title)
         .accessibilityValue(habit.isDone ? String(localized: "منجزة، +\(habit.points) نقاط") : String(localized: "غير منجزة"))
         .accessibilityAddTraits(.isToggle)
-        .accessibilityHint(habit.isEditable ? String(localized: "اضغط لتسجيل إنجاز اليوم أو إلغائه") : String(localized: "تقدر تعدل إنجاز اليوم بس"))
+        .accessibilityHint(habit.isEditable ? byGender(male: String(localized: "اضغط لتسجيل إنجاز اليوم أو إلغائه"), female: String(localized: "اضغطي لتسجيل إنجاز اليوم أو إلغائه")) : byGender(male: String(localized: "تقدر تعدل إنجاز اليوم بس"), female: String(localized: "تقدرين تعدلين إنجاز اليوم بس")))
     }
 }
 

@@ -78,22 +78,22 @@ private struct NotificationExplanationView: View {
 
     private var title: String {
         switch context {
-        case .reminder: String(localized: "خل نجيمة تذكرك")
+        case .reminder: byGender(male: String(localized: "خل نجيمة تذكرك"), female: String(localized: "خلي نجيمة تذكرك"))
         case .friends: String(localized: "اعرف لما أصدقائك يشجعونك")
         }
     }
 
     private var message: String {
         switch context {
-        case .reminder: String(localized: "نذكرك بوقت عادتك، ونرسل لك تنبيه بالليل لو باقي شي ما سويته. تقدر تغيرها من إعدادات جوالك متى ما بغيت.")
-        case .friends: String(localized: "نرسل لك تنبيه لما أحد من أصدقائك يشجعك في رحلتكم، ونذكرك بعاداتك. تقدر تغيرها من إعدادات جوالك متى ما بغيت.")
+        case .reminder: byGender(male: String(localized: "نذكرك بوقت عادتك، ونرسل لك تنبيه بالليل لو باقي شي ما سويته. تقدر تغيرها من إعدادات جوالك متى ما بغيت."), female: String(localized: "نذكرك بوقت عادتك، ونرسل لك تنبيه بالليل لو باقي شي ما سويتيه. تقدرين تغيرينها من إعدادات جوالك متى ما بغيتي."))
+        case .friends: byGender(male: String(localized: "نرسل لك تنبيه لما أحد من أصدقائك يشجعك في رحلتكم، ونذكرك بعاداتك. تقدر تغيرها من إعدادات جوالك متى ما بغيت."), female: String(localized: "نرسل لك تنبيه لما أحد من أصدقائك يشجعك في رحلتكم، ونذكرك بعاداتك. تقدرين تغيرينها من إعدادات جوالك متى ما بغيتي."))
         }
     }
 
     private var sample: String {
         switch context {
-        case .reminder: String(localized: "حان وقت «قراءة»، إنجاز واحد ويضوي جزء جديد من نجمتك")
-        case .friends: String(localized: "صديقك يشجعك في «المشي». كملوا نجمتكم سوا!")
+        case .reminder: String(localized: "حان وقت قراءة، إنجاز واحد ويضوي جزء جديد من نجمتك")
+        case .friends: String(localized: "صديقك يشجعك في المشي. كملوا نجمتكم سوا!")
         }
     }
 

@@ -46,6 +46,9 @@ struct OnboardingView: View {
 
     @AppStorage("displayName")
     private var savedName = ""
+    // ذكر / أنثى (Lamis/UserGender.swift): the first page now (2026-12-12); appearance moved to Settings.
+    @AppStorage(UserGender.storageKey, store: .standard)
+    private var gender = ""
 
     @State private var name = ""
     @State private var showNamePage = false
@@ -69,7 +72,7 @@ struct OnboardingView: View {
                         namePage
                             .transition(.opacity)
                     } else {
-                        appearancePage
+                        genderPage
                             .transition(.opacity)
                     }
                 }
@@ -115,7 +118,39 @@ struct OnboardingView: View {
         .accessibilityLabel("رجوع")
     }
 
-    // MARK: - اختيار المظهر
+    // MARK: - ذكر أو أنثى (first page)
+
+    // How Nujaima addresses the person in Arabic. Replaced the appearance choice on 2026-12-12
+    // (Light / Dark / Match device are in Settings → Look, unchanged).
+    private var genderPage: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("قبل ما نبدأ")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(IntroColors.secondary)
+
+            Text("كيف نخاطبك؟")
+                .font(.title.bold())
+
+            Text("عشان نجيمة تكلمك بالصيغة الصح")
+                .font(.subheadline)
+                .foregroundStyle(IntroColors.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            GenderChoice(selection: $gender, height: 72)
+                .padding(.top, 28)
+
+            Text("تغييره متاح من الإعدادات متى ما احتجت")
+                .font(.footnote)
+                .foregroundStyle(IntroColors.secondary)
+                .frame(maxWidth: .infinity)
+                .multilineTextAlignment(.center)
+                .padding(.top, 14)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, 24)
+    }
+
+    // MARK: - اختيار المظهر (no longer shown in onboarding; kept for reference)
 
     private var appearancePage: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -241,7 +276,7 @@ struct OnboardingView: View {
             .frame(height: 235)
             .accessibilityHidden(true)
 
-            Text("وش حاب نناديك؟")
+            Text(byGender(male: String(localized: "وش حاب نناديك؟"), female: String(localized: "وش حابة نناديك؟")))
                 .font(.title.bold())
                 .multilineTextAlignment(.center)
 
@@ -254,7 +289,7 @@ struct OnboardingView: View {
                 Text("اسمك")
                     .font(.subheadline.weight(.semibold))
 
-                TextField("اكتب اسمك", text: $name)
+                TextField(byGender(male: String(localized: "اكتب اسمك"), female: String(localized: "اكتبي اسمك")), text: $name)
                     .font(.body)
                     .foregroundStyle(IntroColors.secondary)
                     // Follows the language: right in Arabic, left in English.
@@ -310,9 +345,10 @@ struct OnboardingView: View {
                     )
             }
             .buttonStyle(.plain)
-            .disabled(showNamePage && cleanName.isEmpty)
+            // The first page needs ذكر or أنثى; the name page needs a name.
+            .disabled(showNamePage ? cleanName.isEmpty : gender.isEmpty)
             .opacity(
-                showNamePage && cleanName.isEmpty ? 0.5 : 1
+                (showNamePage ? cleanName.isEmpty : gender.isEmpty) ? 0.5 : 1
             )
         }
     }

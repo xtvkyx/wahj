@@ -94,7 +94,7 @@ struct StarCompletionView: View {
                     .reveal(step >= 3)
 
                 Button(action: close) {
-                    Text("شوف نجمتك")
+                    Text(byGender(male: String(localized: "شوف نجمتك"), female: String(localized: "شوفي نجمتك")))
                         .font(.system(size: 17, weight: .bold))
                         .foregroundStyle(AppTheme.onAccent)
                         .frame(maxWidth: .infinity)

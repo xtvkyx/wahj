@@ -58,7 +58,7 @@ struct ConstellationCompletionPage: View {
             Spacer()
 
             Button(action: onNext) {
-                Text("اختار نجمتك الجاية")
+                Text(byGender(male: String(localized: "اختار نجمتك الجاية"), female: String(localized: "اختاري نجمتك الجاية")))
                     .font(.system(size: 17, weight: .bold))
                     .foregroundStyle(darkPurple)
                     .frame(maxWidth: .infinity)

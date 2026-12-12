@@ -41,6 +41,10 @@ struct AddHabitView: View {
     @State private var showDurationPicker = false
     @State private var pendingDuration = 21
     private let durationRange = 1...365
+    // Times a day: tapping the value opens a wheel.
+    @State private var showDailyGoalPicker = false
+    @State private var pendingDailyGoal = 1
+    private let dailyGoalRange = 1...50
     @State private var showSavedMessage = false
     // A new habit is added once: a second tap (or a double tap) before the "saved" alert
     // closes the page used to add the same habit again.
@@ -96,8 +100,8 @@ struct AddHabitView: View {
     private var saveButtonTitle: String {
         if editing != nil { return String(localized: "حفظ") }
         return (isFirstHabit ?? store.habits.isEmpty)
-            ? String(localized: "ابدأ رحلتك")
-            : String(localized: "أضف عادة")
+            ? byGender(male: String(localized: "ابدأ رحلتك"), female: String(localized: "ابدئي رحلتك"))
+            : byGender(male: String(localized: "أضف عادة"), female: String(localized: "أضيفي عادة"))
     }
 
     // The close button: straight away when nothing changed, otherwise ask first.
@@ -213,6 +217,9 @@ struct AddHabitView: View {
         .sheet(isPresented: $showDurationPicker) {
             durationPickerSheet
         }
+        .sheet(isPresented: $showDailyGoalPicker) {
+            dailyGoalPickerSheet
+        }
         .toolbar(.hidden, for: .navigationBar)
         // A bottom sheet: swipe down to close, unless there are unsaved changes.
         .presentationDragIndicator(.visible)
@@ -238,11 +245,11 @@ struct AddHabitView: View {
                 }
             }
         }
-        .confirmationDialog("تبي تطلع بدون حفظ؟", isPresented: $isConfirmingLeave, titleVisibility: .visible) {
-            Button("اطلع بدون حفظ", role: .destructive) { dismiss() }
-            Button("كمل", role: .cancel) {}
+        .confirmationDialog(byGender(male: String(localized: "تبي تطلع بدون حفظ؟"), female: String(localized: "تبين تطلعين بدون حفظ؟")), isPresented: $isConfirmingLeave, titleVisibility: .visible) {
+            Button(byGender(male: String(localized: "اطلع بدون حفظ"), female: String(localized: "اطلعي بدون حفظ")), role: .destructive) { dismiss() }
+            Button(byGender(male: String(localized: "كمل"), female: String(localized: "كملي")), role: .cancel) {}
         } message: {
-            Text("التغييرات اللي سويتها ما راح تنحفظ.")
+            Text(byGender(male: String(localized: "التغييرات اللي سويتها ما راح تنحفظ."), female: String(localized: "التغييرات اللي سويتيها ما راح تنحفظ.")))
         }
         .alert("تم حفظ عادتك", isPresented: $showSavedMessage) {
             Button("تمام") {
@@ -274,16 +281,28 @@ struct AddHabitView: View {
             .buttonStyle(.plain)
             .accessibilityLabel("إغلاق")
 
-            Text(editing == nil ? String(localized: "أضف عادة") : String(localized: "تعديل العادة"))
+            Text(editing == nil ? byGender(male: String(localized: "أضف عادة"), female: String(localized: "أضيفي عادة")) : String(localized: "تعديل العادة"))
                 .scaledFont(size: 24, weight: .bold)
 
             Spacer()
+
+            // Onboarding only: the first habit isn't required (Lamis, 2026-12-12). Skipping opens
+            // the app with no habits; habits are added later from عاداتي.
+            if editing == nil && !hasCompletedOnboarding {
+                Button("تخطي") {
+                    hasCompletedOnboarding = true
+                    dismiss()
+                }
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(pink)
+                .frame(minHeight: 44)
+            }
         }
     }
 
     private var suggestionsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionLabel(String(localized: "أفكار تبدأ فيها"))
+            sectionLabel(byGender(male: String(localized: "أفكار تبدأ فيها"), female: String(localized: "أفكار تبدئين فيها")))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(HabitSuggestions.all) { suggestion in
@@ -477,47 +496,27 @@ struct AddHabitView: View {
         VStack(alignment: .leading, spacing: 10) {
             sectionLabel(String(localized: "عدد المرات في اليوم"))
 
-            HStack {
-                Button {
-                    dailyGoal = min(dailyGoal + 1, 50)
-                } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 20, weight: .bold))
-                        .foregroundStyle(surface)
-                        .frame(width: 40, height: 40)
-                        .background(pink, in: Circle())
+            // The value itself opens a wheel, like the duration (Lamis, 2026-12-12: easier than + / −).
+            Button {
+                pendingDailyGoal = dailyGoal
+                showDailyGoalPicker = true
+            } label: {
+                HStack(spacing: 6) {
+                    Text(timesText(dailyGoal))
+                        .scaledFont(size: 17, weight: .bold)
+                        .monospacedDigit()
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(AppTheme.textSecondary)
                 }
-                .disabled(dailyGoal == 50)
-                .accessibilityLabel("زيادة عدد المرات")
-
-                Spacer()
-
-                Text(timesText(dailyGoal))
-                    .scaledFont(size: 17, weight: .bold)
-                    .monospacedDigit()
-
-                Spacer()
-
-                Button {
-                    dailyGoal = max(1, dailyGoal - 1)
-                } label: {
-                    Image(systemName: "minus")
-                        .font(.system(size: 20, weight: .bold))
-                        .frame(width: 40, height: 40)
-                        .overlay {
-                            Circle().stroke(pink, lineWidth: 1)
-                        }
-                }
-                .disabled(dailyGoal == 1)
-                .opacity(dailyGoal == 1 ? 0.4 : 1)
-                .accessibilityLabel("إنقاص عدد المرات")
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 56)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            // + on the right and − on the left in both languages (the Arabic design and the
-            // usual English stepper); the buttons are listed + first, so the row is laid out RTL.
-            .environment(\.layoutDirection, .rightToLeft)
+            .accessibilityLabel(String(localized: "عدد المرات: \(timesText(dailyGoal))"))
+            .accessibilityHint("اختيار عدد المرات من قائمة")
             .padding(.horizontal, 14)
-            .frame(minHeight: 56)
             .background(
                 rowColor,
                 in: RoundedRectangle(cornerRadius: 18)
@@ -527,6 +526,43 @@ struct AddHabitView: View {
                     .stroke(borderColor, lineWidth: 1)
             }
         }
+    }
+
+    // Times a day on a wheel, like the duration: the same values as before (1–50).
+    private var dailyGoalPickerSheet: some View {
+        VStack(spacing: 12) {
+            Text("عدد المرات في اليوم")
+                .scaledFont(size: 20, weight: .bold)
+                .padding(.top, 24)
+
+            Picker(String(localized: "عدد المرات في اليوم"), selection: $pendingDailyGoal) {
+                ForEach(Array(dailyGoalRange), id: \.self) { times in
+                    Text(timesText(times)).tag(times)
+                }
+            }
+            .pickerStyle(.wheel)
+            .labelsHidden()
+            .frame(maxWidth: .infinity)
+
+            Button {
+                dailyGoal = pendingDailyGoal
+                showDailyGoalPicker = false
+            } label: {
+                Text("تم")
+                    .scaledFont(size: 17, weight: .bold)
+                    .foregroundStyle(surface)
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: 50)
+                    .background(pink, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 20)
+        }
+        .presentationDetents(sheetDetents)
+        .presentationDragIndicator(.visible)
+        .presentationBackground(rowColor)
+        .environment(\.layoutDirection, appLayoutDirection)
     }
 
     private var durationSection: some View {

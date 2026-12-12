@@ -83,7 +83,8 @@ enum NotificationPlanner {
                     guard let fire = at(day, minute / 60, minute % 60), fire > soon else { continue }
                     let key = slot == 0 ? habit.name : "\(habit.name).\(slot)"
                     let text = NotificationCopy.reminder(habit: habit.name, star: s.constellationName,
-                                                         points: s.constellationPoints, seed: seed(dayKey, key))
+                                                         points: s.constellationPoints, seed: seed(dayKey, key),
+                                                         hour: minute / 60, name: s.name)
                     let id = "\(idPrefix)reminder.\(habit.id.uuidString).\(dayKey)" + (slot == 0 ? "" : ".\(slot)")
                     items.append(NotificationItem(id: id, kind: .reminder, date: fire,
                                                   title: text.title, body: text.body))
@@ -136,47 +137,89 @@ enum NotificationPlanner {
 enum NotificationCopy {
     struct Text { let title: String; let body: String }
 
-    static func reminder(habit: String, star: String, points: Int, seed: Int) -> Text {
+    // A reminder at the habit's own time. Morning (before noon) and evening (from 5 PM) ones greet
+    // the person by their saved name in a warmer, personal tone (Lamis, 2026-12-12); midday ones
+    // keep Nujaima's star messages. Same times and number of notifications as before.
+    static func reminder(habit: String, star: String, points: Int, seed: Int,
+                         hour: Int = 12, name: String = "") -> Text {
+        if hour < 12 { return morning(habit: habit, name: name, seed: seed) }
+        if hour >= 17 { return evening(habits: [habit], star: star, name: name, seed: seed) }
         let left = max(HabitProgress.pointsPerConstellation - points, 0)
         let bodies = [
-            String(localized: "حان وقت «\(habit)»، إنجاز واحد ويضوي جزء جديد من «\(star)»"),
-            String(localized: "نجيمة تنتظرك! «\(habit)» يقربك ٥ نقاط من نجمتك"),
-            String(localized: "خطوة صغيرة اليوم تضوي نجمتك بكرة، يلا «\(habit)»"),
-            String(localized: "«\(habit)» وقتها الحين، نجمتك متحمسة تشوفك"),
-            left > 0 ? String(localized: "باقي \(pointsCount(left)) وتكتمل مجموعة «\(star)»، نبدأ «\(habit)» الحين؟")
-                     : String(localized: "نجوم «\(star)» تلمع بفضلك، وقت «\(habit)»")
+            String(localized: "حان وقت \(habit)، إنجاز واحد ويضوي جزء جديد من \(star)"),
+            String(localized: "نجيمة تنتظرك! \(habit) يقربك ٥ نقاط من نجمتك"),
+            String(localized: "خطوة صغيرة اليوم تضوي نجمتك بكرة، يلا \(habit)"),
+            String(localized: "\(habit) وقتها الحين، نجمتك متحمسة تشوفك"),
+            left > 0 ? String(localized: "باقي \(pointsCount(left)) وتكتمل مجموعة \(star)، نبدأ \(habit) الحين؟")
+                     : String(localized: "نجوم \(star) تلمع بفضلك، وقت \(habit)")
         ]
         let titles = [String(localized: "نجيمة تناديك"), String(localized: "وقت عادتك"), String(localized: "نجيمة هنا")]
         return Text(title: titles[seed % titles.count], body: bodies[seed % bodies.count])
     }
 
+    // Morning: a warm start to the day, with the person's name in the title when we have it.
+    static func morning(habit: String, name: String, seed: Int) -> Text {
+        let titles = name.isEmpty
+            ? [String(localized: "صباح الخير"), String(localized: "يوم جديد"), String(localized: "صباحك نور")]
+            : [String(localized: "صباح الخير يا \(name)"), String(localized: "صباحك نور يا \(name)"),
+               String(localized: "يوم جديد يا \(name)")]
+        let bodies = [
+            String(localized: "وش أهم شيء ودك تنجزه اليوم؟ \(habit) بداية حلوة"),
+            byGender(male: String(localized: "متحمس تبدأ إنجازاتك اليوم؟ \(habit) أول خطوة"),
+                     female: String(localized: "متحمسة تبدئين إنجازاتك اليوم؟ \(habit) أول خطوة"),
+                     unset: String(localized: "يوم جديد وإنجازات جديدة، \(habit) أول خطوة")),
+            String(localized: "يوم جديد وفرصة جديدة، \(habit) تنتظرك"),
+            byGender(male: String(localized: "صباحك بإنجاز صغير؟ ابدأ بـ\(habit) ونجمتك تضوي"),
+                     female: String(localized: "صباحك بإنجاز صغير؟ ابدئي بـ\(habit) ونجمتك تضوي"),
+                     unset: String(localized: "إنجاز صغير يكفي يبدأ يومك، و\(habit) وقتها الحين")),
+            String(localized: "نجيمة صحت قبلك، و\(habit) على موعدها")
+        ]
+        return Text(title: titles[seed % titles.count], body: bodies[(seed / 3) % bodies.count])
+    }
+
+    // Evening: the 8 PM nudge for habits without a reminder time, and evening reminders.
     static func evening(habits: [String], star: String, name: String, seed: Int) -> Text {
-        let who = name.isEmpty ? "" : String(localized: " يا \(name)")
+        let titles = name.isEmpty
+            ? [String(localized: "مساء الخير"), String(localized: "كيف كان يومك؟"), String(localized: "نجيمة تسأل عنك")]
+            : [String(localized: "مساء الخير يا \(name)"), String(localized: "كيف كان يومك يا \(name)؟"),
+               String(localized: "نجيمة تسأل عنك يا \(name)")]
         let body: String
         if habits.count == 1 {
+            let habit = habits[0]
             let options = [
-                String(localized: "باقي «\(habits[0])» اليوم وتضوي نجمتك"),
-                String(localized: "«\(habits[0])» تستناك الليلة، خل نجوم «\(star)» تلمع"),
-                String(localized: "خلص «\(habits[0])» وتضوي جزء جديد من نجمتك")
+                String(localized: "وش قدرت تنجز اليوم؟ باقي \(habit) ويكتمل يومك"),
+                byGender(male: String(localized: "باقي فرصة تختم يومك بإنجاز صغير: \(habit)"),
+                         female: String(localized: "باقي فرصة تختمين يومك بإنجاز صغير: \(habit)"),
+                         unset: String(localized: "باقي فرصة يختم يومك بإنجاز صغير: \(habit)")),
+                byGender(male: String(localized: "لا تنسى \(habit) قبل تنام، نجمتك تستناك"),
+                         female: String(localized: "لا تنسين \(habit) قبل تنامين، نجمتك تستناك"),
+                         unset: String(localized: "\(habit) تستناك الليلة، ونجمتك بعد")),
+                String(localized: "خطوة وحدة الليلة: \(habit)، وتضوي نجوم \(star)")
             ]
-            body = options[seed % options.count]
+            body = options[(seed / 3) % options.count]
         } else {
+            let count = habitsCount(habits.count)
             let options = [
-                String(localized: "باقي \(habitsCount(habits.count)) اليوم… كل وحدة تضوي سماك أكثر"),
-                String(localized: "السماء بانتظارك الليلة، كمل \(habitsCount(habits.count)) وخل نجوم «\(star)» تلمع"),
-                String(localized: "نجيمة جهزت النجوم، باقي \(habitsCount(habits.count)) اليوم")
+                String(localized: "وش قدرت تنجز اليوم؟ باقي \(count) وتختم يومك بنور"),
+                byGender(male: String(localized: "باقي \(count)، كمل اللي تقدر عليه ونجمتك معك"),
+                         female: String(localized: "باقي \(count)، كملي اللي تقدرين عليه ونجمتك معك"),
+                         unset: String(localized: "باقي \(count) اليوم، وكل وحدة تضوي سماك أكثر")),
+                String(localized: "نجيمة جهزت النجوم، باقي \(count) اليوم")
             ]
-            body = options[seed % options.count]
+            body = options[(seed / 3) % options.count]
         }
-        let titles = [String(localized: "نجيمة تسأل عنك\(who)"), String(localized: "مساء الخير\(who)"), String(localized: "سماك تنتظرك")]
         return Text(title: titles[seed % titles.count], body: body)
     }
 
     static func streak(days: Int, remaining: Int, seed: Int) -> Text {
         let bodies = [
-            String(localized: "لا تخليه ينطفي! كمل \(habitsCount(remaining)) قبل نهاية اليوم"),
+            byGender(male: String(localized: "لا تخليه ينطفي! كمل \(habitsCount(remaining)) قبل نهاية اليوم"),
+                     female: String(localized: "لا تخلينه ينطفي! كملي \(habitsCount(remaining)) قبل نهاية اليوم"),
+                     unset: String(localized: "باقي \(habitsCount(remaining)) قبل نهاية اليوم، والستريك ينتظرك")),
             String(localized: "نجيمة تحرس ستريكك، باقي \(habitsCount(remaining)) بس"),
-            String(localized: "صار لك \(dayCountText(days)) تضوي، خلها \(dayCountText(days + 1)) الليلة")
+            byGender(male: String(localized: "صار لك \(dayCountText(days)) تضوي، خلها \(dayCountText(days + 1)) الليلة"),
+                     female: String(localized: "صار لك \(dayCountText(days)) تضوين، خليها \(dayCountText(days + 1)) الليلة"),
+                     unset: String(localized: "صار لك \(dayCountText(days)) وأنت مستمر بالإنجاز، والليلة يزيد يوم"))
         ]
         return Text(title: String(localized: "ستريكك \(arabicNumber(days))"), body: bodies[seed % bodies.count])
     }
@@ -184,7 +227,9 @@ enum NotificationCopy {
     static func missYou(star: String, name: String) -> Text {
         let who = name.isEmpty ? "" : String(localized: " يا \(name)")
         return Text(title: String(localized: "اشتقنا لك\(who)"),
-                    body: String(localized: "نجيمة تنتظرك في السماء، ونجوم «\(star)» مشتاقة لك، ارجع ضويها"))
+                    body: byGender(male: String(localized: "نجيمة تنتظرك في السماء، ونجوم \(star) مشتاقة لك، ارجع ضويها"),
+                                   female: String(localized: "نجيمة تنتظرك في السماء، ونجوم \(star) مشتاقة لك، ارجعي ضويها"),
+                                   unset: String(localized: "نجيمة تنتظرك في السماء، ونجوم \(star) مشتاقة لك")))
     }
 
     // «نقطة واحدة»، «نقطتين»، «٥ نقاط»، «١٥ نقطة» (English: "1 point", "5 points")

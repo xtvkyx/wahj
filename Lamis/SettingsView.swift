@@ -21,10 +21,13 @@ struct SettingsView: View {
     // «شوف التعريف مرة ثانية»: the original intro (Wahj/WelcomeView.swift: Najima's welcome and
     // how stars work), replayed for any user; nothing is reset or saved.
     @State private var isReplayingIntro = false
+    // ذكر / أنثى (Lamis/UserGender.swift), changeable here at any time.
+    @AppStorage(UserGender.storageKey, store: .standard) private var gender = ""
 
-    // Apple's standard licence agreement (Wahj has no separate terms).
-    private let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
-    private let supportURL = URL(string: "mailto:wahj.support@gmail.com")!
+    // Contact Us opens the mail composer: the same subject for everyone, and a short editable start.
+    private static let supportAddress = "wahj.support@gmail.com"
+    private static let supportSubject = "وهج | Wahj"
+    @State private var mailUnavailable = false
 
     var body: some View {
         ScrollView {
@@ -32,10 +35,11 @@ struct SettingsView: View {
                 header
 
                 // Look: light or dark (the Navy color theme was removed in Phase 4).
-                section(title: String(localized: "الشكل"), note: String(localized: "وهج فاتح أو داكن")) {
+                section(title: String(localized: "الشكل"), note: String(localized: "فاتح أو داكن، أو حسب جوالك")) {
                     HStack(spacing: 10) {
-                        // Light or Dark (Wahj starts in Dark)
-                        ForEach([Appearance.light, Appearance.dark], id: \.self) { option in
+                        // Match device, Light or Dark (Wahj starts in Dark). The onboarding's own
+                        // appearance page was replaced by ذكر / أنثى on 2026-12-12, so all three live here.
+                        ForEach([Appearance.system, Appearance.light, Appearance.dark], id: \.self) { option in
                             AppearanceCard(option: option, isSelected: appearance == option) {
                                 appearance = option
                             }
@@ -44,8 +48,17 @@ struct SettingsView: View {
                 }
 
                 // Account (Ghala): who is signed in, and sign out
-                section(title: String(localized: "الحساب"), note: String(localized: "اسمك وتسجيل الدخول وحذف الحساب")) {
-                    AccountSection()
+                section(title: String(localized: "الحساب"), note: String(localized: "اسمك وطريقة مخاطبتك وتسجيل الدخول وحذف الحساب")) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        // How Nujaima addresses you in Arabic (ذكر / أنثى).
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("المخاطبة")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Theme.text)
+                            GenderChoice(selection: $gender, height: 46)
+                        }
+                        AccountSection()
+                    }
                 }
 
                 section(title: String(localized: "التنبيهات واللغة"), note: String(localized: "تذكيرات نجيمة ولغة التطبيق")) {
@@ -79,26 +92,32 @@ struct SettingsView: View {
                 section(title: String(localized: "عن وهج"), note: String(localized: "تعريف التطبيق والتواصل معنا")) {
                     VStack(spacing: 0) {
                         Button { isReplayingIntro = true } label: {
-                            row(icon: "sparkles", title: String(localized: "شوف التعريف مرة ثانية")) { chevron }
+                            row(icon: "sparkles", title: byGender(male: String(localized: "شوف التعريف مرة ثانية"), female: String(localized: "شوفي التعريف مرة ثانية"))) { chevron }
                         }
                         .buttonStyle(.plain)
 
                         Divider().overlay(Theme.border)
 
-                        Link(destination: supportURL) {
-                            row(icon: "envelope", title: String(localized: "تواصل معنا")) {
-                                Text(verbatim: "wahj.support@gmail.com")
-                                    .font(.footnote)
-                                    .foregroundStyle(Theme.text.opacity(0.6))
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.8)
-                            }
+                        Button(action: contactUs) {
+                            row(icon: "envelope", title: String(localized: "تواصل معنا")) { chevron }
                         }
                         .buttonStyle(.plain)
 
                         Divider().overlay(Theme.border)
 
-                        Link(destination: termsURL) {
+                        // Both pages are inside Wahj (Lamis/LegalPages.swift), in the app's language.
+                        NavigationLink {
+                            LegalPageView(document: .privacy)
+                        } label: {
+                            row(icon: "hand.raised", title: String(localized: "سياسة الخصوصية")) { chevron }
+                        }
+                        .buttonStyle(.plain)
+
+                        Divider().overlay(Theme.border)
+
+                        NavigationLink {
+                            LegalPageView(document: .terms)
+                        } label: {
                             row(icon: "doc.text", title: String(localized: "شروط الاستخدام")) { chevron }
                         }
                         .buttonStyle(.plain)
@@ -121,9 +140,31 @@ struct SettingsView: View {
         .environment(\.layoutDirection, appLayoutDirection)
         .animation(.snappy, value: appearance)
         .notificationExplanation(.reminder, isPresented: $isExplainingNotifications)
+        .alert("ما قدرنا نفتح البريد", isPresented: $mailUnavailable) {
+            Button("نسخ البريد") { UIPasteboard.general.string = Self.supportAddress }
+            Button("تمام", role: .cancel) {}
+        } message: {
+            Text("ما فيه تطبيق بريد جاهز على هذا الجوال، بس نقدر ننسخ لك عنوان بريدنا.")
+        }
         .fullScreenCover(isPresented: $isReplayingIntro) {
             WelcomeView { isReplayingIntro = false }
                 .withoutTabBarRoom()
+        }
+    }
+
+    // Opens a new email to the team. Without a mail app set up, a short message offers to copy
+    // the address instead (the row itself doesn't show it).
+    private func contactUs() {
+        var components = URLComponents()
+        components.scheme = "mailto"
+        components.path = Self.supportAddress
+        components.queryItems = [
+            URLQueryItem(name: "subject", value: Self.supportSubject),
+            URLQueryItem(name: "body", value: String(localized: "هلا فريق وهج،\n\nعندي اقتراح أو ملاحظة أو سؤال:\n\n"))
+        ]
+        guard let url = components.url else { mailUnavailable = true; return }
+        openURL(url) { accepted in
+            if !accepted { mailUnavailable = true }
         }
     }
 

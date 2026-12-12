@@ -87,7 +87,7 @@ struct MissedHabitView: View {
 
             VStack(spacing: 10) {
                 // The monthly restore lights the clouded day again.
-                ActionButton(title: String(localized: "استخدم فرصة الشهر"), icon: "sparkles", isPrimary: true) {
+                ActionButton(title: byGender(male: String(localized: "استخدم فرصة الشهر"), female: String(localized: "استخدمي فرصة الشهر")), icon: "sparkles", isPrimary: true) {
                     onUseSaver()
                     dismiss()
                 }
@@ -107,7 +107,7 @@ struct MissedHabitView: View {
                         .foregroundStyle(AppTheme.textSecondary)
                         .multilineTextAlignment(.center)
                 }
-                ActionButton(title: String(localized: "ابدأ سلسلة جديدة"), icon: nil, isPrimary: false) {
+                ActionButton(title: byGender(male: String(localized: "ابدأ سلسلة جديدة"), female: String(localized: "ابدئي سلسلة جديدة")), icon: nil, isPrimary: false) {
                     onRestart()
                     dismiss()
                 }

@@ -19,6 +19,7 @@ struct StarSelectionView: View {
     // نقاط كل مجموعة وفتحها من مصدر البيانات المشترك.
     @Environment(HabitStore.self) private var store
 
+    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding = false
     @AppStorage("selectedStarIndex")
     private var selectedStar = -1
     
@@ -107,7 +108,7 @@ struct StarSelectionView: View {
                     case .done: dismiss()
                     }
                 } label: {
-                    Text(purpose.mainAction == .done ? String(localized: "تم") : String(localized: "أضف عاداتك"))
+                    Text(purpose.mainAction == .done ? String(localized: "تم") : byGender(male: String(localized: "أضف عاداتك"), female: String(localized: "أضيفي عاداتك")))
                         .font(.system(size: 17, weight: .bold))
                         .foregroundStyle(
                             AppTheme.background
@@ -130,7 +131,7 @@ struct StarSelectionView: View {
 
                 // Choosing the next star: adding a habit is offered, never required.
                 if purpose.offersOptionalHabit {
-                    Button("أضف عادة جديدة") {
+                    Button(byGender(male: String(localized: "أضف عادة جديدة"), female: String(localized: "أضيفي عادة جديدة"))) {
                         showAddHabit = true
                     }
                     .font(.system(size: 16, weight: .semibold))
@@ -183,11 +184,22 @@ struct StarSelectionView: View {
             .accessibilityLabel("رجوع")
             }
 
-            Text("اختار نجمتك")
+            Text(byGender(male: String(localized: "اختار نجمتك"), female: String(localized: "اختاري نجمتك")))
                 .font(.system(size: 24, weight: .bold))
                 .foregroundStyle(AppTheme.text)
 
             Spacer()
+
+            // Onboarding only: choosing a star isn't required (Lamis, 2026-12-12). Skipping keeps
+            // the first star selected and opens the app; another star can be chosen from My Sky.
+            if purpose == .onboarding && selectedTab == nil {
+                Button("تخطي") {
+                    hasCompletedOnboarding = true
+                }
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(pink)
+                .frame(minHeight: 44)
+            }
         }
         .frame(minHeight: 44)
     }
@@ -298,17 +310,17 @@ struct StarSelectionView: View {
         if constellations.completedCount == 0, let first = open.first {
             let left = HabitProgress.pointsPerConstellation - store.constellationPoints(first)
             let habits = Int((Double(left) / Double(HabitProgress.pointsPerCompletion)).rounded(.up))
-            return String(localized: "«\(name)» مقفلة. باقي \(NotificationCopy.habitsCount(habits)) وتكتمل «\(StarProgress.names[first])» وتنفتح لك نجمتين جديدة")
+            return String(localized: "\(name) مقفلة. باقي \(NotificationCopy.habitsCount(habits)) وتكتمل \(StarProgress.names[first]) وتنفتح لك نجمتين جديدة")
         }
 
         // أول وحدة مقفلة بالترتيب هي اللي تنفتح بعدين
         let nextToOpen = (0..<HabitProgress.constellationCount).first { !store.isConstellationUnlocked($0) }
         if index == nextToOpen, !open.isEmpty {
-            let openNames = open.map { "«\(StarProgress.names[$0])»" }
+            let openNames = open.map { "\(StarProgress.names[$0])" }
                 .joined(separator: String(localized: " أو "))
-            return String(localized: "«\(name)» تنفتح لما تكمل \(openNames)")
+            return byGender(male: String(localized: "\(name) تنفتح لما تكمل \(openNames)"), female: String(localized: "\(name) تنفتح لما تكملين \(openNames)"))
         }
-        return String(localized: "«\(name)» مقفلة. كل نجمة تكملها تفتح وحدة جديدة بالترتيب")
+        return byGender(male: String(localized: "\(name) مقفلة. كل نجمة تكملها تفتح وحدة جديدة بالترتيب"), female: String(localized: "\(name) مقفلة. كل نجمة تكمليها تفتح وحدة جديدة بالترتيب"))
     }
 
     private func showLockedMessage(for index: Int) {
@@ -464,19 +476,27 @@ struct ConstellationDrawing: View {
                 (0.65, 0.86)
             ]
 
-        case 7: // الثريا: ألمع تسعة نجوم في مواقعها الحقيقية (Hipparcos)، بلا خطوط، مصغّرة
-                // قليلًا عن الإطار حتى تبان عنقودًا. مرتبة من الألمع: نير الثريا (Alcyone) أولًا
+        case 7: // الثريا: ألمع تسعة نجوم في مواقعها الحقيقية (Hipparcos)، مصغّرة قليلًا عن الإطار
+                // حتى تبان عنقودًا. مرتبة من الألمع: نير الثريا (Alcyone) أولًا
             coordinates = [
                 (0.43, 0.59), (0.20, 0.62), (0.79, 0.58),
                 (0.66, 0.43), (0.59, 0.68), (0.75, 0.37),
                 (0.20, 0.57), (0.80, 0.48), (0.65, 0.32)
             ]
 
-        case 8: // المرزم (β CMa) والشعرى اليمانية (Sirius)، في موقعيهما الحقيقيين
-            coordinates = [(0.90, 0.59), (0.10, 0.41)]
+        case 8: // المرزم: رسم وهج الخاص (2026-12-12)، سهم مائل برأس مثلث يأشر لفوق
+            coordinates = [
+                (0.10, 0.86), (0.30, 0.68),
+                (0.50, 0.54), (0.56, 0.24),
+                (0.88, 0.14), (0.80, 0.46)
+            ]
 
-        case 9: // السماك الرامح (Arcturus) والسماك الأعزل (Spica)، في موقعيهما الحقيقيين
-            coordinates = [(0.34, 0.10), (0.66, 0.90)]
+        case 9: // السماك: رسم وهج الخاص (2026-12-12)، رمح قائم: رأس معيّن وعصا طويلة تحته
+            coordinates = [
+                (0.50, 0.06), (0.70, 0.26),
+                (0.50, 0.46), (0.30, 0.26),
+                (0.54, 0.68), (0.46, 0.92)
+            ]
 
         default: // سهيل: ألمع نجم في الجؤجؤ (القاعدة) يتقدم خط السفينة
             coordinates = [
@@ -518,7 +538,26 @@ struct ConstellationDrawing: View {
             ]
 
         case 7:
-            return []   // الثريا عنقود بلا خطوط
+            // الثريا: كانت بدون خطوط (edges فاضية عمدًا)، فتبان نقاط متفرقة. الحين خطوطها
+            // تمشي على العنقود: تبدأ من نير الثريا (الألمع) وتدور حول العنقود، ثم الذيل لأطلس.
+            return [
+                (0, 3), (3, 8), (8, 5), (5, 7), (7, 2),
+                (2, 4), (4, 0), (0, 1), (1, 6)
+            ]
+
+        case 8:
+            // المرزم: العصا ثم الرأس المثلث
+            return [
+                (0, 1), (1, 2), (2, 3),
+                (3, 4), (4, 5), (5, 2)
+            ]
+
+        case 9:
+            // السماك: المعيّن ثم العصا
+            return [
+                (0, 1), (1, 2), (2, 3),
+                (3, 0), (2, 4), (4, 5)
+            ]
 
         default:
             return (0..<(points.count - 1)).map { ($0, $0 + 1) }

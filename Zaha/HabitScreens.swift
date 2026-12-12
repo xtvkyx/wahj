@@ -184,7 +184,7 @@ struct FriendsScreen: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, 32)
                     NavigationLink(value: FriendsRoute.chooseHabit) {
-                        Text("ابدأ عادة مع صديق")
+                        Text(byGender(male: String(localized: "ابدأ عادة مع صديق"), female: String(localized: "ابدئي عادة مع صديقة")))
                             .scaledFont(size: 18, weight: .bold)
                             .foregroundStyle(FriendsTheme.background)
                             .frame(maxWidth: .infinity)
@@ -196,7 +196,7 @@ struct FriendsScreen: View {
                         Text("لكل عادة رحلتها")
                             .scaledFont(size: 17, weight: .bold)
                             .foregroundStyle(FriendsTheme.yellow)
-                        Text("تقدر تبدأ عادة ثانية مع صديق ثاني.\nكل رحلة لها عادتها وأيامها ونقاطها.")
+                        Text(byGender(male: String(localized: "تقدر تبدأ عادة ثانية مع صديق ثاني.\nكل رحلة لها عادتها وأيامها ونقاطها."), female: String(localized: "تقدرين تبدئين عادة ثانية مع صديقة ثانية.\nكل رحلة لها عادتها وأيامها ونقاطها.")))
                             .scaledFont(size: 14)
                             .foregroundStyle(FriendsTheme.subtle)
                             .lineSpacing(3)
@@ -329,7 +329,7 @@ struct StartHabitTogetherScreen: View {
                         .foregroundStyle(AppTheme.text)
                         .lineSpacing(6)
                         .padding(.top, 36)
-                    Text("اختار عادة وحدة")
+                    Text(byGender(male: String(localized: "اختار عادة وحدة"), female: String(localized: "اختاري عادة وحدة")))
                         .scaledFont(size: 15)
                         .foregroundStyle(FriendsTheme.subtle)
                         .padding(.top, 32)
@@ -344,7 +344,7 @@ struct StartHabitTogetherScreen: View {
                     Button {
                         isAddingHabit = true
                     } label: {
-                        Text("أضف عادة جديدة")
+                        Text(byGender(male: String(localized: "أضف عادة جديدة"), female: String(localized: "أضيفي عادة جديدة")))
                             .scaledFont(size: 17, weight: .semibold)
                             .foregroundStyle(AppTheme.text)
                             .frame(maxWidth: .infinity)

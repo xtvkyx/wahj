@@ -218,7 +218,7 @@ enum JourneyError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notSignedIn: return String(localized: "سجل دخولك في iCloud من إعدادات الجوال عشان تستخدم الأصدقاء.")
+        case .notSignedIn: return byGender(male: String(localized: "سجل دخولك في iCloud من إعدادات الجوال عشان تستخدم الأصدقاء."), female: String(localized: "سجلي دخولك في iCloud من إعدادات الجوال عشان تستخدمين الأصدقاء."))
         case .invalid: return String(localized: "رمز الدعوة غير صحيح.")
         case .expired: return String(localized: "هذي الدعوة انتهت صلاحيتها.")
         case .revoked: return String(localized: "هذي الدعوة انلغت.")
@@ -1181,7 +1181,7 @@ final class JourneyService {
         for cheer in fresh {
             let content = UNMutableNotificationContent()
             content.title = String(localized: "تشجيع من \(cheer.from)")
-            content.body = String(localized: "\(cheer.from) يشجعك في «\(cheer.habit)». كملوا نجمتكم سوا!")
+            content.body = String(localized: "\(cheer.from) يشجعك في \(cheer.habit). كملوا نجمتكم سوا!")
             content.sound = .default
             content.threadIdentifier = "wahj.cheers"
             let request = UNNotificationRequest(identifier: "wahj.cheer.\(cheer.id)", content: content, trigger: nil)

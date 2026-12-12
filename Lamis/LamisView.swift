@@ -44,7 +44,7 @@ struct LamisView: View {
                             .frame(width: 48, height: 48)
                             .background(WahjGlass(shape: Circle()))
                     }
-                    .accessibilityLabel("أضف عادة")
+                    .accessibilityLabel(byGender(male: String(localized: "أضف عادة"), female: String(localized: "أضيفي عادة")))
                     .popoverTip(AddHabitTip())
                 }
 
@@ -89,7 +89,7 @@ struct LamisView: View {
                 titleVisibility: .visible,
                 presenting: deletingHabit
             ) { habit in
-                Button("حذف «\(habit.name)»", role: .destructive) {
+                Button("حذف \(habit.name)", role: .destructive) {
                     store.delete(habit)
                     deletingHabit = nil
                 }
@@ -146,12 +146,12 @@ struct LamisView: View {
                 .scaledToFit()
                 .frame(width: 160, height: 160)
                 .accessibilityHidden(true)
-            Text("ابدأ أول عادة")
+            Text(byGender(male: String(localized: "ابدأ أول عادة"), female: String(localized: "ابدئي أول عادة")))
                 .font(.title2.bold())
                 .foregroundStyle(AppTheme.text)
             Text("كل نجمة تبدأ بخطوة صغيرة")
                 .foregroundStyle(AppTheme.text.opacity(0.7))
-            ActionButton(title: String(localized: "أضف عادة"), icon: "plus", isPrimary: true) {
+            ActionButton(title: byGender(male: String(localized: "أضف عادة"), female: String(localized: "أضيفي عادة")), icon: "plus", isPrimary: true) {
                 isAddingHabit = true
             }
             .padding(.horizontal, 40)

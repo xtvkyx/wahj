@@ -31,9 +31,9 @@ enum AccountDeletionError: LocalizedError {
         case .appleSignInCancelled:
             return String(localized: "ألغيت تأكيد Apple، وما انحذف شي.")
         case .appleSignIn:
-            return String(localized: "ما قدرنا نوقف تسجيل الدخول بـ Apple لوهج، فما انحذف شي. تأكد من الاتصال وحاول مرة ثانية.")
+            return byGender(male: String(localized: "ما قدرنا نوقف تسجيل الدخول بـ Apple لوهج، فما انحذف شي. تأكد من الاتصال وحاول مرة ثانية."), female: String(localized: "ما قدرنا نوقف تسجيل الدخول بـ Apple لوهج، فما انحذف شي. تأكدي من الاتصال وحاولي مرة ثانية."))
         case .friends:
-            return String(localized: "ما قدرنا نحذف بيانات الأصدقاء من iCloud. تأكد من الاتصال وحاول مرة ثانية. ما انحذف شي من بياناتك الشخصية.")
+            return byGender(male: String(localized: "ما قدرنا نحذف بيانات الأصدقاء من iCloud. تأكد من الاتصال وحاول مرة ثانية. ما انحذف شي من بياناتك الشخصية."), female: String(localized: "ما قدرنا نحذف بيانات الأصدقاء من iCloud. تأكدي من الاتصال وحاولي مرة ثانية. ما انحذف شي من بياناتك الشخصية."))
         case .personalData:
             return String(localized: "انحذفت بيانات الأصدقاء، لكن ما قدرنا نحذف عاداتك. حاول مرة ثانية.")
         }

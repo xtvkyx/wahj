@@ -1,23 +1,23 @@
 import SwiftUI
 
 // Settings (Phase 3, Stage D): four sections, each with a one-line explanation: Look (color
-// theme and light/dark, unchanged), Account, Notifications and language, About Wahj (replay the intro,
-// contact, terms, version).
+// theme and light/dark, unchanged), Account, Notifications and language, About Wahj (contact,
+// terms, version).
 struct SettingsView: View {
     // Device-level (not per account), the same key the app and onboarding use.
     @AppStorage("appearance", store: .standard) private var appearance = Appearance.dark
     @Environment(\.openURL) private var openURL
+    @Environment(\.dismiss) private var dismiss
     // Device-level like the appearance: which language Wahj uses.
     @AppStorage(AppLanguage.storageKey, store: .standard) private var language = AppLanguage.arabic
-    // Device-level, synced in the iCloud profile: Wahj's colors (Purple is the original).
-    @AppStorage(ColorTheme.storageKey, store: .standard) private var colorTheme = ColorTheme.purple
 
     private var appVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
     }
 
-    // Replay the intro (Stage C): Nujaima's welcome and "light your first star", nothing changed.
-    @State private var isReplayingIntro = false
+    // «الإشعارات» before iOS has asked: Nujaima's explanation (an explicit request, so it shows
+    // even after an earlier "Not now"); after that, the iPhone's notification settings.
+    @State private var isExplainingNotifications = false
 
     // Apple's standard licence agreement (Wahj has no separate terms).
     private let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
@@ -28,22 +28,13 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 20) {
                 header
 
-                // Look: color theme and light/dark (unchanged choices).
-                section(title: String(localized: "الشكل"), note: String(localized: "لون وهج وإذا تبيه فاتح أو داكن")) {
-                    VStack(alignment: .leading, spacing: 14) {
-                        HStack(spacing: 10) {
-                            ForEach(ColorTheme.allCases, id: \.self) { option in
-                                ColorThemeCard(option: option, isSelected: colorTheme == option) {
-                                    colorTheme = option
-                                }
-                            }
-                        }
-                        HStack(spacing: 10) {
-                            // Light or Dark (Wahj starts in Dark)
-                            ForEach([Appearance.light, Appearance.dark], id: \.self) { option in
-                                AppearanceCard(option: option, isSelected: appearance == option) {
-                                    appearance = option
-                                }
+                // Look: light or dark (the Navy color theme was removed in Phase 4).
+                section(title: String(localized: "الشكل"), note: String(localized: "وهج فاتح أو داكن")) {
+                    HStack(spacing: 10) {
+                        // Light or Dark (Wahj starts in Dark)
+                        ForEach([Appearance.light, Appearance.dark], id: \.self) { option in
+                            AppearanceCard(option: option, isSelected: appearance == option) {
+                                appearance = option
                             }
                         }
                     }
@@ -57,9 +48,7 @@ struct SettingsView: View {
                 section(title: String(localized: "التنبيهات واللغة"), note: String(localized: "تذكيرات نجيمة ولغة التطبيق")) {
                     VStack(spacing: 0) {
                         Button {
-                            if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
-                                openURL(url)
-                            }
+                            openNotifications()
                         } label: {
                             row(icon: "bell", title: String(localized: "الإشعارات")) { chevron }
                         }
@@ -84,15 +73,8 @@ struct SettingsView: View {
                     }
                 }
 
-                section(title: String(localized: "عن وهج"), note: String(localized: "تعريف التطبيق والتواصل معنا")) {
+                section(title: String(localized: "عن وهج"), note: String(localized: "تواصل معنا وشروط الاستخدام")) {
                     VStack(spacing: 0) {
-                        Button { isReplayingIntro = true } label: {
-                            row(icon: "sparkles", title: String(localized: "شوف التعريف مرة ثانية")) { chevron }
-                        }
-                        .buttonStyle(.plain)
-
-                        Divider().overlay(Theme.border)
-
                         Link(destination: supportURL) {
                             row(icon: "envelope", title: String(localized: "تواصل معنا")) {
                                 Text(verbatim: "wahj.support@gmail.com")
@@ -125,10 +107,21 @@ struct SettingsView: View {
         }
         .scrollIndicators(.hidden)
         .background { StarryBackground() }
+        .toolbar(.hidden, for: .navigationBar)
         .environment(\.layoutDirection, appLayoutDirection)
         .animation(.snappy, value: appearance)
-        .fullScreenCover(isPresented: $isReplayingIntro) {
-            GuidedOnboardingView(mode: .replay) { isReplayingIntro = false }
+        .notificationExplanation(.reminder, isPresented: $isExplainingNotifications)
+    }
+
+    private func openNotifications() {
+        Task {
+            let status = await NotificationExplanation.currentStatus()
+            if NotificationExplanation.shouldAsk(status: status, wantsNotifications: true,
+                                                 declined: NotificationExplanation.declined, explicit: true) {
+                isExplainingNotifications = true
+            } else if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                openURL(url)
+            }
         }
     }
 
@@ -140,6 +133,16 @@ struct SettingsView: View {
 
     private var header: some View {
         HStack(spacing: 12) {
+            // Wahj's own back button (like My Sky's): the system one kept the Arabic arrow
+            // direction in English and floated over the rows when scrolling.
+            Button { dismiss() } label: {
+                Image(systemName: "chevron.backward")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(AppTheme.accent)
+                    .frame(width: 44, height: 44)
+                    .background(WahjGlass(shape: Circle()))
+            }
+            .accessibilityLabel(String(localized: "رجوع"))
             Text("الإعدادات")
                 .font(.largeTitle).bold()
                 .foregroundStyle(Theme.text)
@@ -193,13 +196,25 @@ struct SettingsView: View {
 // starry background as Settings. Choosing a language updates the app right away.
 struct LanguageSelectionView: View {
     @AppStorage(AppLanguage.storageKey, store: .standard) private var language = AppLanguage.arabic
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("اللغة")
-                    .font(.largeTitle).bold()
-                    .foregroundStyle(Theme.text)
+                // The same back button as Settings (the arrow follows the app's language).
+                HStack(spacing: 12) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "chevron.backward")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(AppTheme.accent)
+                            .frame(width: 44, height: 44)
+                            .background(WahjGlass(shape: Circle()))
+                    }
+                    .accessibilityLabel(String(localized: "رجوع"))
+                    Text("اللغة")
+                        .font(.largeTitle).bold()
+                        .foregroundStyle(Theme.text)
+                }
 
                 VStack(spacing: 0) {
                     ForEach(AppLanguage.allCases) { option in
@@ -235,6 +250,7 @@ struct LanguageSelectionView: View {
         }
         .scrollIndicators(.hidden)
         .background { StarryBackground() }
+        .toolbar(.hidden, for: .navigationBar)
         .environment(\.layoutDirection, appLayoutDirection)
     }
 }
@@ -244,18 +260,11 @@ private struct AppearanceCard: View {
     let isSelected: Bool
     let action: () -> Void
 
-    private var subtitle: String {
-        switch option {
-        case .system: String(localized: "يتبع جوالك")
-        case .light:  String(localized: "نهاري")
-        case .dark:   String(localized: "ليلي")
-        }
-    }
+    private var subtitle: String { option.subtitle }
 
-    // The drawing always shows the mode it stands for (not the current mode), in the current color theme.
-    @Environment(\.wahjColorTheme) private var colorTheme
-    private var darkPalette: PreviewPalette { PreviewPalette.dark(colorTheme) }
-    private var lightPalette: PreviewPalette { PreviewPalette.light(colorTheme) }
+    // The drawing always shows the mode it stands for (not the current mode).
+    private let darkPalette = PreviewPalette.dark
+    private let lightPalette = PreviewPalette.light
 
     var body: some View {
         Button(action: action) {
@@ -329,39 +338,27 @@ private struct AppearanceCard: View {
     }
 }
 
-// The colors drawn in the small phone previews (light and dark of each color theme).
+// The colors drawn in the small phone previews (Wahj's Purple, dark and light).
 private struct PreviewPalette {
     let screen, card, line, accent: Color
 
-    static func dark(_ theme: ColorTheme) -> PreviewPalette {
-        switch theme {
-        case .purple: PreviewPalette(screen: Color(hex: "33203F"), card: Color(hex: "4B2F5C"),
-                                     line: Color(hex: "6A4A7C"), accent: Color(hex: "F2B3E6"))
-        case .navy: PreviewPalette(screen: Color(hex: "0D1526"), card: Color(hex: "172340"),
-                                   line: Color(hex: "2E4068"), accent: Color(hex: "A9C4F5"))
-        }
-    }
-
-    static func light(_ theme: ColorTheme) -> PreviewPalette {
-        switch theme {
-        case .purple: PreviewPalette(screen: Color(hex: "FAF0FB"), card: Color(hex: "F4E3F6"),
-                                     line: Color(hex: "DDBFE2"), accent: Color(hex: "A0448F"))
-        case .navy: PreviewPalette(screen: Color(hex: "F1F4FA"), card: Color(hex: "E3E9F5"),
-                                   line: Color(hex: "C3CEE3"), accent: Color(hex: "2F5597"))
-        }
-    }
+    // Khuzama accents (Phase 4), matching the colour sets.
+    static let dark = PreviewPalette(screen: Color(hex: "33203F"), card: Color(hex: "4B2F5C"),
+                                     line: Color(hex: "6A4A7C"), accent: Color(hex: "C6A7E6"))
+    static let light = PreviewPalette(screen: Color(hex: "F7F1FB"), card: Color(hex: "EFE6F7"),
+                                      line: Color(hex: "D6C6E6"), accent: Color(hex: "744793"))
 }
 
-// One color theme choice: its light and dark side by side, a title and a subtitle.
-struct ColorThemeCard: View {
-    let option: ColorTheme
+// The onboarding choice between Wahj's dark and light look: a tall miniature Wahj screen in
+// that look, a title and a subtitle. (It replaced the Purple / Navy theme cards in Phase 4.)
+struct AppearancePreviewCard: View {
+    let option: Appearance
     let isSelected: Bool
-    // Tall in onboarding (a real choice), shorter inside Settings.
     var previewHeight: CGFloat = 132
     let action: () -> Void
 
-    private var palette: PreviewPalette { PreviewPalette.dark(option) }
-    private var sky: Color { option == .navy ? Color(hex: "22355F") : Color(hex: "6E3F8A") }
+    private var palette: PreviewPalette { option == .light ? .light : .dark }
+    private let sky = Color(hex: "6E3F8A")
 
     var body: some View {
         Button(action: action) {

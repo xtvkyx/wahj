@@ -157,7 +157,7 @@ enum NotificationCopy {
             let options = [
                 String(localized: "باقي «\(habits[0])» اليوم وتضوي نجمتك"),
                 String(localized: "«\(habits[0])» تستناك الليلة، خل نجوم «\(star)» تلمع"),
-                String(localized: "إنجاز واحد يفصلك عن نجمة جديدة: «\(habits[0])»")
+                String(localized: "خلص «\(habits[0])» وتضوي جزء جديد من نجمتك")
             ]
             body = options[seed % options.count]
         } else {
@@ -168,7 +168,7 @@ enum NotificationCopy {
             ]
             body = options[seed % options.count]
         }
-        let titles = [String(localized: "نجيمة تسأل عنك\(who)"), String(localized: "مساء النور\(who)"), String(localized: "سماك تنتظرك")]
+        let titles = [String(localized: "نجيمة تسأل عنك\(who)"), String(localized: "مساء الخير\(who)"), String(localized: "سماك تنتظرك")]
         return Text(title: titles[seed % titles.count], body: body)
     }
 
@@ -176,7 +176,7 @@ enum NotificationCopy {
         let bodies = [
             String(localized: "لا تخليه ينطفي! كمل \(habitsCount(remaining)) قبل نهاية اليوم"),
             String(localized: "نجيمة تحرس ستريكك، باقي \(habitsCount(remaining)) بس"),
-            String(localized: "\(dayCountText(days)) وأنت تضوي، خلها \(arabicNumber(days + 1)) الليلة")
+            String(localized: "صار لك \(dayCountText(days)) تضوي، خلها \(dayCountText(days + 1)) الليلة")
         ]
         return Text(title: String(localized: "ستريكك \(arabicNumber(days))"), body: bodies[seed % bodies.count])
     }
@@ -184,7 +184,7 @@ enum NotificationCopy {
     static func missYou(star: String, name: String) -> Text {
         let who = name.isEmpty ? "" : String(localized: " يا \(name)")
         return Text(title: String(localized: "اشتقنا لك\(who)"),
-                    body: String(localized: "نجيمة تنتظرك في السماء، ونجوم «\(star)» مشتاقة ترجع تضويها"))
+                    body: String(localized: "نجيمة تنتظرك في السماء، ونجوم «\(star)» مشتاقة لك، ارجع ضويها"))
     }
 
     // «نقطة واحدة»، «نقطتين»، «٥ نقاط»، «١٥ نقطة» (English: "1 point", "5 points")
@@ -270,20 +270,19 @@ enum NujaimaNotifications {
     }
 
     // Nujaima on a small night-sky card, saved as a file the notification can show.
-    // Each card is drawn once per picture and theme (3 pictures × 2 themes) and reused: drawing
+    // Each card is drawn once per picture (3 pictures) and reused: drawing
     // and encoding it again for every one of ~60 reminders blocked the main thread for seconds
     // after each habit change (measured 3.6 s), which made the whole app lag. Every notification
     // still gets its own file, because iOS moves the file into its own store.
     private static var cards: [String: Data] = [:]
 
     static func attachment(for item: NotificationItem) -> UNNotificationAttachment? {
-        let navy = ColorTheme.current == .navy
-        let key = "\(item.imageName)-\(navy ? "navy" : "purple")"
+        let key = item.imageName
         let data: Data
         if let card = cards[key] {
             data = card
         } else {
-            guard let card = drawCard(imageName: item.imageName, navy: navy) else { return nil }
+            guard let card = drawCard(imageName: item.imageName) else { return nil }
             cards[key] = card
             data = card
         }
@@ -297,16 +296,13 @@ enum NujaimaNotifications {
         }
     }
 
-    private static func drawCard(imageName: String, navy: Bool) -> Data? {
+    private static func drawCard(imageName: String) -> Data? {
         guard let star = UIImage(named: imageName) else { return nil }
         let size = CGSize(width: 300, height: 300)
         let image = UIGraphicsImageRenderer(size: size).image { context in
             let cg = context.cgContext
-            let colors = (navy
-                ? [UIColor(red: 0.13, green: 0.21, blue: 0.37, alpha: 1).cgColor,
-                   UIColor(red: 0.05, green: 0.08, blue: 0.15, alpha: 1).cgColor]
-                : [UIColor(red: 0.43, green: 0.25, blue: 0.54, alpha: 1).cgColor,
-                   UIColor(red: 0.20, green: 0.13, blue: 0.25, alpha: 1).cgColor]) as CFArray
+            let colors = [UIColor(red: 0.43, green: 0.25, blue: 0.54, alpha: 1).cgColor,
+                          UIColor(red: 0.20, green: 0.13, blue: 0.25, alpha: 1).cgColor] as CFArray
             let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: nil)!
             cg.drawRadialGradient(gradient, startCenter: CGPoint(x: 150, y: 140), startRadius: 0,
                                   endCenter: CGPoint(x: 150, y: 150), endRadius: 230, options: .drawsAfterEndLocation)

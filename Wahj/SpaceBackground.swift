@@ -155,6 +155,10 @@ struct SpaceBackground: View {
 // المدار المحيط بشخصية النجمة. الحلقة المايلة نصها ورا نُجيمة ونصها قدامها،
 // فتبان كأنها جوّا المدار، والكوكب يلف حولها (ورا ثم قدام).
 // الاستخدام: StarOrbit { AnimatedStar(...) } أو StarOrbit() بدون شخصية.
+// Phase 4 (approved 2026-12-11, Option A): whatever is in the center (Najima) also travels a
+// small ellipse with the ring's tilt, in the same direction and at the same 14 s pace as the
+// planet, a touch larger and brighter on the near side, so star and orbit read as one
+// celestial element everywhere this design appears. Reduce Motion keeps her still.
 struct StarOrbit<Center: View>: View {
     // Redraws when the color theme changes (drawn colors follow the theme).
     @Environment(\.wahjColorTheme) private var colorTheme
@@ -168,6 +172,10 @@ struct StarOrbit<Center: View>: View {
     // ثواني اللفة الكاملة: بطيئة وناعمة
     private let planetPeriod = 14.0
     private let ticksPeriod = 60.0
+
+    // Najima's own small orbit (points): the "subtle" strength from the preview.
+    private let centerOrbitX: CGFloat = 15
+    private let centerOrbitY: CGFloat = 5.5
 
     // الحلقة المايلة
     private let ringWidth: CGFloat = 292
@@ -192,6 +200,9 @@ struct StarOrbit<Center: View>: View {
                     .accessibilityHidden(true)
 
                 center
+                    .scaleEffect(reduceMotion ? 1 : 0.97 + 0.05 * centerDepth(planetAngle))
+                    .brightness(reduceMotion ? 0 : -0.03 + 0.05 * centerDepth(planetAngle))
+                    .offset(reduceMotion ? .zero : centerOffset(planetAngle))
 
                 frontLayer(planetAngle: planetAngle)
                     .allowsHitTesting(false)
@@ -199,6 +210,19 @@ struct StarOrbit<Center: View>: View {
             }
         }
         .frame(width: 310, height: 280)
+    }
+
+    // Where Najima is on her small orbit, turned to the ring's tilt (same angle as the planet).
+    private func centerOffset(_ angle: Double) -> CGSize {
+        let x = centerOrbitX * cos(angle)
+        let y = centerOrbitY * sin(angle)
+        let tilt = ringTilt * .pi / 180
+        return CGSize(width: x * cos(tilt) - y * sin(tilt), height: x * sin(tilt) + y * cos(tilt))
+    }
+
+    // 0 on the far side of her orbit, 1 on the near side.
+    private func centerDepth(_ angle: Double) -> Double {
+        (sin(angle) + 1) / 2
     }
 
     // اللي ورا نُجيمة: الدوائر، العلامات اللي تدور، النص الخلفي من الحلقة

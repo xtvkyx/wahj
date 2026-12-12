@@ -28,43 +28,64 @@ struct WeekDaysView: View {
                 }
             }
         }
-        .frame(height: 69)
+        .frame(height: 86)
     }
 
     private func dayButton(_ day: DailyDashboard) -> some View {
         Button {
             selectedDayID = day.id
         } label: {
-            VStack(spacing: 6) {
+            VStack(spacing: 5) {
                 Text(day.weekdaySymbol)
                     .font(.system(size: 14, weight: .medium))
 
                 Text(day.dayNumber)
                     .font(.system(size: 16, weight: .bold))
+
+                // The day's star (Phase 4): full, half or empty; nothing for days without habits
+                // or still to come. Gold stays for earned stars (Lamis/DayCountText.swift).
+                dayStar(day)
+                    .frame(height: 14)
             }
+            // The selected day (today by default) in the Khuzama accent, like the other selected
+            // elements; it was the bright cream (Phase 4, Lamis's feedback).
             .foregroundStyle(
                 selectedDayID == day.id
-                ? AppTheme.points
+                ? AppTheme.onAccent
                 : Theme.pink
             )
             .frame(maxWidth: .infinity)
-            .frame(height: 65)
-            .background(Theme.card.opacity(0.8))
+            .frame(height: 82)
+            .background(selectedDayID == day.id ? AppTheme.accent : Theme.card.opacity(0.8))
             .clipShape(RoundedRectangle(cornerRadius: 18))
             .overlay {
                 RoundedRectangle(cornerRadius: 18)
-                    .stroke(
-                        selectedDayID == day.id
-                        ? AppTheme.points
-                        : Theme.border,
-                        lineWidth: selectedDayID == day.id ? 2 : 1
-                    )
+                    .stroke(selectedDayID == day.id ? Color.clear : Theme.border, lineWidth: 1)
             }
             // مساحة للإطار عشان ما ينقص من فوق وتحت
             .padding(.vertical, 2)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(day.dateText)")
+    }
+
+    private func starState(_ day: DailyDashboard) -> DayStarState {
+        DayStarState(done: day.habits.filter(\.isDone).count, total: day.habits.count,
+                     isFuture: day.habits.first?.isFuture == true)
+    }
+
+    @ViewBuilder
+    private func dayStar(_ day: DailyDashboard) -> some View {
+        let state = starState(day)
+        if let symbol = state.symbol {
+            Image(systemName: symbol)
+                .font(.system(size: 12, weight: .semibold))
+                // Earned light in gold; a missed day stays a quiet outline in the tile's colour.
+                // (On the selected tile it takes the label colour, readable on the Khuzama fill.)
+                .foregroundStyle(selectedDayID == day.id ? AnyShapeStyle(AppTheme.onAccent)
+                                 : state == .empty ? AnyShapeStyle(.secondary) : AnyShapeStyle(Theme.starLit))
+                .accessibilityHidden(true)
+        }
     }
 }
 

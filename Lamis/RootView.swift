@@ -17,12 +17,12 @@ struct RootView: View {
     @State private var drift: (arrival: CGFloat, departure: CGFloat) = (0, 0)
     // A pushed screen (Add Habit, My Sky from Home, the Friends steps) hides the tab bar.
     @State private var tabBarHidden = false
+    // The floating tab bar's height with its bottom padding, measured (it grows with text size).
+    @State private var tabBarHeight: CGFloat = 0
     // Nujaima's notification explanation for Friends (Lamis/NotificationExplanation.swift).
     @State private var isExplainingFriendsNotifications = false
     // Joined through an invite: explain once the invite sheet has closed.
     @State private var askAfterInvite = false
-    // The first habit's name right after the guided onboarding: the finishing moment, once.
-    @AppStorage(OnboardingFinish.firstHabitKey) private var onboardingFirstHabit = ""
 
     var body: some View {
         @Bindable var store = store
@@ -32,6 +32,11 @@ struct RootView: View {
             AppTheme.background.ignoresSafeArea()
 
             page
+                // Room under the last row of every scrolling page, so nothing stays behind
+                // the floating tab bar. The bar's safe-area inset below doesn't reach inside a
+                // NavigationStack (Home, My Habits, Friends, and Settings pushed from Home), so
+                // the scroll content gets the same room as a content margin instead.
+                .contentMargins(.bottom, tabBarClearance, for: .scrollContent)
                 .id(selectedTab)
                 .transition(TabSwitch.transition(arrival: drift.arrival, departure: drift.departure))
         }
@@ -39,6 +44,7 @@ struct RootView: View {
             tabBarHidden = hidden
         }
         // The one tab bar for all tabs: it stays still while the pages switch.
+        // Its inset keeps My Star's buttons (no NavigationStack there) above it.
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !tabBarHidden {
                 BottomTabBar(selected: tabSelection)
@@ -46,6 +52,7 @@ struct RootView: View {
                     .padding(.horizontal, 20)
                     .padding(.bottom, 8)
                     .environment(\.layoutDirection, appLayoutDirection)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tabBarHeight = $0 }
             }
         }
         // One missed page for all habits that missed a day. After it closes, it's shown again
@@ -66,7 +73,8 @@ struct RootView: View {
         ), presenting: store.justFinished) { _ in
             Button("شكراً") { }
         } message: { habit in
-            Text("أكملت رحلة \"\(habit.name)\" — \(arabicNumber(habit.durationDays)) اليوم!")
+            // «٢١ يوم» with the right Arabic count (Lamis/DayCountText.swift).
+            Text("كملت رحلة «\(habit.name)»: \(dayCountText(habit.durationDays))!")
         }
         // A friend invite (link or code) opened before or after signing in.
         .sheet(item: Binding(
@@ -85,12 +93,6 @@ struct RootView: View {
             }, onClose: { inviteInbox.clear() })
         }
         .notificationExplanation(.friends, isPresented: $isExplainingFriendsNotifications)
-        .fullScreenCover(isPresented: Binding(
-            get: { !onboardingFirstHabit.isEmpty },
-            set: { if !$0 { onboardingFirstHabit = "" } }
-        )) {
-            OnboardingFinishView(habitName: onboardingFirstHabit) { onboardingFirstHabit = "" }
-        }
         .task { WahjTips.configure() }
         .environment(\.askForFriendsNotifications, askForFriendsNotifications)
         // Check for a new day / missed days whenever the app comes back to the front.
@@ -111,14 +113,24 @@ struct RootView: View {
         }
     }
 
-    // Starting or joining a journey: Nujaima explains notifications if iOS hasn't asked yet.
+    // Starting or joining a journey: Nujaima explains notifications if iOS hasn't asked yet
+    // and "Not now" wasn't chosen before.
     private func askForFriendsNotifications() {
         Task {
             let status = await NotificationExplanation.currentStatus()
-            if NotificationExplanation.shouldAsk(status: status, wantsNotifications: true) {
+            if NotificationExplanation.shouldAsk(status: status, wantsNotifications: true,
+                                                 declined: NotificationExplanation.declined) {
                 isExplainingFriendsNotifications = true
             }
         }
+    }
+
+    // The scroll room for the tab bar: its height plus a small gap, on the pages inside a
+    // NavigationStack. Not on My Star, which gets the bar's inset directly, and none while
+    // a pushed screen hides the bar.
+    private var tabBarClearance: CGFloat {
+        guard !tabBarHidden, selectedTab != 2 else { return 0 }
+        return tabBarHeight + 12
     }
 
     @ViewBuilder private var page: some View {

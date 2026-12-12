@@ -52,4 +52,10 @@ extension View {
     func hidesTabBar(_ hidden: Bool = true) -> some View {
         preference(key: TabBarHiddenKey.self, value: hidden)
     }
+
+    // RootView gives the tab pages' scroll content room for the floating tab bar. Sheets and
+    // full-screen covers opened from a page inherit that room, but have no tab bar: they reset it.
+    func withoutTabBarRoom() -> some View {
+        contentMargins(.bottom, 0, for: .scrollContent)
+    }
 }

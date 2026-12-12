@@ -19,12 +19,13 @@ enum Theme {
     static var starLit: Color    { ColorTheme.color("StarLit") }     // filled star
 }
 
-// Wahj's color themes. Purple is the original design (Color Sets "Theme…", unchanged);
-// Navy is a night-sky alternative (Color Sets "Navy…"). Each has light and dark values,
-// so Appearance (light / dark / device) works with both. Saved with
-// @AppStorage("colorTheme") on the device and synced in the iCloud profile.
+// Wahj's color theme: Purple (Color Sets "Theme…"), with light and dark values for
+// Appearance. The Navy alternative was removed in Phase 4 (decided by Lamis on 2026-12-11);
+// a saved or synced "navy" from an earlier build simply reads as Purple (`current` below and
+// @AppStorage both fall back to Purple for an unknown value). The key stays in the iCloud
+// profile so older builds keep syncing.
 enum ColorTheme: String, CaseIterable, Sendable {
-    case purple, navy
+    case purple
 
     // An immutable String (Sendable): safe to read from any thread, like `current` below.
     nonisolated static let storageKey = "colorTheme"
@@ -40,26 +41,7 @@ enum ColorTheme: String, CaseIterable, Sendable {
         dynamicColor(role)
     }
 
-    nonisolated var assetPrefix: String {
-        switch self {
-        case .purple: "Theme"
-        case .navy: "Navy"
-        }
-    }
-
-    var title: String {
-        switch self {
-        case .purple: String(localized: "بنفسجي")
-        case .navy: String(localized: "كحلي")
-        }
-    }
-
-    var subtitle: String {
-        switch self {
-        case .purple: String(localized: "ألوان وهج الأصلية")
-        case .navy: String(localized: "سماء الليل")
-        }
-    }
+    nonisolated var assetPrefix: String { "Theme" }
 }
 
 // The user's appearance choice, saved with @AppStorage("appearance").
@@ -72,6 +54,14 @@ enum Appearance: String, CaseIterable {
         case .system: String(localized: "حسب الجهاز")
         case .light:  String(localized: "فاتح")
         case .dark:   String(localized: "داكن")
+        }
+    }
+
+    var subtitle: String {
+        switch self {
+        case .system: String(localized: "يتبع جوالك")
+        case .light:  String(localized: "نهاري")
+        case .dark:   String(localized: "ليلي")
         }
     }
 

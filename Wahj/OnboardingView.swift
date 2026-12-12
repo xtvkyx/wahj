@@ -43,9 +43,6 @@ struct OnboardingView: View {
     // نفس اختيار المظهر في الإعدادات، ويتطبق على التطبيق كله فورًا.
     @AppStorage("appearance", store: .standard)
     private var appearance = "dark"
-    // لون وهج: بنفسجي (الأصلي) أو كحلي، ويتطبق على التطبيق كله فورًا.
-    @AppStorage(ColorTheme.storageKey, store: .standard)
-    private var colorTheme = ColorTheme.purple
 
     @AppStorage("displayName")
     private var savedName = ""
@@ -126,31 +123,18 @@ struct OnboardingView: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(IntroColors.secondary)
 
-            Text("اختار شكل وهج")
+            // Phase 4: with the Navy theme removed, this page is back to its own original
+            // light / dark choice (as in the first App Store version, f26b5cb), without the
+            // color-theme row.
+            Text("وش يريح عينك؟")
                 .font(.title.bold())
 
-            // لون وهج: شكلين لنفس وهج، بمعاينة كبيرة لكل واحد
-            Text("شكلين لنفس وهج: بنفسجي دافئ، أو كحلي هادئ مثل سماء الليل.")
-                .font(.subheadline)
-                .foregroundStyle(IntroColors.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-
-            HStack(spacing: 16) {
-                ForEach(ColorTheme.allCases, id: \.self) { option in
-                    ColorThemeCard(option: option, isSelected: colorTheme == option, previewHeight: 270) {
-                        colorTheme = option
-                    }
+            HStack(alignment: .top, spacing: 14) {
+                ForEach(IntroAppearance.allCases) { option in
+                    appearanceOption(option)
                 }
             }
-            .padding(.top, 22)
-
-            // الفاتح والداكن يتغيّرون من الإعدادات (التطبيق يبدأ بالداكن)
-            Text("تقدر تغيّر المظهر الفاتح أو الداكن من الإعدادات في أي وقت.")
-                .font(.footnote)
-                .foregroundStyle(IntroColors.secondary)
-                .frame(maxWidth: .infinity)
-                .multilineTextAlignment(.center)
-                .padding(.top, 14)
+            .padding(.top, 28)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, 24)
@@ -246,15 +230,14 @@ struct OnboardingView: View {
 
     private var namePage: some View {
         VStack(spacing: 14) {
-            ZStack {
-                StarOrbit()
-                    .scaleEffect(0.75)
-
+            // Sleeping Najima inside her orbit, moving along it like everywhere else (Phase 4).
+            StarOrbit {
                 Image("starSleeping")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 175, height: 175)
+                    .frame(width: 233, height: 233)
             }
+            .scaleEffect(0.75)
             .frame(height: 235)
             .accessibilityHidden(true)
 

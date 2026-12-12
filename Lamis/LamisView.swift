@@ -58,7 +58,7 @@ struct LamisView: View {
                             }
 
                             if !otherHabits.isEmpty {
-                                sectionTitle(String(localized: "ليست اليوم"))
+                                sectionTitle(String(localized: "مو اليوم"))
                                 ForEach(otherHabits) { habit in
                                     card(for: habit)
                                         .opacity(0.55)
@@ -97,7 +97,8 @@ struct LamisView: View {
             } message: { _ in
                 Text("تنحذف العادة وتذكيراتها، وتبقى نقاطك ونجومك اللي جمعتها.")
             }
-            .sheet(isPresented: $isAddingHabit) {
+            // The tab bar tip waits until the sheet has closed, so it never shows over the form.
+            .sheet(isPresented: $isAddingHabit, onDismiss: WahjTips.closedAddHabit) {
                 AddHabitView()
             }
         }

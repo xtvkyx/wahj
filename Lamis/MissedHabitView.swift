@@ -15,7 +15,6 @@ struct MissedHabitView: View {
     var onClose: () -> Void = {}
 
     @Environment(\.dismiss) private var dismiss
-    @State private var rotation = 0.0
 
     var body: some View {
         VStack(spacing: 16) {
@@ -36,33 +35,21 @@ struct MissedHabitView: View {
             }
             Spacer()
 
-            ZStack {
-                // glow (back layer)
-                Circle()
-                    .fill(RadialGradient(
-                        colors: [Color.yellow.opacity(0.3), .clear],
-                        center: .center, startRadius: 0, endRadius: 170))
-
-                // rings
-                OrbitRings(rotation: rotation)
-                    .padding(20)
-
-                // star (front layer)
-                Image("sad_star")
-                    .resizable()
-                    .scaledToFit()
-                    .padding(55)
-            }
-            // Same proportions as before (340 / 300 / 230), but the star gives way first when
-            // the text needs room, so the title, note and names are never cut off.
-            .frame(maxWidth: 340, maxHeight: 340)
-            .aspectRatio(1, contentMode: .fit)
-            .layoutPriority(-1)
-            .onAppear {
-                withAnimation(.linear(duration: 30).repeatForever(autoreverses: false)) {
-                    rotation = -360
+            // Sad Najima in the same orbit as everywhere else (Phase 4): she breathes and moves
+            // along it (Wahj/SpaceBackground.swift). The orbit gives way first when the text
+            // needs room, so the title, note and names are never cut off.
+            GeometryReader { geo in
+                StarOrbit {
+                    AnimatedStar(imageName: "sad_star", size: 190)
                 }
+                .environment(\.layoutDirection, .leftToRight)
+                .scaleEffect(min(geo.size.width / 310, geo.size.height / 280, 1))
+                .frame(width: geo.size.width, height: geo.size.height)
             }
+            .frame(maxWidth: 310, maxHeight: 280)
+            .aspectRatio(310 / 280, contentMode: .fit)
+            .layoutPriority(-1)
+            .accessibilityHidden(true)
 
             VStack(spacing: 8) {
                 Text(missedHabitsTitle(habitNames.count))
@@ -75,20 +62,32 @@ struct MissedHabitView: View {
                     .foregroundStyle(AppTheme.text.opacity(0.75))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                VStack(spacing: 4) {
+                // The missed habits as clouded stars: dim, not red, still part of the sky.
+                VStack(alignment: .leading, spacing: 8) {
                     ForEach(Array(habitNames.enumerated()), id: \.offset) { _, name in
-                        Text(name)
-                            .font(.headline)
-                            .foregroundStyle(Theme.pink)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: 10) {
+                            Image(systemName: "sparkle")
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundStyle(AppTheme.textSecondary.opacity(0.55))
+                                .accessibilityHidden(true)
+                            Text(name)
+                                .font(.headline)
+                                .foregroundStyle(AppTheme.text)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 12)
+                .background(AppTheme.surface.opacity(0.6), in: RoundedRectangle(cornerRadius: 18))
+                .overlay(RoundedRectangle(cornerRadius: 18).stroke(AppTheme.border.opacity(0.6), lineWidth: 1))
+                .padding(.top, 4)
             }
             .padding(.top, 8)
 
             VStack(spacing: 10) {
-                ActionButton(title: String(localized: "إستخدم فرصة الشهر"), icon: "arrow.counterclockwise", isPrimary: true) {
+                // The monthly restore lights the clouded day again.
+                ActionButton(title: String(localized: "استخدم فرصة الشهر"), icon: "sparkles", isPrimary: true) {
                     onUseSaver()
                     dismiss()
                 }
@@ -108,7 +107,7 @@ struct MissedHabitView: View {
                         .foregroundStyle(AppTheme.textSecondary)
                         .multilineTextAlignment(.center)
                 }
-                ActionButton(title: String(localized: "إبدأ سلسلة جديدة"), icon: nil, isPrimary: false) {
+                ActionButton(title: String(localized: "ابدأ سلسلة جديدة"), icon: nil, isPrimary: false) {
                     onRestart()
                     dismiss()
                 }
@@ -173,5 +172,7 @@ struct ActionButton: View {
 }
 
 #Preview {
-    MissedHabitView()
+    MissedHabitView(habitNames: ["قراءة ١٠ صفحات", "Journaling", "مشي ٢٠ دقيقة"])
+        .environment(\.layoutDirection, .rightToLeft)
+        .preferredColorScheme(.dark)
 }

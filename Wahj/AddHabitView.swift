@@ -19,9 +19,6 @@ struct AddHabitView: View {
     // بعد أول عادة ينتقل التطبيق من صفحات البداية إلى الصفحات الرئيسية.
     @AppStorage("hasCompletedOnboarding")
     private var hasCompletedOnboarding = false
-    // The first habit's name, for the finishing moment after onboarding (Lamis/OnboardingFinish.swift).
-    @AppStorage(OnboardingFinish.firstHabitKey)
-    private var onboardingFirstHabit = ""
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     // عند تمرير عادة، الصفحة تعدّلها بدل إضافة عادة جديدة.
@@ -59,6 +56,8 @@ struct AddHabitView: View {
     @State private var isConfirmingLeave = false
     // Nujaima explains notifications before iOS asks (Lamis/NotificationExplanation.swift).
     @State private var isExplainingNotifications = false
+    // The explanation came from saving (save when it closes), not from turning the reminder on.
+    @State private var savesAfterExplanation = false
 
     init(editing: Habit? = nil) {
         self.editing = editing
@@ -88,6 +87,17 @@ struct AddHabitView: View {
     // Changed since the sheet opened and not saved yet (a new habit counts as saved once added).
     private var hasUnsavedChanges: Bool {
         !didAddHabit && draft != initialDraft
+    }
+
+    // «ابدأ رحلتك» only for the very first habit; after that a plain «أضف عادة».
+    // Fixed when the sheet opens, so the label doesn't change at the moment of saving.
+    @State private var isFirstHabit: Bool?
+
+    private var saveButtonTitle: String {
+        if editing != nil { return String(localized: "حفظ") }
+        return (isFirstHabit ?? store.habits.isEmpty)
+            ? String(localized: "ابدأ رحلتك")
+            : String(localized: "أضف عادة")
     }
 
     // The close button: straight away when nothing changed, otherwise ask first.
@@ -170,7 +180,7 @@ struct AddHabitView: View {
                 Button {
                     requestSave()
                 } label: {
-                    Text(editing == nil ? String(localized: "ابدأ رحلتك") : String(localized: "حفظ"))
+                    Text(saveButtonTitle)
                         .scaledFont(size: 17, weight: .bold)
                         .foregroundStyle(
                             AppTheme.background
@@ -207,8 +217,26 @@ struct AddHabitView: View {
         // A bottom sheet: swipe down to close, unless there are unsaved changes.
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(hasUnsavedChanges)
+        // A sheet has no tab bar: no extra room at the end of the form (Lamis/TabSwitchTransition.swift).
+        .withoutTabBarRoom()
+        .onAppear { isFirstHabit = store.habits.isEmpty }
         .notificationExplanation(.reminder, isPresented: $isExplainingNotifications) {
-            saveHabit()
+            if savesAfterExplanation {
+                savesAfterExplanation = false
+                saveHabit()
+            }
+        }
+        // Turning the reminder on is an explicit request: explain even after an earlier "Not now".
+        .onChange(of: reminderEnabled) { _, isOn in
+            guard isOn else { return }
+            Task {
+                let status = await NotificationExplanation.currentStatus()
+                if NotificationExplanation.shouldAsk(status: status, wantsNotifications: true,
+                                                     declined: NotificationExplanation.declined, explicit: true) {
+                    nameFocused = false
+                    isExplainingNotifications = true
+                }
+            }
         }
         .confirmationDialog("تبي تطلع بدون حفظ؟", isPresented: $isConfirmingLeave, titleVisibility: .visible) {
             Button("اطلع بدون حفظ", role: .destructive) { dismiss() }
@@ -224,7 +252,7 @@ struct AddHabitView: View {
         } message: {
             Text("حفظنا اسم العادة وأيامها ومدتها ووقت التذكير.")
         }
-        .alert("تعذر الحفظ", isPresented: $showError) {
+        .alert("ما قدرنا نحفظ", isPresented: $showError) {
             Button("تمام", role: .cancel) {}
         } message: {
             Text(errorMessage)
@@ -275,6 +303,9 @@ struct AddHabitView: View {
                     }
                 }
             }
+            // Same as the icon row: runs to the screen edge instead of being cut at the margin.
+            .padding(.horizontal, -22)
+            .contentMargins(.horizontal, 22, for: .scrollContent)
         }
     }
 
@@ -315,8 +346,7 @@ struct AddHabitView: View {
                             .font(.system(size: 22))
                             .foregroundStyle(pink)
                             .frame(width: 60, height: 56)
-                            // Selected: a soft tint of the theme's accent (mauve in Purple,
-                            // starlight blue in Navy) with a thin outline.
+                            // Selected: a soft tint of the theme's accent (mauve) with a thin outline.
                             .background(
                                 selectedIcon == icon ? pink.opacity(0.22) : surface,
                                 in: RoundedRectangle(cornerRadius: 18)
@@ -680,15 +710,17 @@ struct AddHabitView: View {
         return words[n] ?? "\(arabicNumber(n)) مرة"
     }
 
-    // Saving with the reminder on: if iOS hasn't asked yet, Nujaima explains first, and the habit
-    // is saved when that closes (allowed or not).
+    // Saving with the reminder on: if iOS hasn't asked yet (and "Not now" wasn't chosen before),
+    // Nujaima explains first, and the habit is saved when that closes (allowed or not).
     private func requestSave() {
         guard canSave, !didAddHabit else { return }
         guard reminderEnabled else { saveHabit(); return }
         Task {
             let status = await NotificationExplanation.currentStatus()
-            if NotificationExplanation.shouldAsk(status: status, wantsNotifications: true) {
+            if NotificationExplanation.shouldAsk(status: status, wantsNotifications: true,
+                                                 declined: NotificationExplanation.declined) {
                 nameFocused = false
+                savesAfterExplanation = true
                 isExplainingNotifications = true
             } else {
                 saveHabit()
@@ -726,14 +758,9 @@ struct AddHabitView: View {
                 dailyGoal: dailyGoal,
                 constellationIndex: selectedStar
             ))
-            if hasCompletedOnboarding {
-                showSavedMessage = true
-            } else {
-                // The guided onboarding's last step: RootView shows the finishing moment.
-                onboardingFirstHabit = name
-                hasCompletedOnboarding = true
-                dismiss()
-            }
+            // As in the original flow: the saved message, also after the first habit (its «تمام»
+            // finishes onboarding).
+            showSavedMessage = true
         }
     }
 }

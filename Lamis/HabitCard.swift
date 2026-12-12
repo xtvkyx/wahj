@@ -120,7 +120,7 @@ struct HabitCard: View {
         }
         .sensoryFeedback(.increase, trigger: habit.isDoneToday) { _, done in done }
         .accessibilityLabel(habit.name)
-        .accessibilityValue(isDone ? String(localized: "تم") : String(localized: "لم يتم"))
+        .accessibilityValue(isDone ? String(localized: "تم") : String(localized: "ما تم بعد"))
     }
 }
 

@@ -329,9 +329,11 @@ struct FriendsListView: View {
             onSelectJourney(other.id)
         } label: {
             HStack(spacing: 12) {
+                // Decorative: VoiceOver read the symbol's name ("Bookmark") before the title.
                 Image(systemName: other.journey.habitIcon)
                     .foregroundStyle(AppTheme.accent)
                     .frame(width: 24)
+                    .accessibilityHidden(true)
                 Text(other.journey.habitTitle)
                     .font(.subheadline.bold())
                     .foregroundStyle(AppTheme.text)
@@ -339,6 +341,7 @@ struct FriendsListView: View {
                 Image(systemName: "chevron.forward")
                     .font(.caption.bold())
                     .foregroundStyle(AppTheme.textSecondary)
+                    .accessibilityHidden(true)
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)

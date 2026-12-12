@@ -218,10 +218,10 @@ enum JourneyError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notSignedIn: return String(localized: "سجّل دخولك إلى iCloud في إعدادات الجوال لتستخدم الأصدقاء.")
+        case .notSignedIn: return String(localized: "سجل دخولك في iCloud من إعدادات الجوال عشان تستخدم الأصدقاء.")
         case .invalid: return String(localized: "رمز الدعوة غير صحيح.")
-        case .expired: return String(localized: "انتهت صلاحية هذه الدعوة.")
-        case .revoked: return String(localized: "أُلغيت هذه الدعوة.")
+        case .expired: return String(localized: "هذي الدعوة انتهت صلاحيتها.")
+        case .revoked: return String(localized: "هذي الدعوة انلغت.")
         }
     }
 }

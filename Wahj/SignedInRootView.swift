@@ -31,8 +31,10 @@ struct SignedInRootView: View {
                     ProgressView().tint(AppTheme.text)
                 }
             } else {
-                // The guided first-time experience (Lamis/GuidedOnboarding.swift, Phase 3 Stage B).
-                GuidedOnboardingView()
+                // The original first-time flow (restored at Lamis's request, 2026-12-12): look and
+                // name, then the welcome pages (with the constellation step indicator), the star and
+                // the first habit. The Phase 3 guided onboarding (Lamis/GuidedOnboarding.swift) is unused.
+                OnboardingView()
             }
         }
         .onAppear {
@@ -53,7 +55,7 @@ struct SignedInRootView: View {
                 LegacyHabitMigration.decline(account: HabitStore.accountDefaults(for: accountID))
             }
         } message: {
-            Text("وجدنا عادات حُفظت على هذا الجهاز قبل تسجيل الدخول. تبي تضيفها لحسابك؟ تبقى محفوظة على الجهاز في الحالتين.")
+            Text("لقينا عادات محفوظة على هذا الجهاز من قبل ما تسجل دخولك. تبي تضيفها لحسابك؟ تبقى محفوظة على الجهاز في الحالتين.")
         }
     }
 }

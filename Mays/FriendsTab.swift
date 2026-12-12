@@ -100,11 +100,11 @@ final class InviteItem: NSObject, UIActivityItemSource {
         // The code and how to use it first (works even if the link doesn't open Wahj),
         // then the link (https: tappable in WhatsApp, opens Wahj directly).
         let text = String(localized: """
-        تعال نكمل نجمة «\(star)» سوا في وَهج
+        تعال نكمل نجمة «\(star)» سوا في وهج
         عادتنا: \(invite.habitTitle)
 
         رمز الدعوة: \(InviteCode.formatted(invite.code))
-        اضغط الرابط تحت، أو افتح وَهج ← الأصدقاء ← «عندك رمز دعوة؟» والصق الرمز.
+        اضغط الرابط تحت، أو افتح وهج ← الأصدقاء ← «عندك رمز دعوة؟» والصق الرمز.
         """)
         self.init(text: text, url: InviteCode.webLink(for: invite.code))
     }
@@ -122,7 +122,7 @@ final class InviteItem: NSObject, UIActivityItemSource {
     // العنوان والصورة فوق النافذة
     func activityViewControllerLinkMetadata(_ vc: UIActivityViewController) -> LPLinkMetadata? {
         let info = LPLinkMetadata()
-        info.title = String(localized: "دعوة من وَهج")
+        info.title = String(localized: "دعوة من وهج")
         info.originalURL = url
         // Wahj's app icon (InviteIcon is made from it), like other apps' share previews.
         if let image = UIImage(named: "InviteIcon") ?? UIImage(named: "starCharacter") {

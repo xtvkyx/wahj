@@ -5,7 +5,7 @@
 //  Phase 3, Stage B: the guided first-time experience (replaces OnboardingView + WelcomeView in
 //  SignedInRootView; those files stay unused, unchanged). One sequence with a constellation
 //  progress indicator (Lamis/OnboardingProgress.swift):
-//    1. welcome (Nujaima, Wahj's purpose)   2. theme (unchanged choice)   3. name
+//    1. welcome (Nujaima, Wahj's purpose)   2. look (dark or light)   3. name
 //    4. light your first star (interactive)  5. choose your star (Wahj/StarSelectionView.swift)
 //  then the first habit (Add Habit, with suggestions). Saving it ends onboarding.
 //  Replay mode (Stage C, from Settings) shows steps 1 and 4 only and changes nothing.
@@ -38,8 +38,9 @@ struct GuidedOnboardingView: View {
     var mode: OnboardingMode = .firstRun
     var onFinishReplay: () -> Void = {}
 
-    // The same theme setting as before (and Settings); applied to the whole app right away.
-    @AppStorage(ColorTheme.storageKey, store: .standard) private var colorTheme = ColorTheme.purple
+    // Dark or light, the same setting as Settings; applied to the whole app right away.
+    // (Before Phase 4 this step chose Purple or Navy; Navy was removed.)
+    @AppStorage("appearance", store: .standard) private var appearance = Appearance.dark
     @AppStorage("displayName") private var savedName = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -76,6 +77,8 @@ struct GuidedOnboardingView: View {
                 }
                 .scrollIndicators(.hidden)
                 .scrollDismissesKeyboard(.interactively)
+                // The chosen look's glow reaches past the content edge without being cut.
+                .scrollClipDisabled()
 
                 OnboardingProgress(current: index, total: mode.totalSteps)
                     .padding(.vertical, 14)
@@ -88,6 +91,8 @@ struct GuidedOnboardingView: View {
         }
         .foregroundStyle(AppTheme.text)
         .environment(\.layoutDirection, appLayoutDirection)
+        // Replayed from Settings it opens over a tab page: no tab bar room here.
+        .withoutTabBarRoom()
         .sensoryFeedback(.selection, trigger: index)
         .fullScreenCover(isPresented: $showStarSelection) {
             StarSelectionView(progressStep: (index: mode.totalSteps - 1, total: mode.totalSteps))
@@ -206,7 +211,7 @@ struct GuidedOnboardingView: View {
         .padding(.top, 8)
     }
 
-    // 2. The theme choice, unchanged (same texts and cards as before).
+    // 2. The look: Wahj dark (the night sky, the default) or light.
     private var themeStep: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("قبل ما نبدأ")
@@ -214,19 +219,19 @@ struct GuidedOnboardingView: View {
                 .foregroundStyle(AppTheme.textSecondary)
             Text("اختار شكل وهج")
                 .font(.title.bold())
-            Text("شكلين لنفس وهج: بنفسجي دافئ، أو كحلي هادئ مثل سماء الليل.")
+            Text("داكن مثل سماء الليل، أو فاتح للنهار.")
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 16) {
-                ForEach(ColorTheme.allCases, id: \.self) { option in
-                    ColorThemeCard(option: option, isSelected: colorTheme == option, previewHeight: 270) {
-                        colorTheme = option
+                ForEach([Appearance.dark, Appearance.light], id: \.self) { option in
+                    AppearancePreviewCard(option: option, isSelected: appearance == option, previewHeight: 270) {
+                        appearance = option
                     }
                 }
             }
             .padding(.top, 22)
-            Text("تقدر تغيّر المظهر الفاتح أو الداكن من الإعدادات في أي وقت.")
+            Text("تقدر تغيره من الإعدادات متى ما بغيت.")
                 .font(.footnote)
                 .foregroundStyle(AppTheme.textSecondary)
                 .frame(maxWidth: .infinity)
@@ -239,13 +244,14 @@ struct GuidedOnboardingView: View {
     // 3. The name (same texts as before).
     private var nameStep: some View {
         VStack(spacing: 14) {
-            ZStack {
-                StarOrbit().scaleEffect(0.75)
+            // Sleeping Najima inside her orbit, moving along it like everywhere else (175 pt on screen).
+            StarOrbit {
                 Image("starSleeping")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 175, height: 175)
+                    .frame(width: 233, height: 233)
             }
+            .scaleEffect(0.75)
             .frame(height: 235)
             .accessibilityHidden(true)
 

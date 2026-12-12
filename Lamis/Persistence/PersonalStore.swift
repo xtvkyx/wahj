@@ -146,7 +146,7 @@ final class StoredProfile {
     var selectedStarIndex: Int = 0
     var celebrated: String = ""          // "0,1" — constellations whose celebration played
     var appearance: String = ""
-    var colorTheme: String = ""         // "purple" or "navy" (empty: not chosen yet)
+    var colorTheme: String = ""         // "purple" (older builds: "navy", read as Purple); empty: not chosen yet
     var updatedAt: Date = Date.distantPast
 
     init(owner: String) {

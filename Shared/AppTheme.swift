@@ -2,12 +2,16 @@
 //  AppTheme.swift
 //  Shared
 //
-//  The one color palette for every screen in Wahj, in light and dark, for the
-//  chosen color theme: Purple (Color Sets "Theme…") or Navy ("Navy…").
+//  The one color palette for every screen in Wahj, in light and dark: Purple
+//  (Color Sets "Theme…"). The Navy theme was removed in Phase 4.
 //  Each color is a Color Set in Wahj/Assets.xcassets with an Any
 //  (light) and a Dark value, so SwiftUI picks the right one for the
 //  appearance chosen in onboarding or Settings.
-//    Dark  = the unified palette (#33203F background, #4B2F5C cards, #F2B3E6 pink…)
+//    Dark  = the unified palette (#33203F background, #4B2F5C cards, #C6A7E6 Khuzama accent…)
+//  Phase 4 (2026-12-12): the pink accent was replaced by Saudi Khuzama (الخزامى): #744793 in
+//  light mode, its light tint #C6A7E6 in dark mode (readable on the night purples, 5.4:1 on
+//  cards); the purples stay, and gold stays for stars and rewards. The Color Set keeps its name
+//  "Pink" so every screen picks the new accent up without code changes.
 //    Light = the team's Figma light colors (Lamis's light mode)
 //  Use these names (or Theme's, which point to the same Color Sets) instead of
 //  writing Color(red:green:blue:) in a view.
@@ -15,8 +19,7 @@
 
 import SwiftUI
 
-// Every color follows the chosen color theme (Purple or Navy, see ColorTheme);
-// the root view is rebuilt when the theme changes.
+// Every color comes from the Purple Color Sets (see ColorTheme), in light and dark.
 enum AppTheme {
     // MARK: Surfaces
 
@@ -35,7 +38,7 @@ enum AppTheme {
 
     // MARK: Accent
 
-    /// The accent (pink in Purple, starlight blue in Navy) for buttons, selection, toggles and active icons.
+    /// The accent (Khuzama) for buttons, selection, toggles and active icons.
     static var accent: Color { ColorTheme.color("Pink") }
     /// Text and icons on top of an accent button.
     static var onAccent: Color { ColorTheme.color("OnAccent") }
@@ -55,11 +58,11 @@ enum AppTheme {
 
     // MARK: On the night-sky cards (constellation cards stay deep in both modes)
 
-    static var onSky: Color { themed(purple: (255, 244, 253), navy: (243, 247, 255)) }
-    static var onSkySecondary: Color { themed(purple: (227, 200, 234), navy: (195, 209, 236)) }
-    static var onSkyAccent: Color { themed(purple: (242, 179, 230), navy: (169, 196, 245)) }
+    static let onSky = rgb(255, 244, 253)
+    static let onSkySecondary = rgb(227, 200, 234)
+    static let onSkyAccent = rgb(198, 167, 230)   // light Khuzama (was pink)
     /// Text on an onSkyAccent badge (e.g. "مختارة").
-    static var onSkyAccentText: Color { themed(purple: (51, 32, 63), navy: (13, 21, 38)) }
+    static let onSkyAccentText = rgb(51, 32, 63)
 
     // MARK: Light and states
 
@@ -72,11 +75,8 @@ enum AppTheme {
     /// Success uses the gold light.
     static var success: Color { gold }
 
-    private static func themed(purple: (Double, Double, Double), navy: (Double, Double, Double)) -> Color {
-        func ui(_ c: (Double, Double, Double)) -> UIColor {
-            UIColor(red: c.0 / 255, green: c.1 / 255, blue: c.2 / 255, alpha: 1)
-        }
-        return ColorTheme.dynamicColor(purple: ui(purple), navy: ui(navy))
+    private static func rgb(_ red: Double, _ green: Double, _ blue: Double) -> Color {
+        Color(red: red / 255, green: green / 255, blue: blue / 255)
     }
 }
 

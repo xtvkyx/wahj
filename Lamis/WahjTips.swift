@@ -4,7 +4,7 @@
 //
 //  Phase 3, Stage C: short tips after onboarding (TipKit). Two tips, never at the same time:
 //    1. on My Habits' + button (once)
-//    2. on the tab bar, about «نجمتي» and «أصدقائي», only after + has been used
+//    2. on the tab bar, about «نجمتي» and «أصدقائي», only after the Add Habit sheet has closed
 //
 
 import SwiftUI
@@ -34,8 +34,14 @@ enum WahjTips {
         try? Tips.configure()
     }
 
-    // The + button was used: the first tip is done and the tab bar tip may show.
+    // The + button was used: the first tip is done.
     static func usedAddHabit() {
+        AddHabitTip().invalidate(reason: .actionPerformed)
+    }
+
+    // The Add Habit sheet has closed: now the tab bar tip may show. Unlocking it on the tap
+    // instead showed it on top of the open sheet (seen on a device, 2026-12-11).
+    static func closedAddHabit() {
         AddHabitTip().invalidate(reason: .actionPerformed)
         TabsTip.usedAddHabit = true
     }

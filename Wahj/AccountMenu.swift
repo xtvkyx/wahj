@@ -101,7 +101,8 @@ struct AccountSection: View {
             // Where the data syncs (the iPhone's iCloud account).
             Text(iCloudConnected
                  ? String(localized: "تتزامن عاداتك مع أجهزتك عن طريق iCloud.")
-                 : String(localized: "iCloud غير متصل في هذا الجهاز: عاداتك محفوظة عليه، وتتزامن لما تسجّل دخولك إلى iCloud من الإعدادات."))
+                 // Starts with an Arabic word, so the paragraph is laid out right to left.
+                 : String(localized: "هذا الجهاز مو متصل بـ iCloud: عاداتك محفوظة عليه، وتتزامن لما تسجل دخولك إلى iCloud من الإعدادات."))
                 .font(.caption)
                 .foregroundStyle(AppTheme.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)

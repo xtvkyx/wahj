@@ -43,3 +43,39 @@ func missedHabitsTitle(_ n: Int, arabic: Bool = appUsesArabic) -> String {
     default: return "افاا فاتتك \(arabicNumber(n)) عادة"
     }
 }
+
+// Najima's word on Home: how many of today's habits are left (Phase 4, Lamis's Home feedback):
+// "باقي لك عادة / عادتين / ٣ عادات / ١١ عادة", "خلصت عادات اليوم" / "1 habit left", "All done today"
+func habitsLeftText(_ n: Int, arabic: Bool = appUsesArabic) -> String {
+    guard arabic else { return n == 0 ? "All done today" : n == 1 ? "1 habit left" : "\(n) habits left" }
+    switch n {
+    case ...0: return "خلصت عادات اليوم"
+    case 1: return "باقي لك عادة"
+    case 2: return "باقي لك عادتين"
+    case 3...10: return "باقي لك \(arabicNumber(n)) عادات"
+    default: return "باقي لك \(arabicNumber(n)) عادة"
+    }
+}
+
+// A day's star on Home's week row, read from that day's habits (display only; the rules for
+// points and streaks don't change): every habit done = full, some = half, none = empty;
+// no star for a day without habits or one still to come.
+enum DayStarState: Equatable {
+    case full, half, empty, none
+
+    init(done: Int, total: Int, isFuture: Bool) {
+        if total == 0 || isFuture { self = .none }
+        else if done == total { self = .full }
+        else if done > 0 { self = .half }
+        else { self = .empty }
+    }
+
+    var symbol: String? {
+        switch self {
+        case .full: "star.fill"
+        case .half: "star.leadinghalf.filled"
+        case .empty: "star"
+        case .none: nil
+        }
+    }
+}

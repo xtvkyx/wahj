@@ -75,8 +75,8 @@ struct WahjApp: App {
                 ContentView()
                     .environment(\.locale, language.locale)
                     .environment(\.layoutDirection, language.layoutDirection)
-                    // Purple / Navy too: some views (backgrounds drawn with shapes or Canvas)
-                    // don't always re-read colors in place, which left Purple lines in Navy.
+                    // The color theme too (only Purple since Phase 4): some views (backgrounds
+                    // drawn with shapes or Canvas) don't always re-read colors in place.
                     // Redrawing every screen with a soft cross-fade is reliable; the open tab
                     // and Settings are kept (SceneStorage) and the user's data isn't touched.
                     .id("\(language.rawValue)-\(colorTheme.rawValue)")

@@ -88,7 +88,7 @@ struct DashboardHabitRow: View {
         .accessibilityLabel(habit.title)
         .accessibilityValue(habit.isDone ? String(localized: "منجزة، +\(habit.points) نقاط") : String(localized: "غير منجزة"))
         .accessibilityAddTraits(.isToggle)
-        .accessibilityHint(habit.isEditable ? String(localized: "اضغط لتسجيل إنجاز اليوم أو إلغائه") : String(localized: "يمكن تعديل إنجاز اليوم فقط"))
+        .accessibilityHint(habit.isEditable ? String(localized: "اضغط لتسجيل إنجاز اليوم أو إلغائه") : String(localized: "تقدر تعدل إنجاز اليوم بس"))
     }
 }
 
@@ -130,8 +130,7 @@ struct PointsBadge: View {
             Text("+\(points)")
                 .font(.system(size: 13, weight: .bold))
         }
-        .foregroundStyle(ColorTheme.dynamicColor(purple: UIColor(red: 0x8C / 255, green: 0x33 / 255, blue: 0x8C / 255, alpha: 1),
-                                                  navy: UIColor(red: 0x2F / 255, green: 0x55 / 255, blue: 0x97 / 255, alpha: 1)))
+        .foregroundStyle(Color(red: 0x8C / 255, green: 0x33 / 255, blue: 0x8C / 255))
         .padding(.horizontal, 14)
         .padding(.vertical, 7)
         .background(

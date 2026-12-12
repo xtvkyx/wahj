@@ -468,7 +468,7 @@ struct MySkyView: View {
         return VStack(spacing: 10) {
             HStack {
                 Text(due.isEmpty
-                     ? String(localized: "ما فيه عادات مستحقة اليوم")
+                     ? String(localized: "ما عندك عادات اليوم")
                      : String(localized: "أنجزت \(arabicNumber(done)) من \(arabicNumber(due.count)) عادات اليوم"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.text)

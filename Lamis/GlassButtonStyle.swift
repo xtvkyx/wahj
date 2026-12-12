@@ -4,7 +4,7 @@
 //
 //  A restrained, theme-tinted glass look for secondary controls only ("Continue without
 //  an account", back and close buttons): a light translucent material, a very light tint
-//  of the theme's sky color (purple in Purple, navy in Navy) and a fine border. It stays
+//  of the theme's sky color (purple) and a fine border. It stays
 //  visually below the white Sign in with Apple button, and the text keeps the theme's
 //  normal text color for contrast.
 //

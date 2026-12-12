@@ -64,7 +64,9 @@ struct WelcomeView: View {
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
 
-                pageDots
+                // Phase 4: the small constellation step indicator (Lamis/OnboardingProgress.swift)
+                // in place of the page dots; follows the layout direction, respects Reduce Motion.
+                OnboardingProgress(current: page, total: pageCount)
                     .padding(.vertical, 24)
 
                 Button {
@@ -163,19 +165,6 @@ struct WelcomeView: View {
         }
     }
 
-    // النقطة الطويلة تمشي مع الصفحة الحالية
-    private var pageDots: some View {
-        HStack(spacing: 6) {
-            ForEach(0..<pageCount, id: \.self) { index in
-                Capsule()
-                    .fill(index == page ? pink : pink.opacity(0.25))
-                    .frame(width: index == page ? 22 : 8, height: 8)
-            }
-        }
-        .animation(.easeInOut(duration: 0.25), value: page)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("صفحة \(page + 1) من \(pageCount)")
-    }
 }
 
 #Preview {

@@ -111,7 +111,7 @@ struct HomeView: View {
                     dashboard(for: selectedDay)
                 } else {
                     ContentUnavailableView(
-                        String(localized: "لا توجد بيانات"),
+                        String(localized: "ما فيه بيانات"),
                         systemImage: "calendar"
                     )
                     .foregroundStyle(AppTheme.text)
@@ -138,7 +138,10 @@ struct HomeView: View {
             DashboardHeader(
                 greeting: day.greeting,
                 dateText: day.dateText,
-                streakDays: day.streakDays
+                streakDays: day.streakDays,
+                // Najima's word on today's habits left (Phase 4); only on today, when it has habits.
+                habitsLeft: isTodaySelected && !day.habits.isEmpty
+                    ? day.habits.filter { !$0.isDone }.count : nil
             )
             // الإعدادات (المظهر، الحساب وتسجيل الخروج) في الزاوية المقابلة للتحية
             .overlay(alignment: .topTrailing) {
@@ -182,11 +185,11 @@ struct HomeView: View {
     }
 
     private func dayNote(for day: DailyDashboard) -> String? {
-        if day.habits.isEmpty { return String(localized: "ما فيه عادات مستحقة في هذا اليوم") }
+        if day.habits.isEmpty { return String(localized: "ما عندك عادات في هذا اليوم") }
         if isTodaySelected { return nil }
         return day.habits.first?.isFuture == true
             ? String(localized: "ما تقدر تنجز عادات يوم ما جاء")
-            : String(localized: "الأيام السابقة للعرض فقط")
+            : String(localized: "الأيام اللي راحت للعرض بس")
     }
 }
 
@@ -196,6 +199,7 @@ struct DashboardHeader: View {
     let greeting: String
     let dateText: String
     let streakDays: Int
+    var habitsLeft: Int? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -213,19 +217,45 @@ struct DashboardHeader: View {
                 .fontWeight(.medium)
                 .foregroundStyle(Theme.pink.opacity(0.8))
 
-            HStack(spacing: 6) {
-                Image(systemName: "flame.fill")
-                Text(streakDaysText(streakDays))   // Lamis/DayCountText.swift
-                    .font(.subheadline)
-            }
-            .foregroundStyle(AppTheme.points)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 9)
-            .background(Theme.card)
-            .clipShape(Capsule())
-            .overlay {
-                Capsule()
-                    .stroke(Theme.border, lineWidth: 1)
+            HStack(alignment: .center, spacing: 10) {
+                HStack(spacing: 6) {
+                    Image(systemName: "flame.fill")
+                    Text(streakDaysText(streakDays))   // Lamis/DayCountText.swift
+                        .font(.subheadline)
+                }
+                .foregroundStyle(AppTheme.points)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 9)
+                .background(Theme.card)
+                .clipShape(Capsule())
+                .overlay {
+                    Capsule()
+                        .stroke(Theme.border, lineWidth: 1)
+                }
+
+                Spacer(minLength: 0)
+
+                // Najima with how many of today's habits are left (Lamis/DayCountText.swift).
+                if let habitsLeft {
+                    HStack(spacing: 6) {
+                        Image("starWink")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 30, height: 30)
+                            .accessibilityHidden(true)
+                        Text(habitsLeftText(habitsLeft))
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(AppTheme.textSecondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .padding(.leading, 6)
+                    .padding(.trailing, 12)
+                    .padding(.vertical, 4)
+                    .background(Theme.card, in: Capsule())
+                    .overlay(Capsule().stroke(Theme.border, lineWidth: 1))
+                    .accessibilityElement(children: .combine)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

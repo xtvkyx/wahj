@@ -7,10 +7,12 @@
 //  notifications:
 //    - reminders: saving a habit with its reminder on (Wahj/AddHabitView.swift)
 //    - Friends: starting or joining a journey (Lamis/RootView.swift, Mays/FriendsTab.swift)
-//  "Not now" (or swiping the sheet away) carries on without asking; the explanation comes back
-//  only at the next such moment, never at random. Background scheduling
-//  (Shared/NujaimaNotifications.swift) and arriving encouragements (Shared/SharedJourneys.swift)
-//  never ask.
+//  "Not now" (or swiping the sheet away) carries on without asking, and is remembered: after
+//  that the explanation doesn't come back with new habits or journeys (decided by Lamis on
+//  2026-12-11). It comes back only when the person explicitly asks for notifications: turning a
+//  habit's reminder on in Add or Edit Habit, or tapping «الإشعارات» in Settings.
+//  Background scheduling (Shared/NujaimaNotifications.swift) and arriving encouragements
+//  (Shared/SharedJourneys.swift) never ask.
 //
 
 import SwiftUI
@@ -22,9 +24,19 @@ enum NotificationExplanation {
         case friends    // encouragement from friends in a journey
     }
 
+    // Device-level: "Not now" was chosen (iOS permission is per device too).
+    static let declinedKey = "notificationExplanationDeclined"
+
+    static var declined: Bool {
+        get { UserDefaults.standard.bool(forKey: declinedKey) }
+        set { UserDefaults.standard.set(newValue, forKey: declinedKey) }
+    }
+
     // Explain first only when iOS hasn't asked yet and the person wants notifications now.
-    static func shouldAsk(status: UNAuthorizationStatus, wantsNotifications: Bool) -> Bool {
-        wantsNotifications && status == .notDetermined
+    // After "Not now", only an explicit request (turning a reminder on, Settings) brings it back.
+    static func shouldAsk(status: UNAuthorizationStatus, wantsNotifications: Bool,
+                          declined: Bool = false, explicit: Bool = false) -> Bool {
+        wantsNotifications && status == .notDetermined && (!declined || explicit)
     }
 
     static func currentStatus() async -> UNAuthorizationStatus {
@@ -158,6 +170,10 @@ private struct NotificationExplanationView: View {
         .padding(.horizontal, 24)
         .padding(.top, 28)
         .padding(.bottom, 12)
+        // Closed without "Allow" ("Not now" or swiped away): remember it.
+        .onDisappear {
+            if !isAsking { NotificationExplanation.declined = true }
+        }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background { SpaceBackground() }
         .environment(\.layoutDirection, appLayoutDirection)

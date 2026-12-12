@@ -2,8 +2,8 @@
 //  ColorThemeTrait.swift
 //  Wahj
 //
-//  Wahj's color theme (Purple / Navy) as a UIKit trait bridged to the SwiftUI
-//  environment. Every theme color is a dynamic color that picks its Color Set from this
+//  Wahj's color theme (Purple; Navy was removed in Phase 4) as a UIKit trait bridged to the
+//  SwiftUI environment. Every theme color is a dynamic color that picks its Color Set from this
 //  trait, exactly like iOS picks light or dark values. Changing the theme therefore
 //  re-resolves the colors in place, as smoothly as switching Light/Dark, without
 //  rebuilding the app (the open tab, navigation, scroll position and screen state stay).
@@ -58,10 +58,5 @@ extension ColorTheme {
         Color(uiColor: UIColor { traits in
             UIColor(named: ColorTheme.current.assetPrefix + role, in: .main, compatibleWith: traits) ?? .clear
         })
-    }
-
-    // A fixed pair of colors (Purple, Navy) that follows the theme.
-    nonisolated static func dynamicColor(purple: UIColor, navy: UIColor) -> Color {
-        Color(uiColor: UIColor { _ in ColorTheme.current == .navy ? navy : purple })
     }
 }

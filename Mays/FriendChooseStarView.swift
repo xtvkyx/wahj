@@ -78,7 +78,7 @@ struct FriendChooseStarView: View {
             .padding(.horizontal, 20)
         }
         .toolbar(.hidden, for: .navigationBar)
-        .alert("تعذّر إرسال الدعوة", isPresented: Binding(
+        .alert("ما قدرنا نرسل الدعوة", isPresented: Binding(
             get: { errorMessage != nil },
             set: { if !$0 { errorMessage = nil } }
         )) {

@@ -62,7 +62,7 @@ struct InviteAcceptView: View {
 
         case .lookup(.alreadyMember(let journeyId)):
             message(icon: "person.2.fill",
-                    title: String(localized: "أنت عضو في هذه الرحلة"),
+                    title: String(localized: "أنت عضو في هذي الرحلة"),
                     detail: String(localized: "ما يحتاج تنضم مرة ثانية."),
                     action: (String(localized: "افتح الرحلة"), { onJoined(journeyId) }))
 
@@ -71,7 +71,7 @@ struct InviteAcceptView: View {
                     detail: String(localized: "اطلب من صديقك دعوة جديدة."), action: nil)
 
         case .lookup(.revoked):
-            message(icon: "xmark.circle", title: String(localized: "أُلغيت هذه الدعوة"),
+            message(icon: "xmark.circle", title: String(localized: "هذي الدعوة انلغت"),
                     detail: String(localized: "صاحب الدعوة ألغاها. اطلب دعوة جديدة."), action: nil)
 
         case .lookup(.invalid):
@@ -84,7 +84,7 @@ struct InviteAcceptView: View {
                     action: (String(localized: "افتح الرحلة"), { onJoined(journeyId) }))
 
         case .failed(let text):
-            message(icon: "wifi.exclamationmark", title: String(localized: "تعذّر فتح الدعوة"),
+            message(icon: "wifi.exclamationmark", title: String(localized: "ما قدرنا نفتح الدعوة"),
                     detail: text, action: (String(localized: "حاول مرة ثانية"), { Task { await load() } }))
         }
     }
@@ -228,7 +228,7 @@ struct InviteCodeEntryView: View {
                         .environment(\.layoutDirection, .leftToRight)
 
                     if !text.isEmpty && InviteCode.normalize(text) == nil {
-                        Text("الرمز ٢٠ حرفًا ورقمًا.")
+                        Text("الرمز ٢٠ حرف ورقم.")
                             .font(.caption)
                             .foregroundStyle(AppTheme.error)
                     }

@@ -24,12 +24,14 @@ Miss a day and your star waits for you instead of going out.
 
 ## Wahj App Store Readiness
 
-*Last updated: 2026-12-12, after TestFlight build 1.0 (10) was uploaded. Phases 3 and 4 are implemented and waiting for Lamis's device checks; Phase 5 is postponed. Wahj is **not yet ready for App Store submission**.*
+*Last updated: 2026-12-12, after TestFlight build 1.0 (11) was uploaded (the final Phases 1–4 round). Phases 3 and 4 are implemented and waiting for Lamis's device checks; Phase 5 is postponed. Wahj is **not yet ready for App Store submission**.*
 
 | Measure | Progress | |
 |---|---|---|
 | **Development Progress** | `███████████████░░░░░` | **73%** |
 | **App Store Readiness** | `█████████░░░░░░░░░░░` | **46%** |
+
+The numbers count only work that is implemented **and** verified. Build 1.0 (11) adds work that is implemented but not yet checked on a device, so the numbers stay the same for now. Once Lamis's device checks on 1.0 (11) pass, they rise to about **85%** Development Progress (onboarding, Settings, missed-day screen, light and dark) and **51%** App Store Readiness (the in-app privacy page).
 
 How these are calculated, and the full checklists: [Readiness Checklists](#readiness-checklists).
 
@@ -215,8 +217,8 @@ Notes:
 | Migration (Firebase to Apple) | Move data, identity and Friends to Apple's platform | SwiftData, private iCloud sync, Sign in with Apple, Friends on CloudKit, encouragement; Firebase removed from the app (2026-11-30). iCloud sync checked on an iPhone | Friends with two Apple Accounts (see Phase 1) | Completed with Deferred Validation | A second Apple Account |
 | Phase 1: Backend and account reliability | Everything the account needs before release | Sign in with Apple revocation (Netlify function, deployed and checked); account deletion revokes first; restore keeps a theme chosen during restore (T4); first-launch restore (T3, T3b, T5); 175 app tests and 11 backend tests; Release build check | Friends two-account test: **NOT VERIFIED** (no second usable Apple Account available) | **CLOSED** (2026-12-10) | A second Apple Account, for the deferred test only |
 | Phase 2: Invite hosting and privacy policy | Invite pages with a fallback for people without Wahj, the AASA file and Universal Links on the Netlify domain (no paid domain), plus preparing the privacy policy | Invite site live on `wahj-app.netlify.app`; app shares links there and still opens old `xtvkyx.github.io` links; both device checks passed; privacy policy draft prepared (not published) | Publish the privacy policy after Lamis reviews it (and adds the contact email) | **CLOSED** (2026-12-10) | Lamis's review of the policy text |
-| Phase 3: UX and first-use experience | UX audit, first-use experience, personalization, Settings audit, keeping the visual identity | Implemented (2026-12-11 to 2026-12-12): team feedback 1–5 (incl. the floating tab bar fix), Stage A (except the privacy link), the original onboarding restored at Lamis's request with the constellation step indicator, tips and habit ideas, Settings (four sections, own back button), notifications (persistent "Not now"), missed-day screen, English layout fixes. Last automated run: 217 tests passed (2026-12-12, before the final small edits) | Lamis's device checks (see [Pending Items](#pending-items)); privacy policy approval, publishing and its in-app link | **Implemented, awaiting Lamis's verification** | Lamis's device checks |
-| Phase 4: Visual polish and final experience | Final visual refinements within the current design direction | Implemented (2026-12-11 to 2026-12-12): Navy removed with a safe fallback, pink replaced by Khuzama, Najima moving along her orbit, constellation step indicator, missed-day screen, Home adjustments (Najima's word, day stars, Khuzama selected day), Arabic copy review | Lamis's device checks; Home redesign on hold; guidance identity paused ([Phase 4 Plan](#phase-4-plan)) | **Implemented, awaiting Lamis's verification** | Lamis's device checks |
+| Phase 3: UX and first-use experience | UX audit, first-use experience, personalization, Settings audit, keeping the visual identity | Implemented (2026-12-11 to 2026-12-12): team feedback 1–5 (incl. the floating tab bar fix), Stage A (except the privacy link), the original onboarding restored at Lamis's request with the constellation step indicator, tips and habit ideas, Settings (four sections, own back button), notifications (persistent "Not now"), missed-day screen, English layout fixes. Final round (2026-12-12, build 1.0 (11)): ذكر / أنثى choice with masculine/feminine Arabic, skip on star selection and the first habit, signing in again opens Home, times-a-day wheel, in-app Privacy Policy and Terms, Contact Us email with a fixed subject, decorative «» removed. Last automated run: 217 tests passed (before the final round; not re-run since) | Lamis's device checks (see [Pending Items](#pending-items)); privacy policy approval, publishing and its in-app link | **Implemented, awaiting Lamis's verification** | Lamis's device checks |
+| Phase 4: Visual polish and final experience | Final visual refinements within the current design direction | Implemented (2026-12-11 to 2026-12-12): Navy removed with a safe fallback, pink replaced by Khuzama, Najima moving along her orbit, constellation step indicator, missed-day screen, Home adjustments (Najima's word, day stars, Khuzama selected day), Arabic copy review; final round: warmer morning and evening notifications with the name and gender, الثريا drawn with lines, original drawings for المرزم and السماك | Lamis's device checks; Home redesign on hold; guidance identity paused ([Phase 4 Plan](#phase-4-plan)) | **Implemented, awaiting Lamis's verification** | Lamis's device checks |
 | Phase 5: App Store preparation and launch | Everything App Review needs (see [Readiness Checklists](#readiness-checklists)) and launch preparation ([Phase 5 Plan](#phase-5-plan)) | Account deletion, Sign in with Apple and its revocation, Production schema checked once, invite links on the Netlify domain | See App Store Readiness | **Not Started (postponed until Lamis begins it)** | Lamis's go-ahead |
 
 ### Readiness Checklists
@@ -227,8 +229,8 @@ How it's calculated: each checklist below gives every item a weight (importance 
 
 | Category | Weight | Done | Status | Remaining work |
 |---|---:|---:|---|---|
-| Habits: create, edit, complete, points, streaks, monthly restore, reminders | 20 | 18 | Done, unit-tested and used daily on TestFlight | Reminder timing rules are provisional (awaiting a decision) |
-| Constellations and My Sky (ten constellations) | 10 | 10 | Done, used on device | None |
+| Habits: create, edit, complete, points, streaks, monthly restore, reminders | 20 | 18 | Done, unit-tested and used daily on TestFlight; times a day now chosen from a wheel (1.0 (11), not yet checked on a device) | Reminder timing rules are provisional (awaiting a decision) |
+| Constellations and My Sky (ten constellations) | 10 | 10 | Done, used on device; 1.0 (11) adds lines to الثريا and new drawings for المرزم and السماك | Look at the three drawings on a device |
 | Account and data: Sign in with Apple, iCloud sync, restore, deletion and revocation | 20 | 20 | Done, validated in Phase 1 | None |
 | Friends: create a journey and invite (one account) | 5 | 5 | Done, checked with one account | None |
 | Friends: join, see each other's progress, encouragement (two accounts) | 10 | 0 | **NOT VERIFIED** | Two-account device test |
@@ -236,19 +238,19 @@ How it's calculated: each checklist below gives every item a weight (importance 
 | English (LTR) | 3 | 0 | Implemented; fixes in Phases 3–4 (Settings and Language back button, RTL-safe iCloud note); not fully checked on a device | A full English device pass |
 | Language mixing on the missed-day screen | 2 | 0 | Fixed in Phase 3 and unit-tested; redesigned in Phase 4 (shared orbit, clouded stars); device check pending | Device check (next TestFlight build) |
 | Themes and appearance: Purple, light and dark | 5 | 4 | Purple only (Navy removed, safe fallback); Khuzama accent (Phase 4); dark mode used daily before the palette change | Light and dark device pass with the Khuzama palette |
-| Onboarding and first use | 10 | 4 | Original onboarding restored (Lamis, 2026-12-12) with the constellation step indicator; tips and habit ideas kept; source-checked tests | Device check (next TestFlight build) |
-| Settings | 5 | 2 | Four sections with explanations, own back button; light / dark only (Navy removed); About Wahj: «شوف التعريف مرة ثانية» replays the original intro (restored 2026-12-12, after build 1.0 (10)), contact, terms, version | Device check; privacy policy link |
+| Onboarding and first use | 10 | 4 | Original onboarding with the constellation step indicator; first step is now ذكر / أنثى (existing users asked once); skip on star selection and the first habit; signing in again opens Home (1.0 (11)) | Device check on 1.0 (11) |
+| Settings | 5 | 2 | Four sections with explanations, own back button; Look: System / Light / Dark; Account: name and ذكر / أنثى; About Wahj: intro replay, Contact Us (email with the fixed subject «وهج \| Wahj»), Privacy Policy and Terms of Use pages inside Wahj, version (1.0 (11)) | Device check on 1.0 (11) |
 | Invite links and hosting | 5 | 5 | Done: Netlify invite site live; dev app opens links on a device; fallback page checked in Safari (Phase 2) | None |
 
 #### App Store Readiness (46 of 100)
 
 | Category | Weight | Done | Status | Remaining work |
 |---|---:|---:|---|---|
-| Release build that uploads to App Store Connect | 10 | 10 | Done: TestFlight 1.0 (10) with the Phase 3–4 work uploaded and accepted on 2026-12-12 (1.0 (9) on 2026-12-11) | None (each later build: archive, export, upload when approved) |
+| Release build that uploads to App Store Connect | 10 | 10 | Done: TestFlight 1.0 (11) with the final Phases 1–4 round uploaded on 2026-12-12 (1.0 (10) earlier the same day) | None (each later build: archive, export, upload when approved) |
 | CloudKit Production schema | 10 | 8 | Checked read-only on 2026-12-06 | Re-check for changes before submission |
 | Account deletion with Sign in with Apple revocation (Guideline 5.1.1(v)) | 10 | 10 | Done and checked on a device | None |
 | Revocation backend live | 5 | 5 | Done | None |
-| Privacy policy: URL, and a link inside the app | 10 | 0 | Draft prepared (`netlify/drafts/privacy.html`), **not published**; the app has no link yet | Lamis reviews and adds the contact email; publish at `/privacy`; link it in the app (Phase 3 A) |
+| Privacy policy: URL, and a link inside the app | 10 | 0 | Privacy Policy and Terms of Use are now pages inside Wahj, in Arabic and English (`Lamis/LegalPages.swift`, build 1.0 (11)), not yet checked on a device. The web draft (`netlify/drafts/privacy.html`) is **not published** | Lamis approves both texts; device check; publish the policy URL for App Store Connect |
 | Privacy manifest (`PrivacyInfo.xcprivacy`) | 5 | 5 | Done: UserDefaults reason CA92.1, no tracking, no collected data; in build 1.0 (9) | None |
 | App Privacy answers in App Store Connect | 5 | 0 | Unknown | Fill in |
 | Store listing: name, subtitle, description, keywords, category, age rating, support URL | 10 | 0 | Unknown | Write (Arabic and English) |
@@ -292,19 +294,20 @@ How it's calculated: each checklist below gives every item a weight (importance 
 
 ### TestFlight
 
-*Latest: Wahj **1.0 (10)**, uploaded 2026-12-12 and accepted by App Store Connect (processing). Internal team testing only: not submitted for App Review, not public. Lamis handles processing and testers.*
+*Latest: Wahj **1.0 (11)**, uploaded 2026-12-12 ("Upload succeeded"; App Store Connect processing). Internal team testing only: not submitted for App Review, not public. Lamis handles processing and testers.*
 
 | | |
 |---|---|
-| Build | Wahj **1.0 (10)**, from commit `8869136` (Phases 3–4: original onboarding with the constellation indicator, Khuzama palette, Navy removed, Home adjustments, copy review), production app `com.Lamis-AlJabli.wahj` |
-| Archive | Release, from a clean checkout of `8869136` (no local `.dev` configuration): `~/Desktop/WahjBuilds/Wahj-app-store-8869136.xcarchive` |
+| Build | Wahj **1.0 (11)**, from commit `30d0c20` (final Phases 1–4 round: ذكر / أنثى and masculine/feminine Arabic, onboarding skips, sign-in opens Home, times-a-day wheel, warmer notifications, constellation drawings, in-app Privacy Policy and Terms, Contact Us email, «» removed), production app `com.Lamis-AlJabli.wahj` |
+| Archive | Release, from a clean checkout of `30d0c20` (no local `.dev` configuration or preview files): `~/Desktop/WahjBuilds/Wahj-app-store-30d0c20.xcarchive` |
 | Checked before upload | bundle ID `com.Lamis-AlJabli.wahj`, version 1.0, display name «وهج» (no «وهج Dev» anywhere in the app), export compliance `NO`, privacy manifest present, signature valid |
-| Upload | 2026-12-12 through Xcode's account (`xcodebuild -exportArchive`, destination upload, App Store Connect distribution, team 34W2334MUR); result "Upload succeeded"; App Store Connect confirmed build 10 (previous build 9). Distribution signing: push `production`, iCloud `Production`, debugging off |
-| Tests | Last automated run before the final small edits: 214 tests plus 3 new ones passed (2026-12-12). Nothing re-run for this build (Lamis runs tests and device checks) |
-| CloudKit | No new iCloud record types or fields in Phases 3–4, so the Production schema needs no change |
+| Upload | 2026-12-12 through Xcode's account (`xcodebuild -exportArchive`, App Store Connect distribution, team 34W2334MUR); result "Upload succeeded"; the upload log confirms build 11 (previous build 10) |
+| Warnings | One compiler warning, not new: a main-actor call in `Lamis/LamisView.swift:101`. It doesn't block the build |
+| Tests | Not run for this build (Lamis runs tests and device checks). Two test files were updated for the new Settings rows and constellation drawings |
+| CloudKit | No new iCloud record types or fields, so the Production schema needs no change. The ذكر / أنثى choice is saved on the iPhone only |
 | Verification | Not yet checked on a device: see the device checks in [Pending Items](#pending-items) |
 
-*Previous: 1.0 (9), uploaded 2026-12-11 from `2ca0e93` (Phase 3 as first implemented).*
+*Previous: 1.0 (10), uploaded 2026-12-12 from `8869136`; 1.0 (9), uploaded 2026-12-11 from `2ca0e93`.*
 
 ### Phase 3 Plan
 
@@ -454,11 +457,11 @@ Ideas we may explore later. They are not built, approved, or in progress.
 | Area | Current state |
 |---|---|
 | Project identity | A habit app where completed habits earn stars that build real constellations. Purple space theme with a Saudi Khuzama accent and starlight gold (Navy removed in Phase 4), Nujaima the star mascot, constellation artwork. No emojis anywhere |
-| Architecture | SwiftUI. `Wahj/ContentView.swift` handles sign-in, then `Wahj/SignedInRootView.swift` shows the original onboarding (look and name, welcome pages with the constellation step indicator, choose a star, first habit), then `Lamis/RootView.swift` shows the tabs (Home, My Habits, My Sky, Friends). Settings opens from the gear button (`Wahj/AccountMenu.swift`, `Lamis/SettingsView.swift`). Data: SwiftData plus CloudKit (`Lamis/Persistence/`), Friends in `Shared/SharedJourneys.swift`. Revocation backend in `netlify/` |
+| Architecture | SwiftUI. `Wahj/ContentView.swift` handles sign-in, then `Wahj/SignedInRootView.swift` shows the original onboarding (ذكر / أنثى and name, welcome pages with the constellation step indicator, choose a star, first habit), then `Lamis/RootView.swift` shows the tabs (Home, My Habits, My Sky, Friends). Settings opens from the gear button (`Wahj/AccountMenu.swift`, `Lamis/SettingsView.swift`). Data: SwiftData plus CloudKit (`Lamis/Persistence/`), Friends in `Shared/SharedJourneys.swift`. Revocation backend in `netlify/` |
 | Language support | Arabic (RTL, default) and English (LTR), chosen in Wahj (`Lamis/AppLanguage.swift`), applied live with `appLayoutDirection`. All strings are in `Wahj/Localizable.xcstrings`. Check both directions for every UI change |
 | Branch rules | App Store work only on `app-store`; Academy work (`main`, `integration/*`) stays separate and is never merged or pushed to |
 | Phase 1 and 2 | Both **CLOSED** on 2026-12-10. Phase 1's Friends two-account test is deferred: **NOT VERIFIED** (no second usable Apple Account available). Don't repeat completed tests unless an issue requires it |
-| Git state (2026-12-12) | `app-store` and `origin/app-store`: Phase 3 (`2ca0e93`) and the Phase 3–4 completion are committed and pushed. Preview-only Phase 4 reference files stay on Lamis's Mac, out of the repository. Not committed: `netlify/drafts/privacy.html` (awaiting review). Never commit: the local `.dev` configuration (`Wahj.xcodeproj/project.xcproj`), `xcshareddata/xcodecloud/`, and the dev app's display name that Debug builds write into `Wahj/InfoPlist.xcstrings` («وهج Dev»; restore that file before committing) |
+| Git state (2026-12-12) | `app-store` and `origin/app-store`: Phase 3 (`2ca0e93`), the Phase 3–4 completion and the final round (`30d0c20`, build 1.0 (11)) are committed and pushed. Preview-only Phase 4 reference files stay on Lamis's Mac, out of the repository. Not committed: `netlify/drafts/privacy.html` (awaiting review). Never commit: the local `.dev` configuration (`Wahj.xcodeproj/project.xcproj`), `xcshareddata/xcodecloud/`, and the dev app's display name that Debug builds write into `Wahj/InfoPlist.xcstrings` («وهج Dev»; restore that file before committing) |
 | UX review | Based on two reference recordings of another habit app (onboarding and first use, plus Settings), used as inspiration only, never copied |
 | Workflow | Analyze first, present recommendations, wait for Lamis's approval, then implement in approved stages. No commits, pushes, deploys, TestFlight or Production changes without explicit approval |
 
@@ -478,6 +481,8 @@ Ideas we may explore later. They are not built, approved, or in progress.
 - New screens, UI elements, onboarding changes and visual additions use the **Purple theme with the Khuzama accent** as the design baseline, no unnecessary palette growth.
 - Onboarding: the original flow with the constellation step indicator (2026-12-12). The guided onboarding and its finishing moment are stopped; the two tips and habit ideas stay. Settings can replay the original intro (welcome and how stars work) for any user. The guidance identity redesign is paused until Lamis gives a new direction.
 - Home: only Lamis's specific adjustments; the Home redesign previews are on hold.
+- Arabic addresses the person as ذكر or أنثى, chosen at the start of onboarding and changeable in Settings; never guessed. Until it's chosen, notifications use wording that fits both, and screens use the masculine form. English is unchanged. Saved on the iPhone only.
+- Privacy Policy and Terms of Use are pages inside Wahj, in the app's language only; no outside websites. Contact Us opens an email with the fixed subject «وهج | Wahj» and an editable body; the address isn't shown in Settings.
 - Phase 5 starts only when Lamis begins it.
 
 ### Pending Items
@@ -486,16 +491,19 @@ Ideas we may explore later. They are not built, approved, or in progress.
 - Reminder timing rules: provisional, awaiting a decision.
 - Whether the monthly streak restore follows the Hijri or Gregorian month: last recorded as open (2026-12-03), current status unknown.
 - Publish the privacy policy: needs Lamis's review of `netlify/drafts/privacy.html` and a contact email.
-- Phases 3 and 4: implemented; **Lamis's device checks pending** on the next TestFlight build:
-  1. original onboarding: look page (System / Light / Dark), sleeping Najima in her orbit, the constellation indicator on the welcome pages, "Habit saved" after the first habit
-  2. Home: Khuzama selected day, the day stars as habits are completed, Najima's habits-left word (and «خلصت عادات اليوم» when done)
-  3. Khuzama palette in light and dark on Home, My Habits, Add Habit, Friends, Settings: no pink left, everything readable
-  4. Najima moving along her orbit; the missed-day screen
-  5. Add Habit sheet (swipe down with and without changes, leave prompt, keyboard), tips (the tab-bar tip only after the sheet closes), «أضف عادة» once habits exist
-  6. Friends with iCloud at full scroll; "Not now" staying remembered; Settings and Language back buttons in English; VoiceOver on the Friends waiting-journey row
-  7. Settings → About Wahj → «شوف التعريف مرة ثانية» (added after build 1.0 (10); needs a new build): shows Najima's welcome, then how stars work, with the constellation indicator; Skip and «تم» return to Settings; no look, name, star or first-habit steps; habits, points, streaks, name and look unchanged afterwards; works on an existing account
+- Phases 3 and 4: implemented; **Lamis's device checks pending** on TestFlight 1.0 (11):
+  1. onboarding: ذكر / أنثى first (Continue only after choosing), the name question in the right form, the constellation indicator, تخطي on the star screen and on the first habit (habits and stars can still be added later)
+  2. existing account: the one-time ذكر / أنثى question, no data lost; changing it in Settings → Account
+  3. feminine and masculine wording on Home, My Habits, Add Habit, My Sky, Friends and the missed-day screen
+  4. signing out from Settings and back in opens Home
+  5. Add Habit: the times-a-day wheel; leave prompt; tips
+  6. Settings: System / Light / Dark; Contact Us opens Mail with the subject «وهج | Wahj» (and the copy-address message without Mail); Privacy Policy and Terms in Arabic and in English; intro replay
+  7. morning and evening reminders with the name and gender
+  8. الثريا with lines; the new المرزم and السماك drawings
+  9. Khuzama palette in light and dark; Najima in her orbit; Friends; "Not now" remembered; English back buttons
+- **Decisions for Lamis:** the Terms of Use text (a plain first version: no governing law or date yet); the email subject «وهج | Wahj»; ذكر / أنثى saved per iPhone (a new iPhone asks again).
 - **Decision for Lamis:** dark mode uses Khuzama's light tint #C6A7E6 as the accent (with dark text), instead of the preview's dark button fill #744793 with white text, because #744793 gave selected states only 1.65:1 against the cards. Both values are from the approved palette; confirm or ask for the deep fill.
-- #10 (value pages before sign-in) and #11 (masculine/feminine forms of address): deferred.
+- #10 (value pages before sign-in): deferred. #11 (masculine/feminine forms of address): done in 1.0 (11).
 - Phase 5: not started, postponed until Lamis begins it.
 
 ---

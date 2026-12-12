@@ -24,7 +24,7 @@ Miss a day and your star waits for you instead of going out.
 
 ## Wahj App Store Readiness
 
-*Last updated: 2026-12-12. Phases 3 and 4 are implemented and waiting for Lamis's device checks; Phase 5 is postponed. Wahj is **not yet ready for App Store submission**.*
+*Last updated: 2026-12-12, after TestFlight build 1.0 (10) was uploaded. Phases 3 and 4 are implemented and waiting for Lamis's device checks; Phase 5 is postponed. Wahj is **not yet ready for App Store submission**.*
 
 | Measure | Progress | |
 |---|---|---|
@@ -244,7 +244,7 @@ How it's calculated: each checklist below gives every item a weight (importance 
 
 | Category | Weight | Done | Status | Remaining work |
 |---|---:|---:|---|---|
-| Release build that uploads to App Store Connect | 10 | 10 | Done: TestFlight 1.0 (9) with all Phase 3 work uploaded and accepted on 2026-12-11 | None (each later build: archive, export, upload when approved) |
+| Release build that uploads to App Store Connect | 10 | 10 | Done: TestFlight 1.0 (10) with the Phase 3–4 work uploaded and accepted on 2026-12-12 (1.0 (9) on 2026-12-11) | None (each later build: archive, export, upload when approved) |
 | CloudKit Production schema | 10 | 8 | Checked read-only on 2026-12-06 | Re-check for changes before submission |
 | Account deletion with Sign in with Apple revocation (Guideline 5.1.1(v)) | 10 | 10 | Done and checked on a device | None |
 | Revocation backend live | 5 | 5 | Done | None |
@@ -292,17 +292,19 @@ How it's calculated: each checklist below gives every item a weight (importance 
 
 ### TestFlight
 
-*Uploaded 2026-12-11 with Lamis's approval; App Store Connect accepted it. Not submitted for App Review, not public.*
+*Latest: Wahj **1.0 (10)**, uploaded 2026-12-12 and accepted by App Store Connect (processing). Internal team testing only: not submitted for App Review, not public. Lamis handles processing and testers.*
 
 | | |
 |---|---|
-| Build | Wahj **1.0 (9)**, from commit `2ca0e93` (all Phase 3 work), production app `com.Lamis-AlJabli.wahj` |
-| Archive | `~/Desktop/WahjBuilds/Wahj-app-store-2ca0e93.xcarchive` |
-| Exported | `~/Desktop/WahjBuilds/export-2ca0e93/Wahj.ipa` (App Store Connect distribution, Apple Distribution signing, team 34W2334MUR) |
-| Upload | 2026-12-11, from the same archive and options through Xcode's account (`xcodebuild -exportArchive`, destination upload); result "Upload succeeded", build 1.0 (9) (App Store Connect confirmed the previous build was 8) |
-| Checked | push and iCloud set to Production, TestFlight enabled, debugging off; privacy manifest present; export compliance `NO`; no debug switches, secrets, dev app ID or «وهج Dev» name; 202 tests passed on the same code |
-| CloudKit | Phase 3 adds no new iCloud record types or fields, so the Production schema needs no change for this build |
-| Next | Lamis handles processing and tester setup in App Store Connect. Later builds: new commit, archive, export, upload when approved (the build number goes up automatically) |
+| Build | Wahj **1.0 (10)**, from commit `8869136` (Phases 3–4: original onboarding with the constellation indicator, Khuzama palette, Navy removed, Home adjustments, copy review), production app `com.Lamis-AlJabli.wahj` |
+| Archive | Release, from a clean checkout of `8869136` (no local `.dev` configuration): `~/Desktop/WahjBuilds/Wahj-app-store-8869136.xcarchive` |
+| Checked before upload | bundle ID `com.Lamis-AlJabli.wahj`, version 1.0, display name «وهج» (no «وهج Dev» anywhere in the app), export compliance `NO`, privacy manifest present, signature valid |
+| Upload | 2026-12-12 through Xcode's account (`xcodebuild -exportArchive`, destination upload, App Store Connect distribution, team 34W2334MUR); result "Upload succeeded"; App Store Connect confirmed build 10 (previous build 9). Distribution signing: push `production`, iCloud `Production`, debugging off |
+| Tests | Last automated run before the final small edits: 214 tests plus 3 new ones passed (2026-12-12). Nothing re-run for this build (Lamis runs tests and device checks) |
+| CloudKit | No new iCloud record types or fields in Phases 3–4, so the Production schema needs no change |
+| Verification | Not yet checked on a device: see the device checks in [Pending Items](#pending-items) |
+
+*Previous: 1.0 (9), uploaded 2026-12-11 from `2ca0e93` (Phase 3 as first implemented).*
 
 ### Phase 3 Plan
 

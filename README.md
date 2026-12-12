@@ -24,7 +24,7 @@ Miss a day and your star waits for you instead of going out.
 
 ## Wahj App Store Readiness
 
-*Last updated: 2026-12-11, after TestFlight build 1.0 (9) was uploaded. Wahj is **not yet ready for App Store submission**.*
+*Last updated: 2026-12-12. Phases 3 and 4 are implemented and waiting for Lamis's device checks; Phase 5 is postponed. Wahj is **not yet ready for App Store submission**.*
 
 | Measure | Progress | |
 |---|---|---|
@@ -93,7 +93,7 @@ Screenshots live in `docs/screenshots/` (taken in dark mode from each screen's X
 - Do habits with friends: invite them with a link or code from the iOS share sheet, follow your shared star together and see each other's progress.
 - Encourage friends once a day.
 - Explore your personal sky and completed constellations in My Sky.
-- Arabic (right-to-left) and English, light and dark mode, Purple and Navy themes.
+- Arabic (right-to-left) and English, in Wahj's purple look, light and dark.
 
 ### Privacy
 
@@ -129,7 +129,7 @@ Open `Wahj.xcodeproj` in Xcode, select an iPhone simulator or connected device, 
 - **UserNotifications** — habit reminders and encouragement notifications.
 - **Universal Links** (Associated Domains) — invite links that open Wahj directly.
 - **Swift Testing** — automated tests in `WahjTests`.
-- **Color Sets** in the asset catalog for light and dark mode and both themes.
+- **Color Sets** in the asset catalog for light and dark mode (one Purple theme since Phase 4).
 
 ### Project Structure
 
@@ -161,10 +161,37 @@ The project uses shared components and resources across its screens. The origina
 - [Figma design](https://www.figma.com/design/mYQ0TEcEO8A8MxJhZ3nzjY/Wahj?node-id=1-1322&t=43R1Los8qkt5NdsL-1)
 - [Miro board](https://miro.com/app/board/uXjVELAB1IY=/?share_link_id=136314216548) (research, concept and task planning)
 
-Colors are Color Sets in `Wahj/Assets.xcassets` (named `ThemeBg`, `ThemePink` and so on), each with a Light and a Dark version. `Shared/Theme.swift` gives them short names. Use the name (like `Theme.pink`) in code, never a hex code or `.white`, so every screen follows light and dark mode.
+Colors are Color Sets in `Wahj/Assets.xcassets` (named `ThemeBg`, `ThemePink` and so on), each with a Light and a Dark version. `Shared/Theme.swift` and `Shared/AppTheme.swift` give them short names. Use the name (like `Theme.pink`) in code, never a hex code or `.white`, so every screen follows light and dark mode.
 
-| Light | Dark | Name | Used for |
-|:---:|:---:|---|---|
+**Palette: our purple × Saudi Khuzama (الخزامى) × starlight gold** (Phase 4, approved by Lamis on 2026-12-12; implemented, device check pending). The purples stay the foundation; the pink accent is replaced by Khuzama; gold stays for stars, points and rewards. The Color Set keeps its old name `ThemePink`, so every screen picked up the new accent without layout changes.
+
+| Role | Name in code | Light (current) | Dark (current) | Dark before Phase 4 |
+|---|---|:---:|:---:|:---:|
+| Screen background | `Theme.bg` | ![F7F1FB](https://img.shields.io/badge/%20%20%20%20%20%20%20-F7F1FB) `#F7F1FB` | ![33203F](https://img.shields.io/badge/%20%20%20%20%20%20%20-33203F) `#33203F` | ![33203F](https://img.shields.io/badge/%20%20%20%20%20%20%20-33203F) `#33203F` |
+| Cards, rows, tab bar | `Theme.card` | ![EFE6F7](https://img.shields.io/badge/%20%20%20%20%20%20%20-EFE6F7) `#EFE6F7` | ![4B2F5C](https://img.shields.io/badge/%20%20%20%20%20%20%20-4B2F5C) `#4B2F5C` | ![4B2F5C](https://img.shields.io/badge/%20%20%20%20%20%20%20-4B2F5C) `#4B2F5C` |
+| Text fields, softer cards | `AppTheme.field` | ![EFE6F7](https://img.shields.io/badge/%20%20%20%20%20%20%20-EFE6F7) `#EFE6F7` | ![432A52](https://img.shields.io/badge/%20%20%20%20%20%20%20-432A52) `#432A52` | ![432A52](https://img.shields.io/badge/%20%20%20%20%20%20%20-432A52) `#432A52` |
+| Primary purple: constellation cards, sky | `AppTheme.elevated` | ![5E3A86](https://img.shields.io/badge/%20%20%20%20%20%20%20-5E3A86) `#5E3A86` | ![6E3F8A](https://img.shields.io/badge/%20%20%20%20%20%20%20-6E3F8A) `#6E3F8A` | ![6E3F8A](https://img.shields.io/badge/%20%20%20%20%20%20%20-6E3F8A) `#6E3F8A` |
+| **Khuzama accent**: buttons, selected days and chips, toggles, accent icons and text | `Theme.pink` / `AppTheme.accent` (Color Set `ThemePink`) | ![744793](https://img.shields.io/badge/%20%20%20%20%20%20%20-744793) `#744793` | ![C6A7E6](https://img.shields.io/badge/%20%20%20%20%20%20%20-C6A7E6) `#C6A7E6` | ![F2B3E6](https://img.shields.io/badge/%20%20%20%20%20%20%20-F2B3E6) `#F2B3E6` |
+| Text on the accent | `Theme.onAccent` | ![FFFFFF](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFFFFF) `#FFFFFF` | ![33203F](https://img.shields.io/badge/%20%20%20%20%20%20%20-33203F) `#33203F` | ![33203F](https://img.shields.io/badge/%20%20%20%20%20%20%20-33203F) `#33203F` |
+| Solid shadow under accent buttons | `AppTheme.accentShadow` | ![4E2E6B](https://img.shields.io/badge/%20%20%20%20%20%20%20-4E2E6B) `#4E2E6B` | ![4A2C63](https://img.shields.io/badge/%20%20%20%20%20%20%20-4A2C63) `#4A2C63` | ![591258](https://img.shields.io/badge/%20%20%20%20%20%20%20-591258) `#591258` |
+| Selected tab, selected backgrounds (lavender tint) | `Theme.tabActive` | ![E2D4F0](https://img.shields.io/badge/%20%20%20%20%20%20%20-E2D4F0) `#E2D4F0` | ![5B3C78](https://img.shields.io/badge/%20%20%20%20%20%20%20-5B3C78) `#5B3C78` | ![6E3F8A](https://img.shields.io/badge/%20%20%20%20%20%20%20-6E3F8A) `#6E3F8A` |
+| Text and icons | `Theme.text` | ![38204A](https://img.shields.io/badge/%20%20%20%20%20%20%20-38204A) `#38204A` | ![FFF4FD](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFF4FD) `#FFF4FD` | ![FFF4FD](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFF4FD) `#FFF4FD` |
+| Secondary text, captions | `AppTheme.textSecondary` | ![5F4A70](https://img.shields.io/badge/%20%20%20%20%20%20%20-5F4A70) `#5F4A70` | ![DCCDEB](https://img.shields.io/badge/%20%20%20%20%20%20%20-DCCDEB) `#DCCDEB` | ![E3C8EA](https://img.shields.io/badge/%20%20%20%20%20%20%20-E3C8EA) `#E3C8EA` |
+| Borders, inactive states | `Theme.border` | ![D6C6E6](https://img.shields.io/badge/%20%20%20%20%20%20%20-D6C6E6) `#D6C6E6` | ![6A4A7C](https://img.shields.io/badge/%20%20%20%20%20%20%20-6A4A7C) `#6A4A7C` | ![6A4A7C](https://img.shields.io/badge/%20%20%20%20%20%20%20-6A4A7C) `#6A4A7C` |
+| Orbit lines of the space background | `AppTheme.orbit` | ![D6C6E6](https://img.shields.io/badge/%20%20%20%20%20%20%20-D6C6E6) `#D6C6E6` | ![6A417F](https://img.shields.io/badge/%20%20%20%20%20%20%20-6A417F) `#6A417F` | ![6A417F](https://img.shields.io/badge/%20%20%20%20%20%20%20-6A417F) `#6A417F` |
+| Points and streak | `AppTheme.points` | ![8A5A10](https://img.shields.io/badge/%20%20%20%20%20%20%20-8A5A10) `#8A5A10` | ![FBEFC8](https://img.shields.io/badge/%20%20%20%20%20%20%20-FBEFC8) `#FBEFC8` | ![FBEFC8](https://img.shields.io/badge/%20%20%20%20%20%20%20-FBEFC8) `#FBEFC8` |
+| Gold: rewards and achievements | `AppTheme.gold` | ![B7791F](https://img.shields.io/badge/%20%20%20%20%20%20%20-B7791F) `#B7791F` | ![FFEBA6](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFEBA6) `#FFEBA6` | ![FFEBA6](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFEBA6) `#FFEBA6` |
+| Lit stars (starlight) | `Theme.starLit` | ![F2B544](https://img.shields.io/badge/%20%20%20%20%20%20%20-F2B544) `#F2B544` | ![FFD60A](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFD60A) `#FFD60A` | ![FFD60A](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFD60A) `#FFD60A` |
+| Soft cream: selected icon background | `Theme.cream` | ![FFF6D6](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFF6D6) `#FFF6D6` | ![FBEFC8](https://img.shields.io/badge/%20%20%20%20%20%20%20-FBEFC8) `#FBEFC8` | ![FBEFC8](https://img.shields.io/badge/%20%20%20%20%20%20%20-FBEFC8) `#FBEFC8` |
+
+Notes:
+- **Khuzama #744793 is an estimate.** It was sampled from the Ministry of Culture's reception-carpet video (average of plain areas, #6D428B to #744793); no official HEX or Pantone value is published (the Ministry and the Royal Protocol describe the colour only as the lavender flower's).
+- **Dark mode uses Khuzama's light tint #C6A7E6 as the accent** (with dark text on it, like the pink before), because Khuzama #744793 itself is too dark on the night purples: 2.2:1 as text and 1.65:1 against the cards for selected states. The tint gives 7.1:1 on the background, 5.4:1 against the cards and 7.1:1 for labels on it. The palette preview had shown #744793 as the dark-mode button fill; see the decision in [Pending Items](#pending-items).
+- **Light mode:** Khuzama #744793 on the background 6.2:1, white on Khuzama 6.85:1; the light background lost its pink cast; points use a readable gold #8A5A10 (4.9 to 5.3:1) instead of magenta.
+- Unchanged Color Sets not in the table: `Theme.decorLine` and `Theme.decorDot` (used by `StarryBackground`; the light decor dot is now #DDD0EC), `AppTheme.error`. The light/dark choice is saved with `@AppStorage("appearance")` and applied in `Wahj/WahjApp.swift`.
+- **Navy was removed in Phase 4:** its `Navy…` Color Sets are deleted and a saved or synced "navy" opens in Purple.
+
+---:|:---:|---|---|
 | ![FAF0FB](https://img.shields.io/badge/%20%20%20%20%20%20%20-FAF0FB) `#FAF0FB` | ![33203F](https://img.shields.io/badge/%20%20%20%20%20%20%20-33203F) `#33203F` | `Theme.bg` | Screen background |
 | ![F4E3F6](https://img.shields.io/badge/%20%20%20%20%20%20%20-F4E3F6) `#F4E3F6` | ![4B2F5C](https://img.shields.io/badge/%20%20%20%20%20%20%20-4B2F5C) `#4B2F5C` | `Theme.card` | Cards, buttons, tab bar |
 | ![DDBFE2](https://img.shields.io/badge/%20%20%20%20%20%20%20-DDBFE2) `#DDBFE2` | ![6A4A7C](https://img.shields.io/badge/%20%20%20%20%20%20%20-6A4A7C) `#6A4A7C` | `Theme.border` | Borders and thin lines |
@@ -188,9 +215,9 @@ Colors are Color Sets in `Wahj/Assets.xcassets` (named `ThemeBg`, `ThemePink` an
 | Migration (Firebase to Apple) | Move data, identity and Friends to Apple's platform | SwiftData, private iCloud sync, Sign in with Apple, Friends on CloudKit, encouragement; Firebase removed from the app (2026-11-30). iCloud sync checked on an iPhone | Friends with two Apple Accounts (see Phase 1) | Completed with Deferred Validation | A second Apple Account |
 | Phase 1: Backend and account reliability | Everything the account needs before release | Sign in with Apple revocation (Netlify function, deployed and checked); account deletion revokes first; restore keeps a theme chosen during restore (T4); first-launch restore (T3, T3b, T5); 175 app tests and 11 backend tests; Release build check | Friends two-account test: **NOT VERIFIED** (no second usable Apple Account available) | **CLOSED** (2026-12-10) | A second Apple Account, for the deferred test only |
 | Phase 2: Invite hosting and privacy policy | Invite pages with a fallback for people without Wahj, the AASA file and Universal Links on the Netlify domain (no paid domain), plus preparing the privacy policy | Invite site live on `wahj-app.netlify.app`; app shares links there and still opens old `xtvkyx.github.io` links; both device checks passed; privacy policy draft prepared (not published) | Publish the privacy policy after Lamis reviews it (and adds the contact email) | **CLOSED** (2026-12-10) | Lamis's review of the policy text |
-| Phase 3: UX and first-use experience | UX audit, guided onboarding with a constellation progress indicator, personalization, Settings audit, keeping the visual identity | All planned items implemented and unit-tested (202 tests, 2026-12-11): team feedback 1–3, Stage A (except the privacy link), Stages B, C and D; all committed and pushed | Device checks; privacy policy approval, publishing and its in-app link; English layout pass; commit approval | **In Progress** (implementation done; verification and approvals left) | Each stage needs Lamis's approval |
-| Phase 4: Visual polish and final experience | Final visual refinements within the current design direction (no redesign, no new palette) | Nothing yet | [Phase 4 Plan](#phase-4-plan) | Not Started | Phase 3 |
-| Phase 5: App Store preparation and launch | Everything App Review needs (see [Readiness Checklists](#readiness-checklists)) and launch preparation ([Phase 5 Plan](#phase-5-plan)) | Account deletion, Sign in with Apple and its revocation, Production schema checked once, invite links on the Netlify domain | See App Store Readiness | Not Started | Phases 3–4, Lamis's approval |
+| Phase 3: UX and first-use experience | UX audit, first-use experience, personalization, Settings audit, keeping the visual identity | Implemented (2026-12-11 to 2026-12-12): team feedback 1–5 (incl. the floating tab bar fix), Stage A (except the privacy link), the original onboarding restored at Lamis's request with the constellation step indicator, tips and habit ideas, Settings (four sections, own back button), notifications (persistent "Not now"), missed-day screen, English layout fixes. Last automated run: 217 tests passed (2026-12-12, before the final small edits) | Lamis's device checks (see [Pending Items](#pending-items)); privacy policy approval, publishing and its in-app link | **Implemented, awaiting Lamis's verification** | Lamis's device checks |
+| Phase 4: Visual polish and final experience | Final visual refinements within the current design direction | Implemented (2026-12-11 to 2026-12-12): Navy removed with a safe fallback, pink replaced by Khuzama, Najima moving along her orbit, constellation step indicator, missed-day screen, Home adjustments (Najima's word, day stars, Khuzama selected day), Arabic copy review | Lamis's device checks; Home redesign on hold; guidance identity paused ([Phase 4 Plan](#phase-4-plan)) | **Implemented, awaiting Lamis's verification** | Lamis's device checks |
+| Phase 5: App Store preparation and launch | Everything App Review needs (see [Readiness Checklists](#readiness-checklists)) and launch preparation ([Phase 5 Plan](#phase-5-plan)) | Account deletion, Sign in with Apple and its revocation, Production schema checked once, invite links on the Netlify domain | See App Store Readiness | **Not Started (postponed until Lamis begins it)** | Lamis's go-ahead |
 
 ### Readiness Checklists
 
@@ -206,11 +233,11 @@ How it's calculated: each checklist below gives every item a weight (importance 
 | Friends: create a journey and invite (one account) | 5 | 5 | Done, checked with one account | None |
 | Friends: join, see each other's progress, encouragement (two accounts) | 10 | 0 | **NOT VERIFIED** | Two-account device test |
 | Arabic (RTL) | 5 | 5 | Done, used daily | None |
-| English (LTR) | 3 | 0 | Implemented, not fully checked on a device | A full English device pass |
-| Language mixing on the missed-day screen | 2 | 0 | Fixed in Phase 3 and unit-tested; device check pending | Device check (TestFlight 1.0 (9)) |
-| Themes and appearance: Purple, Navy, light and dark | 5 | 4 | Done; Navy checked on a device | Light mode device pass |
-| Onboarding and first use | 10 | 4 | Phase 3 guided onboarding, tips and finishing moment implemented and unit-tested; device check pending | Device check (TestFlight 1.0 (9)) |
-| Settings | 5 | 2 | Phase 3 Settings (four sections, intro replay, contact, terms) implemented and unit-tested; device check pending | Device check (TestFlight 1.0 (9)); privacy policy link |
+| English (LTR) | 3 | 0 | Implemented; fixes in Phases 3–4 (Settings and Language back button, RTL-safe iCloud note); not fully checked on a device | A full English device pass |
+| Language mixing on the missed-day screen | 2 | 0 | Fixed in Phase 3 and unit-tested; redesigned in Phase 4 (shared orbit, clouded stars); device check pending | Device check (next TestFlight build) |
+| Themes and appearance: Purple, light and dark | 5 | 4 | Purple only (Navy removed, safe fallback); Khuzama accent (Phase 4); dark mode used daily before the palette change | Light and dark device pass with the Khuzama palette |
+| Onboarding and first use | 10 | 4 | Original onboarding restored (Lamis, 2026-12-12) with the constellation step indicator; tips and habit ideas kept; source-checked tests | Device check (next TestFlight build) |
+| Settings | 5 | 2 | Four sections with explanations, contact, terms, own back button; light / dark only (Navy removed); the intro replay was removed with the guided onboarding | Device check (next TestFlight build); privacy policy link |
 | Invite links and hosting | 5 | 5 | Done: Netlify invite site live; dev app opens links on a device; fallback page checked in Safari (Phase 2) | None |
 
 #### App Store Readiness (46 of 100)
@@ -279,7 +306,7 @@ How it's calculated: each checklist below gives every item a weight (importance 
 
 ### Phase 3 Plan
 
-*Direction approved on 2026-12-10; implementation not yet approved.*
+*Implemented 2026-12-11 to 2026-12-12; waiting for Lamis's device checks. Stage B's guided onboarding and Stage C's finishing moment and intro replay were later stopped at Lamis's request: the original onboarding is back with the constellation step indicator (see [Phase 4 Plan](#phase-4-plan)).*
 
 #### Team feedback (added 2026-12-11)
 
@@ -288,8 +315,19 @@ How it's calculated: each checklist below gives every item a weight (importance 
 2. **Navigation between pages feels stiff.** Make the transitions smoother.
    *Status (2026-12-11): tab switches now drift about 20 points in the tapped tab's direction while fading (0.15 s, mirrored for English) with one still tab bar in RootView; device check passed (all seven checks). Add and Edit Habit open as the native bottom sheet everywhere (close button, swipe-down blocked while there are unsaved changes, with a leave prompt); device check deferred. The onboarding fade is kept as is, since onboarding will be replaced.*
 3. **Notification messages need better wording.**
-   *Status (2026-12-11): 9 of 20 texts reworded (Arabic number agreement for points and days, a misspelling, consistent «تضوي», less repetition), with English updated; Lamis to review the wording.*
+   *Status (2026-12-11): 9 of 20 texts reworded (Arabic number agreement for points and days, a misspelling, consistent «تضوي», less repetition), with English updated. 2026-12-12: four more lines made natural («مساء الخير» instead of the reply form «مساء النور», «صار لك ٣ أيام تضوي…», «خلص «…» وتضوي جزء جديد من نجمتك», «…مشتاقة لك، ارجع ضويها»). Device check pending.*
 4. **Prioritized habits:** either present them differently or give them more points. **Future consideration** (decided 2026-12-11): no new scoring system; points still come only from the completion log, 5 per day.
+5. **Content hidden behind the floating tab bar** (added 2026-12-11; a usability fix, not polish). Every scrollable screen needs enough bottom space for every row and control to be reached, especially Settings, Home and Friends.
+   *Investigated 2026-12-11 on the iPhone 17 simulator (402×874; the bar spans y 757 to 832):*
+   - **Home:** at full scroll the last habit row (744 to 809) is about 52 pt under the bar and can't be tapped (the tap lands on a tab)
+   - **My Habits:** the last card (738 to 824) is about 67 pt under the bar; its ⋯ button can't be tapped
+   - **Friends** (without iCloud, one page, no scrolling) and **My Star** (no scrolling): bottom controls clear the bar by 9 and 14 pt and work
+   - **Settings:** not measured yet (the simulator session ended); it needs the same check
+   - **Cause:** on Home and My Habits the scroll content ends at the bar's bottom edge, so nothing reserves the floating bar's height (about 75 pt) at the end of the list, although the bar sits in a `safeAreaInset` in `Lamis/RootView.swift`
+   - **Cause found:** a `NavigationStack` (Home, My Habits, Friends, and Settings pushed from Home) doesn't pass the bar's `safeAreaInset` (or `safeAreaPadding`) on to its scroll views
+   - *Fixed 2026-12-11 (approved), uncommitted:* `Lamis/RootView.swift` measures the bar and gives the pages' scroll content its height plus 12 pt as a bottom `contentMargins` (none on My Star, which gets the inset directly, or while a pushed screen hides the bar). Sheets and covers that scroll and open from a page reset it with `.withoutTabBarRoom()` (`Lamis/TabSwitchTransition.swift`, applied in Add/Edit Habit and the intro replay). No teammates' screen files changed.
+   - *Verified on the simulator (Arabic and English, default and XXXL text):* last row clears the bar by about 43 pt on Home, 28 on My Habits, 42 on Settings, 38 to 41 on Friends (intro page, no iCloud); all tappable. My Star unchanged (14 pt; at XXXL its card ends about 2 pt above the bar, not covered). Add Habit's bottom gap is normal (42 pt). Tab labels don't clip at XXXL. 208/208 tests.
+   - *Still to check on the iPhone:* Friends with iCloud (journeys, waiting lists, invite button) at full scroll
 
 #### Deferred device checks (not done; repeat with Lamis's screen recording)
 
@@ -308,14 +346,16 @@ How it's calculated: each checklist below gives every item a weight (importance 
   - privacy manifest (`PrivacyInfo.xcprivacy`): *implemented 2026-12-11, `Wahj/PrivacyInfo.xcprivacy`, in the built app; no tracking, no collected data, UserDefaults reason CA92.1*
   - export compliance (`ITSAppUsesNonExemptEncryption`): *implemented 2026-12-11, `NO` in `Config/Info.plist` (only Apple's standard HTTPS and iCloud encryption)*
   - privacy policy, terms and support links in the app (sign-in screen and Settings)
-  - explaining notifications before iOS asks: *implemented 2026-12-11 (`Lamis/NotificationExplanation.swift`). Nujaima explains, then iOS asks only after "Allow". It appears only when saving a habit with its reminder on, or starting or joining a journey; "Not now" means no prompt until the next such moment. Background scheduling and arriving encouragements no longer ask. Unit-tested; device check pending.*
+  - explaining notifications before iOS asks: *implemented 2026-12-11 (`Lamis/NotificationExplanation.swift`). Nujaima explains, then iOS asks only after "Allow". It appears only when saving a habit with its reminder on, or starting or joining a journey; "Not now" is remembered (changed 2026-12-11, approved, uncommitted): after it, new habits and journeys don't show the explanation again; only turning a habit's reminder on or tapping «الإشعارات» in Settings does (Settings opens the iPhone's notification settings once iOS has asked). Background scheduling and arriving encouragements no longer ask. Unit-tested; device check pending.*
   - the missed-day screen fix (language mixing, cut-off names, plural): *implemented 2026-12-11: one name per line, a count-aware title (عادة / عادتين / ٣ عادات / ١١ عادة), and nothing is cut off; unit-tested, visual check pending*
   - an English layout pass
   - **optional habit after unlocking a star** (see [the issue below](#open-ux-issue-optional-habit-after-unlocking-a-star))
   - invite-code fix: *done and committed 2026-12-11 (`Lamis/InviteValidity.swift`, `Shared/SharedJourneys.swift`). Missing, cancelled or expired codes are refused before any journey data is read; cancelling deletes the public invite; the inviter's refresh removes their own cancelled or expired public invites. Limitation: enforced by the app, not a server. Private-sharing redesign recorded for later. Unit-tested; device check pending.*
 - **B, guided onboarding:** constellation progress indicator, an interactive "light your first star", first-habit suggestions.
+  *2026-12-12, changed by Lamis: the guided onboarding is no longer used; the original onboarding (`OnboardingView` → `WelcomeView` → star screen → Add Habit) is back, with the constellation indicator (`Lamis/OnboardingProgress.swift`) in place of its page dots. The first-habit suggestions stay. `Lamis/GuidedOnboarding.swift` is kept in the project, unused.*
   *Implemented and committed 2026-12-11: the new guided flow `Lamis/GuidedOnboarding.swift` replaces the old onboarding (welcome, theme unchanged, name, light your first star, choose your star, first habit); constellation progress indicator `Lamis/OnboardingProgress.swift`; suggestion chips in Add Habit (`Lamis/HabitSuggestions.swift`). The old `OnboardingView` and `WelcomeView` are kept unused (Ghala's files; removing them is Lamis's decision). Unit-tested; device check pending.*
 - **C, discovery:** short tips after onboarding (TipKit), a finishing moment and Replay intro.
+  *2026-12-12, changed by Lamis: the finishing moment and the Settings intro replay belonged to the guided onboarding and are no longer used (`Lamis/OnboardingFinish.swift` kept, unused); the first habit ends with the original "Habit saved" message again. The two tips stay.*
   *Implemented and committed 2026-12-11: finishing moment after the first habit (`Lamis/OnboardingFinish.swift`; later habits keep the saved alert); two tips (`Lamis/WahjTips.swift`), the + button first, then the tab bar after + has been used (never together); "See the intro again" in Settings replays the welcome and first-star steps without changing anything. Unit-tested; device check pending.*
 - **D, Settings:** reorganized sections with one-line explanations.
   *Implemented and committed 2026-12-11: four sections with explanations: Look (color and light/dark, unchanged), Account, Notifications and language, About Wahj (replay the intro, contact wahj.support@gmail.com, Terms = Apple's standard licence agreement, version). The privacy policy link waits for the policy's approval and publishing. Unit-tested; device check pending.*
@@ -349,18 +389,36 @@ How it's calculated: each checklist below gives every item a weight (importance 
 
 ### Phase 4 Plan
 
-*Not started. Team feedback, added 2026-12-11. Preserve the current design direction: no full redesign, no new color palette.*
+*Implemented 2026-12-11 to 2026-12-12; waiting for Lamis's device checks. Within the current design direction (purple foundation, no redesign).*
+
+*Status:*
+- *Colours (items 1, 2):* the pink accent is replaced by Saudi Khuzama, the purples stay, gold stays for stars, points and rewards. Values and contrast in [Design and Colors](#design-and-colors). Implemented in the Color Sets; source-checked by a unit test.
+- *Najima (item 3):* moves along her orbit wherever she appears inside it: sign-in, onboarding (welcome and name), missed-day screen (built into `StarOrbit`: a small ellipse with the ring's tilt, 14 s, in step with the planet; Reduce Motion keeps her still).
+- *Navy removed (item 4):* only Purple is left; a saved or synced "navy" opens in Purple; the look choice is light / dark (Settings) and the original onboarding's own System / Light / Dark cards.
+- *Guidance (item 5):* the redesign is paused (Lamis, 2026-12-11: no step-by-step tutorial for adults). At her request the original onboarding is back with one visual change, the constellation step indicator.
+- *Home (Lamis's adjustments only):* greeting, constellation card and habit list unchanged; Najima's habits-left word beside the flame streak («باقي لك عادتين» / "2 habits left", today only); a full / half / empty star on each day tile (from that day's habits, display only); the selected day in Khuzama instead of the bright cream. The Home redesign previews stay on hold and preview-only (not in the repository).
+- *Missed-day screen:* shared orbit with sad Najima; missed habits as clouded stars instead of a pink list.
+- *Arabic copy review:* about 30 strings made natural and consistent (spelling, everyday Saudi instead of formal Arabic, «اختار» and «هذي» throughout, a Friends note that wrongly mentioned studying, the journey-finished alert, notification lines).
+- *Accessibility:* decorative icons in the Friends waiting-journey row are hidden from VoiceOver.
+- *Device checks:* pending, see [Pending Items](#pending-items).
 
 1. Slightly refine the existing theme so it works better with purple.
 
-   *Also planned for Phase 4 (2026-12-11): the full Arabic copy review in batches, in everyday Saudi Arabic (the approved Sabbah-style voice). Lamis is planning to remove the Navy theme; don't change it until she decides.*
+   *Also planned for Phase 4 (2026-12-11): the full Arabic copy review in batches, in everyday Saudi Arabic (the approved Sabbah-style voice).*
 
 2. Adjust the pink so it complements the purple instead of competing with it.
 3. Improve the home-screen star so it looks integrated with its orbit.
+4. **Remove the Navy theme** (decided by Lamis on 2026-12-11; done together with the other theme refinements). A small, contained change:
+   - remove the Navy option from theme selection (onboarding and Settings), and the selection path that only exists for it
+   - remove the references that become unnecessary: the Navy branch of the color theme (`Lamis/ColorThemeTrait.swift`, `Shared/AppTheme.swift`, `Shared/Theme.swift`) and the `Navy…` color sets in `Wahj/Assets.xcassets`
+   - check every other file that mentions Navy (13 app files today, some of them teammates'; their files stay theirs) and the affected tests (`AccountRestorationTests`, `ProfileClockTests`)
+   - keep Purple, light and dark, working exactly as they are
+   - no migration needed (Wahj isn't published), but a synced profile that still says "navy" must simply open in Purple
+5. **Give the guidance a Wahj identity** (added 2026-12-11). Lamis likes the existing guidance (the guided onboarding, the tips and the finishing moment) and wants its structure and usefulness kept. The problem is only that it doesn't feel like Wahj yet. Restyle it with Wahj's celestial language: stars, constellations and subtle orbital details (for example, tips framed like a small constellation card, the step indicator as a constellation, Najima in her orbit where she appears). Don't remove or rewrite guidance content unless it's necessary, and show it as a preview first, like the other Phase 4 references.
 
 ### Phase 5 Plan
 
-*Not started. Added 2026-12-11.*
+*Not started: postponed until Lamis begins it. Added 2026-12-11.*
 
 - The App Store requirements in [Readiness Checklists](#readiness-checklists).
 - Create a Wahj LinkedIn presence as part of launch preparation.
@@ -393,18 +451,18 @@ Ideas we may explore later. They are not built, approved, or in progress.
 
 | Area | Current state |
 |---|---|
-| Project identity | A habit app where completed habits earn stars that build real constellations. Purple space theme (Navy is an additional choice), Nujaima the star mascot, constellation artwork. No emojis anywhere |
-| Architecture | SwiftUI. `Wahj/ContentView.swift` handles sign-in, then `Wahj/SignedInRootView.swift` shows onboarding (theme and name, welcome, choose a star, first habit), then `Lamis/RootView.swift` shows the tabs (Home, My Habits, My Sky, Friends). Settings opens from the gear button (`Wahj/AccountMenu.swift`, `Lamis/SettingsView.swift`). Data: SwiftData plus CloudKit (`Lamis/Persistence/`), Friends in `Shared/SharedJourneys.swift`. Revocation backend in `netlify/` |
+| Project identity | A habit app where completed habits earn stars that build real constellations. Purple space theme with a Saudi Khuzama accent and starlight gold (Navy removed in Phase 4), Nujaima the star mascot, constellation artwork. No emojis anywhere |
+| Architecture | SwiftUI. `Wahj/ContentView.swift` handles sign-in, then `Wahj/SignedInRootView.swift` shows the original onboarding (look and name, welcome pages with the constellation step indicator, choose a star, first habit), then `Lamis/RootView.swift` shows the tabs (Home, My Habits, My Sky, Friends). Settings opens from the gear button (`Wahj/AccountMenu.swift`, `Lamis/SettingsView.swift`). Data: SwiftData plus CloudKit (`Lamis/Persistence/`), Friends in `Shared/SharedJourneys.swift`. Revocation backend in `netlify/` |
 | Language support | Arabic (RTL, default) and English (LTR), chosen in Wahj (`Lamis/AppLanguage.swift`), applied live with `appLayoutDirection`. All strings are in `Wahj/Localizable.xcstrings`. Check both directions for every UI change |
 | Branch rules | App Store work only on `app-store`; Academy work (`main`, `integration/*`) stays separate and is never merged or pushed to |
 | Phase 1 and 2 | Both **CLOSED** on 2026-12-10. Phase 1's Friends two-account test is deferred: **NOT VERIFIED** (no second usable Apple Account available). Don't repeat completed tests unless an issue requires it |
-| Git state (2026-12-11) | `app-store` and `origin/app-store`: all implemented Phase 3 work is committed and pushed (invite fix `a7d7b30`, then the rest of Phase 3). Not committed: `netlify/drafts/privacy.html` (awaiting review). Never commit: the local `.dev` configuration (`Wahj.xcodeproj/project.xcproj`), `xcshareddata/xcodecloud/`, and the dev app's display name that Debug builds write into `Wahj/InfoPlist.xcstrings` («وهج Dev»; restore that file before committing) |
+| Git state (2026-12-12) | `app-store` and `origin/app-store`: Phase 3 (`2ca0e93`) and the Phase 3–4 completion are committed and pushed. Preview-only Phase 4 reference files stay on Lamis's Mac, out of the repository. Not committed: `netlify/drafts/privacy.html` (awaiting review). Never commit: the local `.dev` configuration (`Wahj.xcodeproj/project.xcproj`), `xcshareddata/xcodecloud/`, and the dev app's display name that Debug builds write into `Wahj/InfoPlist.xcstrings` («وهج Dev»; restore that file before committing) |
 | UX review | Based on two reference recordings of another habit app (onboarding and first use, plus Settings), used as inspiration only, never copied |
 | Workflow | Analyze first, present recommendations, wait for Lamis's approval, then implement in approved stages. No commits, pushes, deploys, TestFlight or Production changes without explicit approval |
 
 ### Decisions Already Made
 
-- The Purple theme stays exactly as it is; new themes are extra choices.
+- Purple is Wahj's only theme (Navy removed in Phase 4, 2026-12-11). The accent is Saudi Khuzama (pink removed, 2026-12-12); gold stays for stars, points and rewards.
 - Points, stars and streaks always come from the completion log.
 - Restoring a streak forgives a whole calendar day (all habits), once a month.
 - Shared-star deductions are off; re-enable them only with a version check.
@@ -415,7 +473,10 @@ Ideas we may explore later. They are not built, approved, or in progress.
   - secrets only in Netlify settings, never in the repository or a chat
 - CloudKit Production and Apple Developer settings change only with explicit approval.
 - The reference app is inspiration only.
-- New screens, UI elements, onboarding changes and visual additions use the existing **Purple theme as the design baseline**: no new Navy-based styling, no unnecessary palette growth. Navy stays as an existing option, unchanged (decided 2026-12-10).
+- New screens, UI elements, onboarding changes and visual additions use the **Purple theme with the Khuzama accent** as the design baseline, no unnecessary palette growth.
+- Onboarding: the original flow with the constellation step indicator (2026-12-12). The guided onboarding, finishing moment and intro replay are stopped; the two tips and habit ideas stay. The guidance identity redesign is paused until Lamis gives a new direction.
+- Home: only Lamis's specific adjustments; the Home redesign previews are on hold.
+- Phase 5 starts only when Lamis begins it.
 
 ### Pending Items
 
@@ -423,7 +484,16 @@ Ideas we may explore later. They are not built, approved, or in progress.
 - Reminder timing rules: provisional, awaiting a decision.
 - Whether the monthly streak restore follows the Hijri or Gregorian month: last recorded as open (2026-12-03), current status unknown.
 - Publish the privacy policy: needs Lamis's review of `netlify/drafts/privacy.html` and a contact email.
-- Phase 3 (next): direction approved on 2026-12-10, implementation not yet approved. #10 and #11 deferred. Includes the optional-habit-after-star fix.
+- Phases 3 and 4: implemented; **Lamis's device checks pending** on the next TestFlight build:
+  1. original onboarding: look page (System / Light / Dark), sleeping Najima in her orbit, the constellation indicator on the welcome pages, "Habit saved" after the first habit
+  2. Home: Khuzama selected day, the day stars as habits are completed, Najima's habits-left word (and «خلصت عادات اليوم» when done)
+  3. Khuzama palette in light and dark on Home, My Habits, Add Habit, Friends, Settings: no pink left, everything readable
+  4. Najima moving along her orbit; the missed-day screen
+  5. Add Habit sheet (swipe down with and without changes, leave prompt, keyboard), tips (the tab-bar tip only after the sheet closes), «أضف عادة» once habits exist
+  6. Friends with iCloud at full scroll; "Not now" staying remembered; Settings and Language back buttons in English; VoiceOver on the Friends waiting-journey row
+- **Decision for Lamis:** dark mode uses Khuzama's light tint #C6A7E6 as the accent (with dark text), instead of the preview's dark button fill #744793 with white text, because #744793 gave selected states only 1.65:1 against the cards. Both values are from the approved palette; confirm or ask for the deep fill.
+- #10 (value pages before sign-in) and #11 (masculine/feminine forms of address): deferred.
+- Phase 5: not started, postponed until Lamis begins it.
 
 ---
 

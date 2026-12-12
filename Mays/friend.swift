@@ -56,12 +56,14 @@ struct FriendsListView: View {
                         memberRow(member)
                     }
 
-                    if !pendingInvites.isEmpty {
+                    // Hidden as soon as the friend's member record arrives (Shared/SharedJourneys.swift).
+                    let unaccepted = state.unaccepted(pendingInvites)
+                    if !unaccepted.isEmpty {
                         Text("دعوات ما انقبلت بعد")
                             .font(.footnote.bold())
                             .foregroundStyle(AppTheme.textSecondary)
                             .padding(.top, 4)
-                        ForEach(pendingInvites) { invite in
+                        ForEach(unaccepted) { invite in
                             inviteRow(invite)
                         }
                     }

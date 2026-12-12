@@ -20,8 +20,12 @@ struct RootView: View {
     @State private var tabBarHidden = false
     // The floating tab bar's height with its bottom padding, measured (it grows with text size).
     @State private var tabBarHeight: CGFloat = 0
-    // ذكر / أنثى (Lamis/UserGender.swift): asked once of users who haven't chosen yet.
-    @AppStorage(UserGender.storageKey) private var gender = ""
+    // ذكر / أنثى (Lamis/UserGender.swift): asked once of users who haven't chosen yet. Saved on the
+    // device (.standard), like onboarding and Settings. Build 1.0 (11) read and saved it in the
+    // account's own defaults here, so people who had already chosen were asked again; an answer
+    // saved there is moved to the device on appear.
+    @AppStorage(UserGender.storageKey, store: .standard) private var gender = ""
+    @AppStorage(UserGender.storageKey) private var genderSavedInAccount = ""
     // Nujaima's notification explanation for Friends (Lamis/NotificationExplanation.swift).
     @State private var isExplainingFriendsNotifications = false
     // Joined through an invite: explain once the invite sheet has closed.
@@ -98,8 +102,14 @@ struct RootView: View {
         .notificationExplanation(.friends, isPresented: $isExplainingFriendsNotifications)
         // Existing users from before the choice existed: asked once, without restarting onboarding
         // or touching any data; it closes as soon as they choose.
-        .sheet(isPresented: Binding(get: { gender.isEmpty }, set: { _ in })) {
+        .sheet(isPresented: Binding(get: { gender.isEmpty && UserGender(rawValue: genderSavedInAccount) == nil },
+                                    set: { _ in })) {
             GenderPromptView()
+        }
+        .onAppear {
+            if gender.isEmpty, UserGender(rawValue: genderSavedInAccount) != nil {
+                gender = genderSavedInAccount
+            }
         }
         .task { WahjTips.configure() }
         .environment(\.askForFriendsNotifications, askForFriendsNotifications)

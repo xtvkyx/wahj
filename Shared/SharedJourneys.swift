@@ -142,6 +142,8 @@ struct JourneyMember: Identifiable, Equatable {
     var joinedAt: Date?
     // When they left (the member record's last change, saved when they left); nil while active.
     var leftAt: Date? = nil
+    // The invite code they joined with (saved on their member record when accepting).
+    var inviteCode: String? = nil
 }
 
 struct JourneyCompletion: Equatable {
@@ -157,6 +159,14 @@ struct JourneyState: Identifiable, Equatable {
     var completions: [JourneyCompletion]
 
     var id: String { journey.id }
+
+    // The sender's invites that nobody has joined with yet. Accepting saves the code on the new
+    // member's record; build 1.0 (11) never read it back, so an accepted invite stayed under
+    // "Invites not accepted yet" on the sender's phone.
+    func unaccepted(_ invites: [InviteSummary]) -> [InviteSummary] {
+        let used = Set(members.compactMap(\.inviteCode))
+        return invites.filter { !used.contains($0.code) }
+    }
 
     // +5 per completion, capped at 100; deductions are off for now (Lamis/SharedStarScore.swift).
     var points: Int {
@@ -1266,7 +1276,8 @@ final class JourneyService {
             streak: record["streak"] as? Int ?? 0,
             active: record["active"] as? Bool ?? true,
             joinedAt: record["joinedAt"] as? Date,
-            leftAt: (record["active"] as? Bool ?? true) ? nil : record.modificationDate
+            leftAt: (record["active"] as? Bool ?? true) ? nil : record.modificationDate,
+            inviteCode: record["inviteCode"] as? String
         )
     }
 

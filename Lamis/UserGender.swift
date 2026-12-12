@@ -79,7 +79,7 @@ struct GenderChoice: View {
 // Existing users who finished onboarding before this choice existed: asked once, nothing else
 // changes (no onboarding restart, no data touched).
 struct GenderPromptView: View {
-    @AppStorage(UserGender.storageKey) private var gender = ""
+    @AppStorage(UserGender.storageKey, store: .standard) private var gender = ""
 
     var body: some View {
         VStack(spacing: 18) {

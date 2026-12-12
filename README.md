@@ -24,14 +24,16 @@ Miss a day and your star waits for you instead of going out.
 
 ## Wahj App Store Readiness
 
-*Last updated: 2026-12-12, after Lamis's device test of TestFlight build 1.0 (11). **Phases 3 and 4 are DONE** (build 1.0 (11) checked on Lamis's device); follow-up fixes and checks are tracked under Phase 5, which is **in progress**. Wahj is **not yet ready for App Store submission**.*
+*Last updated: 2026-12-13: new app icon added; Arabic and English App Store screenshots prepared; age rating, content rights and licence agreement set in App Store Connect. Before that (2026-12-12): Lamis's device test of TestFlight build 1.0 (11). **Phases 3 and 4 are DONE** (build 1.0 (11) checked on Lamis's device); follow-up fixes and checks are tracked under Phase 5, which is **in progress**. Wahj is **not yet ready for App Store submission**.*
 
 | Measure | Progress | |
 |---|---|---|
 | **Development Progress** | `████████████████░░░░` | **79%** |
-| **App Store Readiness** | `█████████░░░░░░░░░░░` | **46%** |
+| **App Store Readiness** | `███████████░░░░░░░░░` | **56%** |
 
 The numbers count only work that is implemented **and** verified. Lamis tested build 1.0 (11) on her iPhone (2026-12-12): onboarding passed, so Development Progress rose from 73% to 79%. Two bugs found in that test (the gender question asked twice, and an accepted invite still listed as pending on the sender's phone) are fixed in code but **not yet in a build**, so the items they affect stay unverified until the next TestFlight build is checked.
+
+App Store Readiness rose from 46% to 56% on 2026-12-13: the App Store screenshots are prepared and approved (7 of 10; they still have to be uploaded), and the age rating, content rights and licence agreement are set in App Store Connect (3 of the 10 points for the store listing).
 
 How these are calculated, and the full checklists: [Readiness Checklists](#readiness-checklists).
 
@@ -242,7 +244,7 @@ How it's calculated: each checklist below gives every item a weight (importance 
 | Settings | 5 | 2 | Four sections with explanations, own back button; Look: System / Light / Dark; Account: name and ذكر / أنثى; About Wahj: intro replay, Contact Us (email with the fixed subject «وهج \| Wahj»), Privacy Policy and Terms of Use pages inside Wahj, version (1.0 (11)) | Device check on 1.0 (11) |
 | Invite links and hosting | 5 | 5 | Done: Netlify invite site live; dev app opens links on a device; fallback page checked in Safari (Phase 2) | None |
 
-#### App Store Readiness (46 of 100)
+#### App Store Readiness (56 of 100)
 
 | Category | Weight | Done | Status | Remaining work |
 |---|---:|---:|---|---|
@@ -253,8 +255,8 @@ How it's calculated: each checklist below gives every item a weight (importance 
 | Privacy policy: URL, and a link inside the app | 10 | 0 | Privacy Policy and Terms of Use are pages inside Wahj, in Arabic and English (`Lamis/LegalPages.swift`); the text is reviewed and **approved by Lamis** (2026-12-12), awaiting the next build. The web draft (`netlify/drafts/privacy.html`) is **not published** | Device check of the approved pages on the next build; review and publish the web policy URL for App Store Connect |
 | Privacy manifest (`PrivacyInfo.xcprivacy`) | 5 | 5 | Done: UserDefaults reason CA92.1, no tracking, no collected data; in build 1.0 (9) | None |
 | App Privacy answers in App Store Connect | 5 | 0 | Unknown | Fill in |
-| Store listing: name, subtitle, description, keywords, category, age rating, support URL | 10 | 0 | Unknown | Write (Arabic and English) |
-| App Store screenshots | 10 | 0 | Not made (README images are Xcode previews) | Make the required sizes |
+| Store listing: name, subtitle, description, keywords, category, age rating, support URL | 10 | 3 | Set in App Store Connect by Lamis (2026-12-13): age-rating questionnaire completed (calculated rating **4+**); Content Rights answered; Apple's standard License Agreement (EULA) selected | Name, subtitle, description, keywords, category, support URL (Arabic and English) |
+| App Store screenshots | 10 | 7 | **Prepared and approved, not uploaded** (2026-12-13): 4 Arabic and 4 English screenshots (Home, My Sky, Friends, Choose your star), real app captures in a Khuzama-themed iPhone mockup; dark mode. Exported at 1320 × 2868 (6.9″) and **1206 × 2622** (iPhone with Dynamic Island, medium display), JPEG, RGB, no transparency. Files are kept outside the repository (`~/Desktop/WahjBuilds/app-store-previews/final-1206/ar` and `/en`) | Upload each set to its localization in App Store Connect |
 | Export compliance (`ITSAppUsesNonExemptEncryption`) | 2 | 2 | Done: set to `NO` in Info.plist; in build 1.0 (9) | None |
 | Final device regression on the release build with Production data | 10 | 3 | Production restore checked on Build 8 (2026-12-06); Phase 1 tests ran on the development build | Full pass on the submission build |
 | Friends with two Apple Accounts | 5 | 0 | **NOT VERIFIED** | Two-account test |
@@ -428,6 +430,10 @@ How it's calculated: each checklist below gives every item a weight (importance 
 - **Next TestFlight build** with the follow-up changes made after build 11 (none of them is in build 11): the gender-question fix, the Friends pending-invite fix, the duration selector without + / −, and the approved in-app Privacy Policy and Terms. Then targeted device checks of those changes.
 - **Follow-up validation** carried over from Phases 3 and 4: Friends with two Apple Accounts (**not verified**), remaining group feedback, Settings, the missed-day screen, light and dark with the Khuzama palette, a full English pass, and a regression pass on the release build.
 - **Web privacy policy:** review and publish `netlify/drafts/privacy.html` (not published).
+- **Done on 2026-12-13:**
+  - **New app icon** (approved by Lamis) in the project: `AppIcon` (light, dark and a grayscale tinted version), the Mac sizes, `InviteIcon` (shared with invites) and `docs/app-icon.png`. Not yet in a TestFlight build. The supplied source was a 748 × 748 JPEG, resampled to the required 1024 × 1024 without other changes; a higher-resolution original export would replace it without any other change.
+  - **App Store screenshots prepared** (not uploaded), Arabic and English, see [Readiness Checklists](#readiness-checklists).
+  - **App Store Connect:** age rating 4+, Content Rights, and the standard Apple License Agreement set by Lamis.
 - The App Store requirements in [Readiness Checklists](#readiness-checklists), then App Store submission.
 - Create a Wahj LinkedIn presence as part of launch preparation.
 - Google sign-in: **future consideration only**, not to be implemented now.

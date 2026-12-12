@@ -569,62 +569,27 @@ struct AddHabitView: View {
         VStack(alignment: .leading, spacing: 10) {
             sectionLabel(String(localized: "المدة (أنت تحددها)"))
 
-            HStack {
-                Button {
-                    duration = min(duration + 1, durationRange.upperBound)
-                } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 20, weight: .bold))
-                        .foregroundStyle(surface)
-                        .frame(width: 40, height: 40)
-                        .background(pink, in: Circle())
+            // Tap the value to pick it on the wheel (the + / − buttons were removed, Lamis 2026-12-12).
+            Button {
+                pendingDuration = duration
+                showDurationPicker = true
+            } label: {
+                HStack(spacing: 6) {
+                    Text(daysText(duration))
+                        .scaledFont(size: 17, weight: .bold)
+                        .monospacedDigit()
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(AppTheme.textSecondary)
                 }
-                .accessibilityLabel("زيادة المدة يومًا")
-
-                Spacer()
-
-                // Tap the number to pick it on a wheel
-                Button {
-                    pendingDuration = duration
-                    showDurationPicker = true
-                } label: {
-                    HStack(spacing: 6) {
-                        Text(daysText(duration))
-                            .scaledFont(size: 17, weight: .bold)
-                            .monospacedDigit()
-                        Image(systemName: "chevron.up.chevron.down")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(AppTheme.textSecondary)
-                    }
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                    .environment(\.layoutDirection, appLayoutDirection)   // number, then the wheel icon
-                }
-                .accessibilityLabel(String(localized: "المدة: \(daysText(duration))"))
-                .accessibilityHint("اختيار المدة من قائمة")
-
-                Spacer()
-
-                Button {
-                    duration = max(durationRange.lowerBound, duration - 1)
-                } label: {
-                    Image(systemName: "minus")
-                        .font(.system(size: 20, weight: .bold))
-                        .frame(width: 40, height: 40)
-                        .overlay {
-                            Circle().stroke(pink, lineWidth: 1)
-                        }
-                }
-                .disabled(duration == 1)
-                .opacity(duration == 1 ? 0.4 : 1)
-                .accessibilityLabel("تقليل المدة يومًا")
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 56)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            // + on the right and − on the left in both languages (the Arabic design and the
-            // usual English stepper); the buttons are listed + first, so the row is laid out RTL.
-            .environment(\.layoutDirection, .rightToLeft)
+            .accessibilityLabel(String(localized: "المدة: \(daysText(duration))"))
+            .accessibilityHint("اختيار المدة من قائمة")
             .padding(.horizontal, 14)
-            .frame(minHeight: 56)
             .background(
                 rowColor,
                 in: RoundedRectangle(cornerRadius: 18)

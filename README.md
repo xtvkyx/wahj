@@ -237,7 +237,7 @@ How it's calculated: each checklist below gives every item a weight (importance 
 | Language mixing on the missed-day screen | 2 | 0 | Fixed in Phase 3 and unit-tested; redesigned in Phase 4 (shared orbit, clouded stars); device check pending | Device check (next TestFlight build) |
 | Themes and appearance: Purple, light and dark | 5 | 4 | Purple only (Navy removed, safe fallback); Khuzama accent (Phase 4); dark mode used daily before the palette change | Light and dark device pass with the Khuzama palette |
 | Onboarding and first use | 10 | 4 | Original onboarding restored (Lamis, 2026-12-12) with the constellation step indicator; tips and habit ideas kept; source-checked tests | Device check (next TestFlight build) |
-| Settings | 5 | 2 | Four sections with explanations, contact, terms, own back button; light / dark only (Navy removed); the intro replay was removed with the guided onboarding | Device check (next TestFlight build); privacy policy link |
+| Settings | 5 | 2 | Four sections with explanations, own back button; light / dark only (Navy removed); About Wahj: «شوف التعريف مرة ثانية» replays the original intro (restored 2026-12-12, after build 1.0 (10)), contact, terms, version | Device check; privacy policy link |
 | Invite links and hosting | 5 | 5 | Done: Netlify invite site live; dev app opens links on a device; fallback page checked in Safari (Phase 2) | None |
 
 #### App Store Readiness (46 of 100)
@@ -357,7 +357,7 @@ How it's calculated: each checklist below gives every item a weight (importance 
   *2026-12-12, changed by Lamis: the guided onboarding is no longer used; the original onboarding (`OnboardingView` → `WelcomeView` → star screen → Add Habit) is back, with the constellation indicator (`Lamis/OnboardingProgress.swift`) in place of its page dots. The first-habit suggestions stay. `Lamis/GuidedOnboarding.swift` is kept in the project, unused.*
   *Implemented and committed 2026-12-11: the new guided flow `Lamis/GuidedOnboarding.swift` replaces the old onboarding (welcome, theme unchanged, name, light your first star, choose your star, first habit); constellation progress indicator `Lamis/OnboardingProgress.swift`; suggestion chips in Add Habit (`Lamis/HabitSuggestions.swift`). The old `OnboardingView` and `WelcomeView` are kept unused (Ghala's files; removing them is Lamis's decision). Unit-tested; device check pending.*
 - **C, discovery:** short tips after onboarding (TipKit), a finishing moment and Replay intro.
-  *2026-12-12, changed by Lamis: the finishing moment and the Settings intro replay belonged to the guided onboarding and are no longer used (`Lamis/OnboardingFinish.swift` kept, unused); the first habit ends with the original "Habit saved" message again. The two tips stay.*
+  *2026-12-12, changed by Lamis: the finishing moment belonged to the guided onboarding and is no longer used (`Lamis/OnboardingFinish.swift` kept, unused); the first habit ends with the original "Habit saved" message again. The two tips stay. The Settings intro replay was first removed with the guided onboarding (in build 1.0 (10)), then restored at Lamis's request on 2026-12-12 for the original intro: Settings → About Wahj → «شوف التعريف مرة ثانية» opens `WelcomeView` in replay mode (Najima's welcome and how stars work, with the constellation indicator; Skip and «تم» return to Settings; no look, name, star or first-habit steps; nothing is reset or saved). Not yet in a TestFlight build.*
   *Implemented and committed 2026-12-11: finishing moment after the first habit (`Lamis/OnboardingFinish.swift`; later habits keep the saved alert); two tips (`Lamis/WahjTips.swift`), the + button first, then the tab bar after + has been used (never together); "See the intro again" in Settings replays the welcome and first-star steps without changing anything. Unit-tested; device check pending.*
 - **D, Settings:** reorganized sections with one-line explanations.
   *Implemented and committed 2026-12-11: four sections with explanations: Look (color and light/dark, unchanged), Account, Notifications and language, About Wahj (replay the intro, contact wahj.support@gmail.com, Terms = Apple's standard licence agreement, version). The privacy policy link waits for the policy's approval and publishing. Unit-tested; device check pending.*
@@ -476,7 +476,7 @@ Ideas we may explore later. They are not built, approved, or in progress.
 - CloudKit Production and Apple Developer settings change only with explicit approval.
 - The reference app is inspiration only.
 - New screens, UI elements, onboarding changes and visual additions use the **Purple theme with the Khuzama accent** as the design baseline, no unnecessary palette growth.
-- Onboarding: the original flow with the constellation step indicator (2026-12-12). The guided onboarding, finishing moment and intro replay are stopped; the two tips and habit ideas stay. The guidance identity redesign is paused until Lamis gives a new direction.
+- Onboarding: the original flow with the constellation step indicator (2026-12-12). The guided onboarding and its finishing moment are stopped; the two tips and habit ideas stay. Settings can replay the original intro (welcome and how stars work) for any user. The guidance identity redesign is paused until Lamis gives a new direction.
 - Home: only Lamis's specific adjustments; the Home redesign previews are on hold.
 - Phase 5 starts only when Lamis begins it.
 
@@ -493,6 +493,7 @@ Ideas we may explore later. They are not built, approved, or in progress.
   4. Najima moving along her orbit; the missed-day screen
   5. Add Habit sheet (swipe down with and without changes, leave prompt, keyboard), tips (the tab-bar tip only after the sheet closes), «أضف عادة» once habits exist
   6. Friends with iCloud at full scroll; "Not now" staying remembered; Settings and Language back buttons in English; VoiceOver on the Friends waiting-journey row
+  7. Settings → About Wahj → «شوف التعريف مرة ثانية» (added after build 1.0 (10); needs a new build): shows Najima's welcome, then how stars work, with the constellation indicator; Skip and «تم» return to Settings; no look, name, star or first-habit steps; habits, points, streaks, name and look unchanged afterwards; works on an existing account
 - **Decision for Lamis:** dark mode uses Khuzama's light tint #C6A7E6 as the accent (with dark text), instead of the preview's dark button fill #744793 with white text, because #744793 gave selected states only 1.65:1 against the cards. Both values are from the approved palette; confirm or ask for the deep fill.
 - #10 (value pages before sign-in) and #11 (masculine/feminine forms of address): deferred.
 - Phase 5: not started, postponed until Lamis begins it.

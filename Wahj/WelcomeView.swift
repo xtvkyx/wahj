@@ -17,6 +17,15 @@ struct WelcomeView: View {
     // صفحة الشرح الحالية: ٠ الترحيب، ١ شرح العادات
     @State private var page = 0
     @State private var showStarSelection = false
+    // Replayed from Settings («شوف التعريف مرة ثانية», Lamis/SettingsView.swift): the same two
+    // pages, then back to Settings. No star selection or first habit, and nothing is saved
+    // (this screen only reads the name).
+    var onFinishReplay: (() -> Void)? = nil
+
+    // First run (OnboardingView): WelcomeView(). Replay: WelcomeView { close }.
+    init(onFinishReplay: (() -> Void)? = nil) {
+        self.onFinishReplay = onFinishReplay
+    }
 
     private let pageCount = 2
 
@@ -44,7 +53,7 @@ struct WelcomeView: View {
                     Spacer()
 
                     Button("تخطي") {
-                        showStarSelection = true
+                        finish()
                     }
                     .font(.subheadline)
                     .foregroundStyle(secondary)
@@ -71,12 +80,14 @@ struct WelcomeView: View {
 
                 Button {
                     if isLastPage {
-                        showStarSelection = true
+                        finish()
                     } else {
                         withAnimation { page += 1 }
                     }
                 } label: {
-                    Text(isLastPage ? String(localized: "يلا نبدأ") : String(localized: "التالي"))
+                    Text(isLastPage
+                         ? (onFinishReplay == nil ? String(localized: "يلا نبدأ") : String(localized: "تم"))
+                         : String(localized: "التالي"))
                         .font(.headline)
                         .foregroundStyle(
                             AppTheme.background
@@ -115,6 +126,15 @@ struct WelcomeView: View {
                     animateStar = true
                 }
             }
+        }
+    }
+
+    // First run: on to the star screen. Replay: back to Settings.
+    private func finish() {
+        if let onFinishReplay {
+            onFinishReplay()
+        } else {
+            showStarSelection = true
         }
     }
 

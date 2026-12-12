@@ -2564,12 +2564,12 @@
         }
       }
     },
-    "تواصل معنا وشروط الاستخدام" : {
+    "تعريف التطبيق والتواصل معنا" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Contact us and terms of use"
+            "value" : "About the app, and how to reach us"
           }
         }
       }

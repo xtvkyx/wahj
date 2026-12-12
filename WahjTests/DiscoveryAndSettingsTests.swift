@@ -85,11 +85,16 @@ struct DiscoveryAndSettingsTests {
         #expect(add.components(separatedBy: ".padding(.horizontal, -22)").count - 1 == 2)
     }
 
-    @Test func settingsHasFourExplainedSectionsWithContactAndTerms() throws {
+    @Test func settingsHasFourExplainedSectionsWithReplayContactAndTerms() throws {
         let settings = try source("Lamis/SettingsView.swift")
         #expect(settings.components(separatedBy: "section(title:").count - 1 == 4)
-        // The intro replay belonged to the guided onboarding, which isn't used any more.
+        // «شوف التعريف مرة ثانية» replays the ORIGINAL intro (Lamis, 2026-12-12), never the guided
+        // onboarding; the replay closes back to Settings and doesn't go on to the star screen.
+        #expect(settings.contains("شوف التعريف مرة ثانية"))
+        #expect(settings.contains("WelcomeView { isReplayingIntro = false }"))
         #expect(!settings.contains("GuidedOnboardingView(mode: .replay)"))
+        let welcome = try source("Wahj/WelcomeView.swift")
+        #expect(welcome.contains("if let onFinishReplay {\n            onFinishReplay()"))
         #expect(settings.contains("mailto:wahj.support@gmail.com"))
         #expect(settings.contains("stdeula"))
     }

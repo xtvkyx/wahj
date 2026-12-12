@@ -1,8 +1,8 @@
 import SwiftUI
 
 // Settings (Phase 3, Stage D): four sections, each with a one-line explanation: Look (color
-// theme and light/dark, unchanged), Account, Notifications and language, About Wahj (contact,
-// terms, version).
+// theme and light/dark, unchanged), Account, Notifications and language, About Wahj (replay the
+// original intro, contact, terms, version).
 struct SettingsView: View {
     // Device-level (not per account), the same key the app and onboarding use.
     @AppStorage("appearance", store: .standard) private var appearance = Appearance.dark
@@ -18,6 +18,9 @@ struct SettingsView: View {
     // «الإشعارات» before iOS has asked: Nujaima's explanation (an explicit request, so it shows
     // even after an earlier "Not now"); after that, the iPhone's notification settings.
     @State private var isExplainingNotifications = false
+    // «شوف التعريف مرة ثانية»: the original intro (Wahj/WelcomeView.swift: Najima's welcome and
+    // how stars work), replayed for any user; nothing is reset or saved.
+    @State private var isReplayingIntro = false
 
     // Apple's standard licence agreement (Wahj has no separate terms).
     private let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
@@ -73,8 +76,15 @@ struct SettingsView: View {
                     }
                 }
 
-                section(title: String(localized: "عن وهج"), note: String(localized: "تواصل معنا وشروط الاستخدام")) {
+                section(title: String(localized: "عن وهج"), note: String(localized: "تعريف التطبيق والتواصل معنا")) {
                     VStack(spacing: 0) {
+                        Button { isReplayingIntro = true } label: {
+                            row(icon: "sparkles", title: String(localized: "شوف التعريف مرة ثانية")) { chevron }
+                        }
+                        .buttonStyle(.plain)
+
+                        Divider().overlay(Theme.border)
+
                         Link(destination: supportURL) {
                             row(icon: "envelope", title: String(localized: "تواصل معنا")) {
                                 Text(verbatim: "wahj.support@gmail.com")
@@ -111,6 +121,10 @@ struct SettingsView: View {
         .environment(\.layoutDirection, appLayoutDirection)
         .animation(.snappy, value: appearance)
         .notificationExplanation(.reminder, isPresented: $isExplainingNotifications)
+        .fullScreenCover(isPresented: $isReplayingIntro) {
+            WelcomeView { isReplayingIntro = false }
+                .withoutTabBarRoom()
+        }
     }
 
     private func openNotifications() {

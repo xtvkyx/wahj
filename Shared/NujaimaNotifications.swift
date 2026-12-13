@@ -8,7 +8,9 @@
 //  completions change and when the app comes back to the front):
 //    • reminder  — at the time the user chose for a habit, once per time a day
 //                  (spread through the day, see Lamis/ReminderTimes.swift)
-//    • evening   — 8:00 PM, for due habits that have no reminder time
+//    • morning   — 9:00 AM every day: a good-morning greeting, with or without habits
+//    • evening   — 8:00 PM every day: a good-evening greeting, or the nudge for due habits
+//                  that have no reminder time (one evening notification per day either way)
 //    • streak    — 9:30 PM today, only if today isn't complete and there is a streak to keep
 //    • miss you  — 7 days after the last time the app was opened
 //  Nothing is sent for a habit that is already done, finished or not due that day.
@@ -21,7 +23,7 @@ import UserNotifications
 // MARK: - Plan
 
 struct NotificationItem: Equatable {
-    enum Kind: String { case reminder, evening, streak, missYou }
+    enum Kind: String { case reminder, morning, evening, streak, missYou }
 
     let id: String
     let kind: Kind
@@ -32,7 +34,7 @@ struct NotificationItem: Equatable {
     // Nujaima's expression for this kind of message.
     var imageName: String {
         switch kind {
-        case .reminder: return "starWink"
+        case .reminder, .morning: return "starWink"
         case .evening, .streak: return "starCharacter"
         case .missYou: return "starSleeping"
         }
@@ -41,6 +43,7 @@ struct NotificationItem: Equatable {
 
 enum NotificationPlanner {
     static let idPrefix = "wahj.nujaima."
+    static let morningTime = (hour: 9, minute: 0)
     static let eveningTime = (hour: 20, minute: 0)
     static let streakTime = (hour: 21, minute: 30)
     static let missYouAfterDays = 7
@@ -58,6 +61,7 @@ enum NotificationPlanner {
 
     static func plan(_ s: Snapshot, now: Date = .now, calendar: Calendar = .current) -> [NotificationItem] {
         var items: [NotificationItem] = []
+        var greetings: [NotificationItem] = []   // the daily good morning / good evening
         let today = calendar.startOfDay(for: now)
         let soon = now.addingTimeInterval(60)
         let habits = s.habits.filter { !$0.isDemoData }
@@ -72,7 +76,6 @@ enum NotificationPlanner {
             let due = habits.filter { habit in
                 s.isDue(habit, day) && !(offset == 0 && s.isCompletedToday(habit))
             }
-            guard !due.isEmpty else { continue }
 
             // 1. The user's own reminder times: one per time a day, from the chosen time
             //    (see Lamis/ReminderTimes.swift). Each gets its own id, so none replaces another.
@@ -91,14 +94,29 @@ enum NotificationPlanner {
                 }
             }
 
-            // 2. One gentle evening nudge for due habits without a reminder time.
-            let quiet = due.filter { !$0.reminderEnabled }
-            if !quiet.isEmpty, let fire = at(day, eveningTime.hour, eveningTime.minute), fire > soon {
-                let text = NotificationCopy.evening(habits: quiet.map(\.name), star: s.constellationName,
-                                                    name: s.name, seed: seed(dayKey, "evening"))
-                items.append(NotificationItem(id: "\(idPrefix)evening.\(dayKey)", kind: .evening,
+            // 2. Daily greetings (2026-12-13), with or without habits: good morning at 9:00 and
+            //    good evening at 8 PM. One id per day each, so rebuilding never duplicates them, and
+            //    the greeting is skipped when a habit reminder already fires at that same minute.
+            //    The evening one carries the nudge for due habits without a reminder time.
+            let reminderDates = Set(items.filter { $0.kind == .reminder }.map(\.date))
+            if let fire = at(day, morningTime.hour, morningTime.minute), fire > soon, !reminderDates.contains(fire) {
+                let text = NotificationCopy.morningGreeting(name: s.name, seed: seed(dayKey, "morning"))
+                greetings.append(NotificationItem(id: "\(idPrefix)morning.\(dayKey)", kind: .morning,
                                               date: fire, title: text.title, body: text.body))
             }
+            let quiet = due.filter { !$0.reminderEnabled }
+            if let fire = at(day, eveningTime.hour, eveningTime.minute), fire > soon,
+               !quiet.isEmpty || !reminderDates.contains(fire) {
+                let text = quiet.isEmpty
+                    ? NotificationCopy.eveningGreeting(name: s.name, seed: seed(dayKey, "evening"))
+                    : NotificationCopy.evening(habits: quiet.map(\.name), star: s.constellationName,
+                                               name: s.name, seed: seed(dayKey, "evening"))
+                let item = NotificationItem(id: "\(idPrefix)evening.\(dayKey)", kind: .evening,
+                                            date: fire, title: text.title, body: text.body)
+                // The nudge for quiet habits counts as a reminder; a plain greeting only fills free room.
+                if quiet.isEmpty { greetings.append(item) } else { items.append(item) }
+            }
+            guard !due.isEmpty else { continue }
 
             // 3. Today only: keep the streak alive.
             if offset == 0, s.streak > 0,
@@ -109,8 +127,13 @@ enum NotificationPlanner {
             }
         }
 
-        // The nearest ones first, within iOS's limit.
+        // The nearest ones first, within iOS's limit. The user's reminders, evening nudges and
+        // streak alert come first; the daily greetings only use the room that's left (nearest
+        // first), so they never push out a reminder the person set.
         var plan = Array(items.sorted { $0.date < $1.date }.prefix(maxPending - 1))
+        let room = max(maxPending - 1 - plan.count, 0)
+        plan += greetings.sorted { $0.date < $1.date }.prefix(room)
+        plan.sort { $0.date < $1.date }
 
         // 4. If the app isn't opened for a week, Nujaima says she misses you. Always kept
         //    (it's the latest one, so with many reminders the limit would otherwise drop it).
@@ -173,6 +196,40 @@ enum NotificationCopy {
                      female: String(localized: "صباحك بإنجاز صغير؟ ابدئي بـ\(habit) ونجمتك تضوي"),
                      unset: String(localized: "إنجاز صغير يكفي يبدأ يومك، و\(habit) وقتها الحين")),
             String(localized: "نجيمة صحت قبلك، و\(habit) على موعدها")
+        ]
+        return Text(title: titles[seed % titles.count], body: bodies[(seed / 3) % bodies.count])
+    }
+
+    // The daily greetings without a habit (2026-12-13): the same titles as the morning and
+    // evening reminders, with the name when we have it.
+    static func morningGreeting(name: String, seed: Int) -> Text {
+        let titles = name.isEmpty
+            ? [String(localized: "صباح الخير"), String(localized: "يوم جديد"), String(localized: "صباحك نور")]
+            : [String(localized: "صباح الخير يا \(name)"), String(localized: "صباحك نور يا \(name)"),
+               String(localized: "يوم جديد يا \(name)")]
+        let bodies = [
+            String(localized: "وش أهم شيء ودك تنجزه اليوم؟"),
+            byGender(male: String(localized: "متحمس تبدأ إنجازاتك اليوم؟"),
+                     female: String(localized: "متحمسة تبدئين إنجازاتك اليوم؟"),
+                     unset: String(localized: "يوم جديد وإنجازات جديدة تنتظرك")),
+            byGender(male: String(localized: "يوم جديد وفرصة جديدة، وش العادة اللي بتبدأ فيها؟"),
+                     female: String(localized: "يوم جديد وفرصة جديدة، وش العادة اللي بتبدئين فيها؟"),
+                     unset: String(localized: "يوم جديد وفرصة جديدة، ونجمتك تستناك"))
+        ]
+        return Text(title: titles[seed % titles.count], body: bodies[(seed / 3) % bodies.count])
+    }
+
+    static func eveningGreeting(name: String, seed: Int) -> Text {
+        let titles = name.isEmpty
+            ? [String(localized: "مساء الخير"), String(localized: "كيف كان يومك؟"), String(localized: "نجيمة تسأل عنك")]
+            : [String(localized: "مساء الخير يا \(name)"), String(localized: "كيف كان يومك يا \(name)؟"),
+               String(localized: "نجيمة تسأل عنك يا \(name)")]
+        let bodies = [
+            String(localized: "وش قدرت تنجز اليوم؟"),
+            byGender(male: String(localized: "باقي فرصة تختم يومك بإنجاز صغير"),
+                     female: String(localized: "باقي فرصة تختمين يومك بإنجاز صغير"),
+                     unset: String(localized: "باقي فرصة يختم يومك بإنجاز صغير")),
+            String(localized: "نجمتك تستناك، وكل خطوة صغيرة تضويها")
         ]
         return Text(title: titles[seed % titles.count], body: bodies[(seed / 3) % bodies.count])
     }

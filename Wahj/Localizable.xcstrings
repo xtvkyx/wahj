@@ -1,6 +1,126 @@
 {
   "sourceLanguage" : "ar",
   "strings" : {
+    "باقي فرصة تختم يومك بإنجاز صغير" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's still time to end your day with a small win"
+          }
+        }
+      }
+    },
+    "باقي فرصة تختمين يومك بإنجاز صغير" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's still time to end your day with a small win"
+          }
+        }
+      }
+    },
+    "باقي فرصة يختم يومك بإنجاز صغير" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's still time to end your day with a small win"
+          }
+        }
+      }
+    },
+    "متحمس تبدأ إنجازاتك اليوم؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready to make today count?"
+          }
+        }
+      }
+    },
+    "متحمسة تبدئين إنجازاتك اليوم؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready to make today count?"
+          }
+        }
+      }
+    },
+    "نجمتك تستناك، وكل خطوة صغيرة تضويها" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your star is waiting, and every small step lights it up"
+          }
+        }
+      }
+    },
+    "وش أهم شيء ودك تنجزه اليوم؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's the one thing you'd love to get done today?"
+          }
+        }
+      }
+    },
+    "وش قدرت تنجز اليوم؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What did you get done today?"
+          }
+        }
+      }
+    },
+    "يوم جديد وإنجازات جديدة تنتظرك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new day, and new wins waiting for you"
+          }
+        }
+      }
+    },
+    "يوم جديد وفرصة جديدة، وش العادة اللي بتبدأ فيها؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new day, a fresh start. Which habit will you begin with?"
+          }
+        }
+      }
+    },
+    "يوم جديد وفرصة جديدة، وش العادة اللي بتبدئين فيها؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new day, a fresh start. Which habit will you begin with?"
+          }
+        }
+      }
+    },
+    "يوم جديد وفرصة جديدة، ونجمتك تستناك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new day, a fresh start, and your star is waiting"
+          }
+        }
+      }
+    },
     "%@ · %@ / ١٠٠ نقطة — اختاريها من زر المجموعات" : {
       "localizations" : {
         "en" : {

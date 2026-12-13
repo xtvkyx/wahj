@@ -582,13 +582,22 @@ final class HabitStore {
         let key = DayKey.key(for: .now)
         guard !log.records.contains(where: { $0.habitID == habit.id && $0.day == key }) else { return }
 
-        let selected = defaults.object(forKey: "selectedStarIndex") as? Int ?? 0
-        let constellation = min(max(habit.constellationIndex ?? selected, 0), HabitProgress.constellationCount - 1)
+        let selected = defaults.object(forKey: "selectedStarIndex") as? Int
+        let constellation = Self.completionConstellation(selected: selected, habitConstellation: habit.constellationIndex)
         log.records.append(CompletionRecord(
             habitID: habit.id, day: key, constellationIndex: constellation,
             recordedAt: .now, isDemo: habit.isDemo
         ))
         saveLog()
+    }
+
+    // Where a new completion's points go: the star the person has chosen now. Before
+    // 2026-12-13 this was the star chosen when the habit was created, so after choosing a new
+    // star (e.g. العقرب) older habits kept feeding the old one, or the first open one once it was
+    // full, and the chosen star stopped lighting up. The habit's own star is only a fallback.
+    // A full or locked choice still passes its points on (HabitProgress.constellations).
+    nonisolated static func completionConstellation(selected: Int?, habitConstellation: Int?) -> Int {
+        min(max(selected ?? habitConstellation ?? 0, 0), HabitProgress.constellationCount - 1)
     }
 
     private func removeCompletion(at index: Int) {

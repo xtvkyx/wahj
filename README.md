@@ -24,16 +24,16 @@ Miss a day and your star waits for you instead of going out.
 
 ## Wahj App Store Readiness
 
-*Last updated: 2026-12-13: new app icon added; Arabic and English App Store screenshots prepared; age rating, content rights and licence agreement set in App Store Connect. Before that (2026-12-12): Lamis's device test of TestFlight build 1.0 (11). **Phases 3 and 4 are DONE** (build 1.0 (11) checked on Lamis's device); follow-up fixes and checks are tracked under Phase 5, which is **in progress**. Wahj is **not yet ready for App Store submission**.*
+*Last updated: 2026-12-13. **Version 1.0 release build prepared for App Store submission** (see [TestFlight](#testflight) for the build number and upload result). It includes the post-build-11 fixes (gender question, accepted invites, duration selector, approved legal pages), the constellation points fix, the daily morning and evening greetings and the new app icon. **Phases 3 and 4 are DONE**; Phase 5 (App Store preparation and launch) is **in progress**: the remaining steps are in App Store Connect (see [Pending Items](#pending-items)).*
 
 | Measure | Progress | |
 |---|---|---|
 | **Development Progress** | `████████████████░░░░` | **79%** |
-| **App Store Readiness** | `███████████░░░░░░░░░` | **56%** |
+| **App Store Readiness** | `████████████░░░░░░░░` | **61%** |
 
 The numbers count only work that is implemented **and** verified. Lamis tested build 1.0 (11) on her iPhone (2026-12-12): onboarding passed, so Development Progress rose from 73% to 79%. Two bugs found in that test (the gender question asked twice, and an accepted invite still listed as pending on the sender's phone) are fixed in code but **not yet in a build**, so the items they affect stay unverified until the next TestFlight build is checked.
 
-App Store Readiness rose from 46% to 56% on 2026-12-13: the App Store screenshots are prepared and approved (7 of 10; they still have to be uploaded), and the age rating, content rights and licence agreement are set in App Store Connect (3 of the 10 points for the store listing).
+App Store Readiness: 46% → 56% on 2026-12-13 (screenshots prepared and approved, 7 of 10 until uploaded; age rating, content rights and licence agreement set, 3 of 10 for the store listing), then 61% the same day: the privacy policy is live at https://wahj.link/privacy (checked; Arabic), 5 of 10 until the in-app pages are checked on the release build and an English policy exists. Development Progress stays at 79% until the release build is checked on a device.
 
 How these are calculated, and the full checklists: [Readiness Checklists](#readiness-checklists).
 
@@ -58,6 +58,25 @@ How these are calculated, and the full checklists: [Readiness Checklists](#readi
 **Our answer:** Wahj turns daily tasks into a game for young adults and busy people. Other habit apps only track habits. Wahj adds streaks, rewards and friends, so doing your habits feels rewarding and not like a chore.
 
 ### Screenshots
+
+**App Store screenshots (version 1.0)**, from real build 11 captures, Arabic and English:
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/app-store/01-home-ar.jpg" width="170"></td>
+    <td align="center"><img src="docs/screenshots/app-store/02-mysky-ar.jpg" width="170"></td>
+    <td align="center"><img src="docs/screenshots/app-store/03-friends-ar.jpg" width="170"></td>
+    <td align="center"><img src="docs/screenshots/app-store/04-allstars-ar.jpg" width="170"></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/app-store/01-home-en.jpg" width="170"></td>
+    <td align="center"><img src="docs/screenshots/app-store/02-mysky-en.jpg" width="170"></td>
+    <td align="center"><img src="docs/screenshots/app-store/03-friends-en.jpg" width="170"></td>
+    <td align="center"><img src="docs/screenshots/app-store/04-allstars-en.jpg" width="170"></td>
+  </tr>
+</table>
+
+**Earlier screens by each team member** (Xcode previews from November 2026, before the Khuzama palette; kept for the team record):
 
 <table>
   <tr>
@@ -86,7 +105,7 @@ How these are calculated, and the full checklists: [Readiness Checklists](#readi
   </tr>
 </table>
 
-Screenshots live in `docs/screenshots/` (taken in dark mode from each screen's Xcode preview).
+The App Store screenshots are in `docs/screenshots/app-store/` (reduced copies; the 1206 × 2622 originals for App Store Connect are kept outside the repository). The team's earlier screens are in `docs/screenshots/`.
 
 ### Features
 
@@ -252,7 +271,7 @@ How it's calculated: each checklist below gives every item a weight (importance 
 | CloudKit Production schema | 10 | 8 | Checked read-only on 2026-12-06 | Re-check for changes before submission |
 | Account deletion with Sign in with Apple revocation (Guideline 5.1.1(v)) | 10 | 10 | Done and checked on a device | None |
 | Revocation backend live | 5 | 5 | Done | None |
-| Privacy policy: URL, and a link inside the app | 10 | 0 | Privacy Policy and Terms of Use are pages inside Wahj, in Arabic and English (`Lamis/LegalPages.swift`); the text is reviewed and **approved by Lamis** (2026-12-12), awaiting the next build. The web draft (`netlify/drafts/privacy.html`) is **not published** | Device check of the approved pages on the next build; review and publish the web policy URL for App Store Connect |
+| Privacy policy: URL, and a link inside the app | 10 | 5 | Live at **https://wahj.link/privacy** (checked 2026-12-13; Arabic, the approved text; support email `wahj.support@gmail.com`, also linked from https://wahj.link). In-app Privacy Policy and Terms (`Lamis/LegalPages.swift`, Arabic and English) are in the release build | English web version of the policy; device check of the in-app pages on the release build |
 | Privacy manifest (`PrivacyInfo.xcprivacy`) | 5 | 5 | Done: UserDefaults reason CA92.1, no tracking, no collected data; in build 1.0 (9) | None |
 | App Privacy answers in App Store Connect | 5 | 0 | Unknown | Fill in |
 | Store listing: name, subtitle, description, keywords, category, age rating, support URL | 10 | 3 | Set in App Store Connect by Lamis (2026-12-13): age-rating questionnaire completed (calculated rating **4+**); Content Rights answered; Apple's standard License Agreement (EULA) selected | Name, subtitle, description, keywords, category, support URL (Arabic and English) |
@@ -261,7 +280,7 @@ How it's calculated: each checklist below gives every item a weight (importance 
 | Final device regression on the release build with Production data | 10 | 3 | Production restore checked on Build 8 (2026-12-06); Phase 1 tests ran on the development build | Full pass on the submission build |
 | Friends with two Apple Accounts | 5 | 0 | **NOT VERIFIED** | Two-account test |
 | Universal Links on the release domain | 5 | 3 | Netlify site and Apple's CDN serve the AASA for both apps; checked on a device with the dev build | Check with the release app (new build) |
-| Notes for App Review | 3 | 0 | Not written | Explain sign-in, Friends and deletion |
+| Notes for App Review | 3 | 0 | Drafted (2026-12-13): access without a demo account, core flow, Friends (iCloud, invite link or code, a second Apple Account to join; only the shared habit and its progress are shared), account deletion | Enter in App Store Connect |
 
 ### Phase 2 Record
 
@@ -431,6 +450,9 @@ How it's calculated: each checklist below gives every item a weight (importance 
 - **Follow-up validation** carried over from Phases 3 and 4: Friends with two Apple Accounts (**not verified**), remaining group feedback, Settings, the missed-day screen, light and dark with the Khuzama palette, a full English pass, and a regression pass on the release build.
 - **Web privacy policy:** review and publish `netlify/drafts/privacy.html` (not published).
 - **Done on 2026-12-13:**
+  - **Constellation points fix:** a completion now gives its 5 points to the constellation chosen now, not the one chosen when the habit was created (the chosen star, e.g. العقرب, had stopped lighting up). Tested across all ten constellations (`WahjTests/StarProgressionTests.swift`).
+  - **Daily greetings:** good morning at 9:00 and good evening at 8 PM every day, with or without habits; one of each per day; the user's reminders keep priority within iOS's limit (`WahjTests/DailyGreetingTests.swift`).
+  - **Release build 1.0 for App Store submission** archived from the final commit and uploaded (see [TestFlight](#testflight)).
   - **New app icon** (approved by Lamis) in the project: `AppIcon` (light, dark and a grayscale tinted version), the Mac sizes, `InviteIcon` (shared with invites) and `docs/app-icon.png`. Not yet in a TestFlight build. The supplied source was a 748 × 748 JPEG, resampled to the required 1024 × 1024 without other changes; a higher-resolution original export would replace it without any other change.
   - **App Store screenshots prepared** (not uploaded), Arabic and English, see [Readiness Checklists](#readiness-checklists).
   - **App Store Connect:** age rating 4+, Content Rights, and the standard Apple License Agreement set by Lamis.
@@ -499,7 +521,7 @@ Ideas we may explore later. They are not built, approved, or in progress.
 - Friends two-account test: NOT VERIFIED, needs a second Apple Account.
 - Reminder timing rules: provisional, awaiting a decision.
 - Whether the monthly streak restore follows the Hijri or Gregorian month: last recorded as open (2026-12-03), current status unknown.
-- Publish the web privacy policy: review `netlify/drafts/privacy.html` and publish it (Phase 5). The in-app Privacy Policy and Terms are approved.
+- Web privacy policy: live at https://wahj.link/privacy (Arabic). An English version is still needed for the English listing. The landing page https://wahj.link still says «قريبا على App Store».
 - **Build 1.0 (11) device test (Lamis, 2026-12-12).** Passed:
   1. onboarding, including ذكر / أنثى and the تخطي options
   2. Home navigation

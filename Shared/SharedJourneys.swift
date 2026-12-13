@@ -50,12 +50,14 @@ enum InviteCode {
     static let lifetime: TimeInterval = 7 * 24 * 60 * 60
     // The old invite page's address; links shared before are still recognized.
     static let legacyWebHost = "wahj-ad44b.web.app"
-    // The invite web page (Netlify, netlify/site). Its /.well-known/apple-app-site-association
-    // lets iOS open https://<webHost>/i/CODE straight in Wahj (Universal Link, tappable in
-    // WhatsApp); without Wahj the page shows the code and how to join. Must match
-    // the applinks: entry in Wahj.entitlements.
-    static let webHost = "wahj-app.netlify.app"
-    // The invite page before (GitHub Pages, invite-site/); links shared from earlier builds.
+    // The invite web page (wahj.link, on GitHub Pages from the Ghhaidaa/wahj-site repository).
+    // Its /.well-known/apple-app-site-association lets iOS open https://<webHost>/i/CODE straight
+    // in Wahj (Universal Link, tappable in WhatsApp); without Wahj the page shows the code and how
+    // to join. Must match the applinks: entry in Wahj.entitlements.
+    static let webHost = "wahj.link"
+    // The invite page before (Netlify, netlify/site); links shared from earlier builds.
+    static let netlifyWebHost = "wahj-app.netlify.app"
+    // The invite page before that (GitHub Pages, invite-site/); links shared from earlier builds.
     static let previousWebHost = "xtvkyx.github.io"
 
     static func make() -> String {
@@ -88,13 +90,14 @@ enum InviteCode {
     static func webLink(for code: String) -> URL { URL(string: "https://\(webHost)/i/\(code)")! }
 
     // https://<webHost>/i/CODE, wahj://invite/CODE (invites sent before), or an older
-    // https://xtvkyx.github.io/i/CODE or https://wahj-ad44b.web.app/i/CODE link
+    // https://wahj-app.netlify.app/i/CODE, https://xtvkyx.github.io/i/CODE or
+    // https://wahj-ad44b.web.app/i/CODE link
     static func from(url: URL) -> String? {
         let parts = url.pathComponents.filter { $0 != "/" }
         if url.scheme == "wahj", url.host == "invite" {
             return parts.first.flatMap(normalize)
         }
-        let webHosts = [webHost, previousWebHost, legacyWebHost, "wahj-ad44b.firebaseapp.com"]
+        let webHosts = [webHost, netlifyWebHost, previousWebHost, legacyWebHost, "wahj-ad44b.firebaseapp.com"]
         if url.scheme == "https", let host = url.host, webHosts.contains(host),
            parts.count == 2, parts[0] == "i" {
             return normalize(parts[1])

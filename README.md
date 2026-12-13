@@ -315,7 +315,18 @@ How it's calculated: each checklist below gives every item a weight (importance 
 
 ### TestFlight
 
-*Latest: Wahj **1.0 (11)**, uploaded 2026-12-12 ("Upload succeeded"; App Store Connect processing). Internal team testing only: not submitted for App Review, not public. Lamis handles processing and testers.*
+*Latest: Wahj **1.0 (12)**, the **version 1.0 App Store submission build**, uploaded 2026-12-13 ("Upload succeeded"; App Store Connect confirmed build 12 and was processing it). Attaching it to version 1.0, submitting for App Review (manual release) and TestFlight testers are done by Lamis in App Store Connect.*
+
+| | |
+|---|---|
+| Build | Wahj **1.0 (12)**, from commit `c747177` (adds to build 11: gender-question fix, accepted-invite fix, duration selector without + / −, approved legal pages, constellation points fix, daily morning and evening greetings, new app icon), production app `com.Lamis-AlJabli.wahj` |
+| Archive | Release, from a clean checkout of `c747177` (minimum iOS **17.0**; no local `.dev` configuration): `~/Desktop/WahjBuilds/Wahj-app-store-c747177.xcarchive` |
+| Checked before upload | bundle ID `com.Lamis-AlJabli.wahj`, version 1.0, display name «وهج» (no «وهج Dev»), `ITSAppUsesNonExemptEncryption` false, privacy manifest present, signature valid |
+| Upload | 2026-12-13 through Xcode's account (`xcodebuild -exportArchive`, App Store Connect distribution, team 34W2334MUR); "Upload succeeded"; build 12 confirmed in the upload log. Distribution signing: push `production`, iCloud `Production` |
+| Tests | Full unit suite on the release source (iOS 17 project): 226 tests, 224 passed. 2 checks in `Phase4VisualTests.habitsLeftWording` failed because the test simulator's Wahj language was English (the Arabic wording then gets Western digits); the app itself always uses one language for both. Not a release blocker |
+| Verification | Not yet checked on a device |
+
+*Build 11 (internal testing, 2026-12-12):*
 
 | | |
 |---|---|

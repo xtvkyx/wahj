@@ -15,12 +15,86 @@ A habit-tracking app for iPhone and iPad with a purple space theme, in Arabic an
 Miss a day and your star waits for you instead of going out.
 
 <p align="center">
-  <img src="https://img.shields.io/badge/✦_TESTFLIGHT_1.0_(13)-39FF14?style=for-the-badge&labelColor=101014" />
+  <img src="https://img.shields.io/badge/✦_TESTFLIGHT_1.0_(14)-39FF14?style=for-the-badge&labelColor=101014" />
 </p>
 
 [wahj.link](https://wahj.link) · [Privacy Policy](https://wahj.link/privacy) · [Support](mailto:wahj.support@gmail.com)
 
 </div>
+
+---
+
+## Progress
+
+| Measure | Progress | |
+|---|---|---|
+| **Development** | `█████████████████░░░` | **87%** |
+| **App Store readiness** | `█████████████████░░░` | **86%** |
+
+An item counts only when it is implemented **and** verified (tested, and checked on a device where that matters). Changes that are implemented but not yet in a TestFlight build, or not yet checked, count as 0.
+
+<details>
+<summary><b>Development checklist</b> (87 of 100)</summary>
+
+| Area | Weight | Done | Status |
+|---|---:|---:|---|
+| Habits: create, edit, complete, points, streaks, monthly restore, reminders | 20 | 18 | Done and used daily; the rule for spreading several reminders a day is still provisional |
+| Constellations and My Sky | 10 | 10 | Done, all ten constellations covered by automated tests |
+| Account and data: Sign in with Apple, iCloud sync, restore, deletion and revocation | 20 | 20 | Done and checked on a device |
+| Friends: create a journey and invite | 5 | 5 | Done |
+| Friends: join, shared progress, encouragement (two Apple Accounts) | 10 | 8 | Joining and shared progress checked with two accounts; encouragement notifications can arrive late (see [Known Issues](#known-issues)) |
+| Arabic (right to left) | 5 | 5 | Done |
+| English (left to right) | 3 | 0 | Implemented; a full English pass on a device is still to do |
+| Missed-day screen | 2 | 0 | Implemented and unit-tested; device check still to do |
+| Purple theme, light and dark | 5 | 4 | Dark checked on a device; a light-mode pass is still to do |
+| Onboarding and first use | 10 | 10 | Checked on a device |
+| Settings | 5 | 2 | Implemented; a full device pass is still to do |
+| Invite links | 5 | 5 | wahj.link invites checked on a device |
+
+</details>
+
+<details>
+<summary><b>App Store readiness checklist</b> (86 of 100)</summary>
+
+| Item | Weight | Done | Status |
+|---|---:|---:|---|
+| Release build uploads to App Store Connect | 10 | 10 | Done (latest 1.0 (13)) |
+| CloudKit Production schema | 10 | 8 | Checked; re-check before submitting if record types change |
+| Account deletion with Sign in with Apple revocation | 10 | 10 | Done |
+| Revocation backend | 5 | 5 | Done |
+| Privacy policy: URL and in-app pages | 10 | 5 | Live at wahj.link/privacy; in-app pages still to be checked on a release build |
+| Privacy manifest (`PrivacyInfo.xcprivacy`) | 5 | 5 | Done |
+| App Privacy answers | 5 | 5 | Done in App Store Connect |
+| Store listing (Arabic and English) | 10 | 10 | Done |
+| Screenshots (iPhone and iPad) | 10 | 10 | Uploaded |
+| Export compliance | 2 | 2 | Done (`ITSAppUsesNonExemptEncryption` = NO) |
+| Final device regression on the release build | 10 | 3 | Partly done; a full pass on the build that is submitted is still to do |
+| Friends with two Apple Accounts | 5 | 5 | Checked |
+| Universal Links on the release domain | 5 | 5 | Checked on wahj.link |
+| Notes for App Review | 3 | 3 | Done |
+
+</details>
+
+### Known Issues
+
+Low priority; neither blocks the release.
+
+- **Encouragement can arrive late.** Encouragement reaches a friend through an iCloud background update. iOS delivers these when it chooses, and not at all while the app is closed from the app switcher, so the notification may only appear when the friend opens Wahj. Each friend can be encouraged once a day.
+- **A deleted habit reappeared on one device (Ghaida's).** It could not be reproduced on another device. The likely cause is an older copy of the data coming back from iCloud (for example from a second device). More details are needed before changing the code.
+
+---
+
+## Project Status
+
+### Current Release
+
+| | |
+|---|---|
+| **Version** | 1.0 |
+| **Latest TestFlight build** | **1.0 (14)**, from commit `476f470` (adds invite links on wahj.link to build 12) |
+| **App Store Connect** | Version 1.0 is fully set up: listing in Arabic and English, iPhone and 13-inch iPad screenshots, age rating 4+, App Privacy, content rights, Apple's standard licence agreement, review notes, encryption (exempt) |
+| **Next build** | **1.0 (14) has not been uploaded yet.** It will add the two changes listed under [In Progress](#in-progress) |
+| **Website** | [wahj.link](https://wahj.link): landing page, privacy policy and invite pages |
 
 ---
 
@@ -114,78 +188,6 @@ App Store screenshots for version 1.0, from real app captures, in Arabic and Eng
 - Account deletion removes the user's data from the device and iCloud and revokes Sign in with Apple.
 
 Full policy: [wahj.link/privacy](https://wahj.link/privacy) (also inside the app, in Arabic and English, under Settings → About Wahj).
-
----
-
-## Project Status
-
-### Current Release
-
-| | |
-|---|---|
-| **Version** | 1.0 |
-| **Latest TestFlight build** | **1.0 (13)**, from commit `476f470` (adds invite links on wahj.link to build 12) |
-| **App Store Connect** | Version 1.0 is fully set up: listing in Arabic and English, iPhone and 13-inch iPad screenshots, age rating 4+, App Privacy, content rights, Apple's standard licence agreement, review notes, encryption (exempt) |
-| **Next build** | **1.0 (14) has not been uploaded yet.** It will add the two changes listed under [In Progress](#in-progress) |
-| **Website** | [wahj.link](https://wahj.link): landing page, privacy policy and invite pages |
-
-### Progress
-
-| Measure | Progress | |
-|---|---|---|
-| **Development** | `█████████████████░░░` | **87%** |
-| **App Store readiness** | `█████████████████░░░` | **86%** |
-
-An item counts only when it is implemented **and** verified (tested, and checked on a device where that matters). Changes that are implemented but not yet in a TestFlight build, or not yet checked, count as 0.
-
-<details>
-<summary><b>Development checklist</b> (87 of 100)</summary>
-
-| Area | Weight | Done | Status |
-|---|---:|---:|---|
-| Habits: create, edit, complete, points, streaks, monthly restore, reminders | 20 | 18 | Done and used daily; the rule for spreading several reminders a day is still provisional |
-| Constellations and My Sky | 10 | 10 | Done, all ten constellations covered by automated tests |
-| Account and data: Sign in with Apple, iCloud sync, restore, deletion and revocation | 20 | 20 | Done and checked on a device |
-| Friends: create a journey and invite | 5 | 5 | Done |
-| Friends: join, shared progress, encouragement (two Apple Accounts) | 10 | 8 | Joining and shared progress checked with two accounts; encouragement notifications can arrive late (see [Known Issues](#known-issues)) |
-| Arabic (right to left) | 5 | 5 | Done |
-| English (left to right) | 3 | 0 | Implemented; a full English pass on a device is still to do |
-| Missed-day screen | 2 | 0 | Implemented and unit-tested; device check still to do |
-| Purple theme, light and dark | 5 | 4 | Dark checked on a device; a light-mode pass is still to do |
-| Onboarding and first use | 10 | 10 | Checked on a device |
-| Settings | 5 | 2 | Implemented; a full device pass is still to do |
-| Invite links | 5 | 5 | wahj.link invites checked on a device |
-
-</details>
-
-<details>
-<summary><b>App Store readiness checklist</b> (86 of 100)</summary>
-
-| Item | Weight | Done | Status |
-|---|---:|---:|---|
-| Release build uploads to App Store Connect | 10 | 10 | Done (latest 1.0 (13)) |
-| CloudKit Production schema | 10 | 8 | Checked; re-check before submitting if record types change |
-| Account deletion with Sign in with Apple revocation | 10 | 10 | Done |
-| Revocation backend | 5 | 5 | Done |
-| Privacy policy: URL and in-app pages | 10 | 5 | Live at wahj.link/privacy; in-app pages still to be checked on a release build |
-| Privacy manifest (`PrivacyInfo.xcprivacy`) | 5 | 5 | Done |
-| App Privacy answers | 5 | 5 | Done in App Store Connect |
-| Store listing (Arabic and English) | 10 | 10 | Done |
-| Screenshots (iPhone and iPad) | 10 | 10 | Uploaded |
-| Export compliance | 2 | 2 | Done (`ITSAppUsesNonExemptEncryption` = NO) |
-| Final device regression on the release build | 10 | 3 | Partly done; a full pass on the build that is submitted is still to do |
-| Friends with two Apple Accounts | 5 | 5 | Checked |
-| Universal Links on the release domain | 5 | 5 | Checked on wahj.link |
-| Notes for App Review | 3 | 3 | Done |
-
-</details>
-
-### Known Issues
-
-Low priority; neither blocks the release.
-
-- **Encouragement can arrive late.** Encouragement reaches a friend through an iCloud background update. iOS delivers these when it chooses, and not at all while the app is closed from the app switcher, so the notification may only appear when the friend opens Wahj. Each friend can be encouraged once a day.
-- **A deleted habit reappeared on one device (Ghaida's).** It could not be reproduced on another device. The likely cause is an older copy of the data coming back from iCloud (for example from a second device). More details are needed before changing the code.
 
 ---
 

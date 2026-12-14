@@ -36,6 +36,14 @@ struct FriendsTab: View {
                         onSelectJourney: { selectedJourneyID = $0 },
                         onStartNew: { path.append(.chooseHabit) }
                     )
+                } else if service.accountID != nil && !service.hasLoadedJourneys {
+                    // The first fetch of the journeys hasn't finished: a calm loading state instead
+                    // of the "no journeys yet" introduction, which flashed before the journey appeared.
+                    ZStack {
+                        SpaceBackground()
+                        ProgressView()
+                            .tint(AppTheme.text)
+                    }
                 } else {
                     // أول صفحة (زها): ما فيه رحلات مشتركة بعد
                     FriendsScreen(selectedTab: $selectedTab)

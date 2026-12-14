@@ -14,7 +14,7 @@
 //    • streak    — 9:30 PM today, only if today isn't complete and there is a streak to keep
 //    • miss you  — 7 days after the last time the app was opened
 //  Nothing is sent for a habit that is already done, finished or not due that day.
-//  Every notification carries a picture of Nujaima (the app icon shows too).
+//  Notifications show only the Wahj app icon (no attached picture since 2026-12-14).
 //
 
 import SwiftUI
@@ -337,7 +337,7 @@ enum NujaimaNotifications {
             content.sound = .default
             content.threadIdentifier = "wahj.nujaima"
             content.interruptionLevel = .active
-            if let attachment = attachment(for: item) { content.attachments = [attachment] }
+            // No picture attached (Lamis, 2026-12-14): iOS shows only the Wahj app icon.
 
             let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: item.date)
             return UNNotificationRequest(

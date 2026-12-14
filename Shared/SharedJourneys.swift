@@ -294,6 +294,9 @@ final class JourneyService {
     private(set) var accountID: String?
     private(set) var states: [JourneyState] = []
     private(set) var syncError: String?
+    // False until the first fetch after activating has finished (whether it succeeded or not):
+    // until then an empty `states` means "not loaded yet", not "no journeys" (see FriendsTab).
+    private(set) var hasLoadedJourneys = false
     // "journeyId|memberId" for friends the user already encouraged today.
     private(set) var cheeredToday: Set<String> = []
     // journeyId -> names of the friends who encouraged the user today (shown in the journey page).
@@ -339,12 +342,10 @@ final class JourneyService {
         store.completionObserver = { [weak self] habit, day, done in
             self?.syncCompletion(of: habit, day: day, done: done)
         }
-        let generation = generation
-        Task {
-            await subscribeToFriendsChanges()
-            guard generation == self.generation else { return }
-            refresh()
-        }
+        // The first fetch starts right away; the silent-push subscription is set up alongside it
+        // (it only affects later pushes, not this fetch), so the journey shows sooner.
+        refresh()
+        Task { await subscribeToFriendsChanges() }
         // Friends' progress arrives by fetching; this keeps the page current while the app is open.
         pollTask = Task { [weak self] in
             while !Task.isCancelled {
@@ -387,6 +388,7 @@ final class JourneyService {
         mine = [:]; friends = [:]
         states = []
         syncError = nil
+        hasLoadedJourneys = false
     }
 
     // Fetches everything again: the user's own zones, new members, and friends' zones.
@@ -406,6 +408,7 @@ final class JourneyService {
         refreshTask = Task {
             await load(generation: generation)
             guard generation == self.generation else { return }
+            if !hasLoadedJourneys { hasLoadedJourneys = true }
             refreshTask = nil
             if needsAnotherRefresh {
                 needsAnotherRefresh = false

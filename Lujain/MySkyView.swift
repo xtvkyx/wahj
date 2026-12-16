@@ -26,11 +26,16 @@ struct MySkyView: View {
     @State private var displayedPoints: Double = 0
     @State private var isVisible = false
     @State private var pan: CGSize = .zero
-    @GestureState private var drag: CGSize = .zero
+    // The live drag and pinch reset with the same spring that commits the move: without it they
+    // snapped back instantly on release while the committed zoom/pan animated, so the sky jumped
+    // back for a frame and then sprang forward (the zoom glitch in the recordings).
+    @GestureState(resetTransaction: Transaction(animation: .spring(duration: 0.45, bounce: 0.15)))
+    private var drag: CGSize = .zero
     // Pinch zoom around the center of the sky (gentle range, springs back into range).
     @State private var zoom: CGFloat = 1
     // The pinch's magnification and where the fingers are (relative to the sky's center).
-    @GestureState private var pinch: (scale: CGFloat, anchor: CGSize) = (1, .zero)
+    @GestureState(resetTransaction: Transaction(animation: .spring(duration: 0.45, bounce: 0.15)))
+    private var pinch: (scale: CGFloat, anchor: CGSize) = (1, .zero)
     @State private var bubble: SkyBubble?
     @State private var flashStar: Int?
     @State private var tapCount = 0

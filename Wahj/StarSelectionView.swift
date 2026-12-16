@@ -48,8 +48,12 @@ struct StarSelectionView: View {
             && store.isConstellationUnlocked(selectedStar)
     }
 
+    // The large card is fixed when the screen opens. If it followed every tap, the tapped card
+    // would leave the grid and the previous one come back, so cards swapped places on each choice.
+    @State private var featuredAtOpen: Int?
+
     private var featuredIndex: Int {
-        validSelection ? selectedStar : 0
+        featuredAtOpen ?? (validSelection ? selectedStar : 0)
     }
 
     var body: some View {
@@ -158,6 +162,7 @@ struct StarSelectionView: View {
             if !validSelection {
                 selectedStar = 0
             }
+            if featuredAtOpen == nil { featuredAtOpen = selectedStar }
         }
     }
 

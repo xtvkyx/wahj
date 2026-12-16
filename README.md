@@ -58,7 +58,7 @@ An item counts only when it is implemented **and** verified (tested, and checked
 
 | Item | Weight | Done | Status |
 |---|---:|---:|---|
-| Release build uploads to App Store Connect | 10 | 10 | Done (latest 1.0 (13)) |
+| Release build uploads to App Store Connect | 10 | 10 | Done (latest upload 1.0 (15); processing not yet confirmed) |
 | CloudKit Production schema | 10 | 8 | Checked; re-check before submitting if record types change |
 | Account deletion with Sign in with Apple revocation | 10 | 10 | Done |
 | Revocation backend | 5 | 5 | Done |
@@ -77,10 +77,14 @@ An item counts only when it is implemented **and** verified (tested, and checked
 
 ### Known Issues
 
-Low priority; neither blocks the release.
+Low priority; none of them blocks the release.
 
 - **Encouragement can arrive late.** Encouragement reaches a friend through an iCloud background update. iOS delivers these when it chooses, and not at all while the app is closed from the app switcher, so the notification may only appear when the friend opens Wahj. Each friend can be encouraged once a day.
 - **A deleted habit reappeared on one device (Ghaida's).** It could not be reproduced on another device. The likely cause is an older copy of the data coming back from iCloud (for example from a second device). More details are needed before changing the code.
+- **Past journeys can be out of reach.** When every journey someone has has ended, Friends shows its introduction, which has no ⋯ menu, so «رحلات سابقة» can't be opened there. Nothing is lost.
+- **A friend who deleted their account looks like they never joined.** If that happens before the other person opens Wahj, the journey shows as waiting for its first friend instead of ended.
+
+**For testers of 1.0 (15):** a journey now ends when a friend had joined and no friend is still in it. On the first launch of 1.0 (15), existing journeys whose friends already left end at once: they move to «رحلات سابقة», the remaining habit continues as a personal habit with its points, and open invites for them are cancelled. Everyone testing Friends should be on 1.0 (15); 1.0 (14) and earlier don't end journeys.
 
 ---
 
@@ -91,9 +95,9 @@ Low priority; neither blocks the release.
 | | |
 |---|---|
 | **Version** | 1.0 |
-| **Latest TestFlight build** | **1.0 (14)**, from commit `476f470` (adds invite links on wahj.link to build 12) |
+| **Latest TestFlight build** | **1.0 (14)**, from commit `b0f6433` (adds the Friends loading state and notifications without Nujaima's picture to build 13) |
 | **App Store Connect** | Version 1.0 is fully set up: listing in Arabic and English, iPhone and 13-inch iPad screenshots, age rating 4+, App Privacy, content rights, Apple's standard licence agreement, review notes, encryption (exempt) |
-| **Next build** | **1.0 (14) has not been uploaded yet.** It will add the two changes listed under [In Progress](#in-progress) |
+| **Latest upload** | **1.0 (15)**, uploaded on 16 December 2026 and accepted by Apple; **processing in App Store Connect not yet confirmed**. Built from the same code as commit `ac75e16`; it adds the changes listed under [In Progress](#in-progress), for the team's device testing on production iCloud |
 | **Website** | [wahj.link](https://wahj.link): landing page, privacy policy and invite pages |
 
 ---
@@ -203,16 +207,19 @@ Full policy: [wahj.link/privacy](https://wahj.link/privacy) (also inside the app
 - **Habits and stars:** the times-a-day and duration wheels, points always going to the chosen constellation, drawings for all ten constellations.
 - **Notifications:** morning and evening greetings in natural Arabic with masculine and feminine forms; reminders always keep priority within iOS's limit.
 - **Legal and support:** in-app Privacy Policy and Terms of Use (Arabic and English), Contact Us.
-- **Release:** App Store Connect set up for version 1.0, App Store screenshots, TestFlight builds up to 1.0 (13).
+- **Release:** App Store Connect set up for version 1.0, App Store screenshots, TestFlight builds up to 1.0 (14); 1.0 (15) uploaded.
 
 ### In Progress
 
-Implemented and checked by Lamis on her device; **not yet in a TestFlight build** (they will go into 1.0 (14)):
+In **1.0 (15)** (uploaded; processing not yet confirmed). They pass their automated tests and wait for the team's device checks:
 
-- **Friends first-load state:** while the journeys load, Friends shows a loading state instead of briefly showing the "start a habit with a friend" introduction. The first fetch also starts sooner.
-- **One image per notification:** notifications no longer attach Nujaima's picture; iOS shows only the Wahj app icon.
-
-The notification wording stays as it is; a proposed rewrite was dropped.
+- **Friends journey page:** a lighter page (the star on its purple sky, a plain member list, one invite line, «تنتظر أول صديق»), with «رحلاتي» and read-only «رحلات سابقة» in the ⋯ menu.
+- **Journeys end when no friend is left** (see [Known Issues](#known-issues)): open invites are cancelled; habits, points and history are kept.
+- **Launch and loading:** Wahj opens on Home, no longer waits for the iCloud check, and keeps trying to connect Friends when iCloud can't tell the account at launch («نحاول نتصل بـ iCloud»). Shared habits completed meanwhile are sent once Friends connects.
+- **Encouragement:** the iCloud push subscription is saved once per account each session.
+- **Home:** completed habits move below the unfinished ones; undo puts them back.
+- **Star selection and My Sky:** cards stay in place while choosing a star; zoom and pan settle smoothly (My Sky checked by Lamis).
+- **Notifications:** one explanation for reminders and encouragement; «نجيمة تستناك», and «ليلتك نور» as an evening title.
 
 ### Future Ideas
 

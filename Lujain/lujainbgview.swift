@@ -10,6 +10,13 @@ struct HomeView: View {
 
     @State private var selectedDayID: String
     @State private var isShowingStars = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    // Completed habits go below the unfinished ones (Lamis/HomeHabitOrder.swift).
+    // day id -> habit id -> the done state a just-tapped habit is still placed by.
+    @State private var heldHabits: [String: [String: Bool]] = [:]
+    // Habits whose row is completing or moving: their taps are ignored meanwhile (habit id -> count).
+    @State private var busyHabits: [String: Int] = [:]
 
     init(selectedTab: Binding<Int> = .constant(0)) {
         _selectedTab = selectedTab
@@ -41,14 +48,12 @@ struct HomeView: View {
         }
     }
 
-    private func dashboard(for date: Date) -> DailyDashboard {
+    // Habits due that day (its weekdays, after it started, journey not finished before it), in the saved order.
+    private func dueHabits(on date: Date) -> [DashboardHabit] {
         let calendar = Calendar.current
-        let dayIndex = Habit.dayIndex(of: date)
         let editable = store.canEditCompletion(on: date)
         let isFuture = calendar.startOfDay(for: date) > store.today
-
-        // Habits due that day (its weekdays, after it started, journey not finished before it).
-        let habits = store.habits
+        return store.habits
             .filter { !$0.isDemoData && store.isDue($0, on: date) }
             .map { habit in
                 DashboardHabit(
@@ -60,6 +65,13 @@ struct HomeView: View {
                     isFuture: isFuture
                 )
             }
+    }
+
+    private func dashboard(for date: Date) -> DailyDashboard {
+        let calendar = Calendar.current
+        let dayIndex = Habit.dayIndex(of: date)
+        // Unfinished first, completed after (Lamis/HomeHabitOrder.swift).
+        let habits = HomeHabitOrder.arrange(dueHabits(on: date), held: heldHabits[DayKey.key(for: date)] ?? [:])
 
         let hour = calendar.component(.hour, from: .now)
         let greeting = hour < 12 ? String(localized: "صباح الخير") : String(localized: "مساء الخير")
@@ -91,11 +103,39 @@ struct HomeView: View {
         min(max(selectedStar, 0), HabitProgress.constellationCount - 1)
     }
 
-    // Only today's completion can be changed from the home page.
+    // Only today's completion can be changed from the home page. The checkmark shows first; about
+    // 0.4 s later the habit moves to its place (completed habits below). Meanwhile taps on this row,
+    // then on the rows that move, are ignored, so a quick second tap can't undo it or complete the
+    // habit sliding into its place. The other rows stay tappable.
     private func toggle(_ row: DashboardHabit) {
-        guard row.isEditable,
+        guard row.isEditable, busyHabits[row.id] == nil,
               let habit = store.habits.first(where: { $0.id.uuidString == row.id }) else { return }
+        let dayID = DayKey.key(for: store.today)
+        busyHabits[row.id, default: 0] += 1
+        heldHabits[dayID, default: [:]][row.id] = row.isDone
         store.toggleDone(habit)
+
+        Task {
+            try? await Task.sleep(for: HomeHabitOrder.moveDelay)
+            let due = dueHabits(on: store.today)
+            var held = heldHabits[dayID] ?? [:]
+            let before = HomeHabitOrder.arrange(due, held: held)
+            held[row.id] = nil
+            let moving = HomeHabitOrder.moving(from: before, to: HomeHabitOrder.arrange(due, held: held))
+            for id in moving { busyHabits[id, default: 0] += 1 }
+            withAnimation(reduceMotion ? nil : .spring(duration: HomeHabitOrder.moveDuration)) {
+                heldHabits[dayID]?[row.id] = nil
+                if heldHabits[dayID]?.isEmpty == true { heldHabits[dayID] = nil }
+            }
+            try? await Task.sleep(for: .seconds(HomeHabitOrder.moveDuration))
+            for id in moving { release(id) }
+            release(row.id)
+        }
+    }
+
+    private func release(_ id: String) {
+        let count = (busyHabits[id] ?? 1) - 1
+        busyHabits[id] = count > 0 ? count : nil
     }
 
     private var constellationProgress: ConstellationProgress {

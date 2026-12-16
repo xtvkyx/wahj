@@ -83,9 +83,12 @@ struct RootView: View {
             // «٢١ يوم» with the right Arabic count (Lamis/DayCountText.swift).
             Text("كملت رحلة \(habit.name): \(dayCountText(habit.durationDays))!")
         }
-        // A friend invite (link or code) opened before or after signing in.
+        // A friend invite (link or code) opened before or after signing in. Shown once the device's
+        // iCloud account is known (the app opens before that check ends; the invite needs it). While
+        // iCloud can't tell, the invite waits for a later check instead of failing with "sign in to iCloud".
         .sheet(item: Binding(
-            get: { inviteInbox.code.map(PendingInvite.init) },
+            get: { journeyService.isCheckingAccount || journeyService.isAccountUnknown
+                ? nil : inviteInbox.code.map(PendingInvite.init) },
             set: { if $0 == nil { inviteInbox.clear() } }
         ), onDismiss: {
             if askAfterInvite {

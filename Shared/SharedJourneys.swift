@@ -293,10 +293,19 @@ final class JourneyService {
     // The iCloud user record name of the person using the app (nil without iCloud).
     private(set) var accountID: String?
     private(set) var states: [JourneyState] = []
+    // Ended shared journeys («رحلات سابقة», read-only): a friend had joined, and now either I left
+    // or no friend is still in it. Nothing is deleted; every member's records stay in their iCloud.
+    private(set) var pastStates: [JourneyState] = []
     private(set) var syncError: String?
     // False until the first fetch after activating has finished (whether it succeeded or not):
     // until then an empty `states` means "not loaded yet", not "no journeys" (see FriendsTab).
     private(set) var hasLoadedJourneys = false
+    // True while the app checks the device's iCloud account (ContentView): Friends shows its loading
+    // state then, not the "no journeys yet" introduction.
+    private(set) var isCheckingAccount = false
+    // iCloud couldn't tell which account the device has (offline, iCloud still starting) and Friends
+    // isn't connected yet: Friends says it's connecting, and Wahj checks again (Lamis/FriendsAccountCheck.swift).
+    private(set) var isAccountUnknown = false
     // "journeyId|memberId" for friends the user already encouraged today.
     private(set) var cheeredToday: Set<String> = []
     // journeyId -> names of the friends who encouraged the user today (shown in the journey page).
@@ -323,6 +332,12 @@ final class JourneyService {
     @ObservationIgnored private var linkRetryAfter: [String: Date] = [:]
     // Journeys created or joined on this device just now (journeyId -> when), see load().
     @ObservationIgnored private var justSaved: [String: Date] = [:]
+    // The account whose push subscription was saved in this app session (see subscribeToFriendsChanges).
+    @ObservationIgnored private var subscribedAccount: String?
+    // Habit taps made before the journeys were known (the app opens before the iCloud check and
+    // the first fetch end). Dropping them lost today's shared completion; they're sent after the fetch.
+    @ObservationIgnored private var earlyCompletions: [(habit: Habit, day: String, done: Bool)] = []
+    @ObservationIgnored private var journeysKnown = false
 
     @ObservationIgnored private lazy var container = CKContainer(identifier: PersonalStore.cloudContainerID)
     private var privateDB: CKDatabase { container.privateCloudDatabase }
@@ -332,11 +347,14 @@ final class JourneyService {
     // Called whenever the iCloud account changes (nil: no iCloud account on the device).
     func activate(account recordName: String?, store: HabitStore) {
         guard recordName != accountID else { return }
+        // Taps held while the account was being checked belong to this account.
+        let early = accountID == nil ? earlyCompletions : []
         stopListening()
         accountID = recordName
         self.store = store
         store.completionObserver = nil
         guard recordName != nil else { return }
+        earlyCompletions = early
         Self.active = self
 
         store.completionObserver = { [weak self] habit, day, done in
@@ -354,6 +372,44 @@ final class JourneyService {
                 self.refresh()
             }
         }
+    }
+
+    // The app checks the device's iCloud account (ContentView). Until it's known, habit taps are held.
+    func beginAccountCheck(store: HabitStore) {
+        isCheckingAccount = true
+        guard accountID == nil else { return }
+        self.store = store
+        store.completionObserver = { [weak self] habit, day, done in
+            guard habit.sharedJourneyID != nil else { return }
+            self?.earlyCompletions.append((habit, day, done))
+        }
+    }
+
+    // The check ended (after `activate` for a known account). Unknown: held taps stay held until a
+    // later check knows the account. Confirmed without an iCloud account: they're dropped, as before
+    // (Friends only works with an account). With an account, they're sent after the first fetch.
+    func endAccountCheck(_ result: AppIdentity.ICloudAccount) {
+        isCheckingAccount = false
+        guard accountID == nil else { isAccountUnknown = false; return }
+        if result == .unknown {
+            isAccountUnknown = true
+            return
+        }
+        isAccountUnknown = false
+        store?.completionObserver = nil
+        earlyCompletions = []
+    }
+
+    // How many habit taps are held (tests).
+    var heldCompletionCount: Int { earlyCompletions.count }
+
+    // Signed out of Wahj: whatever was held for that session goes (past days still catch up later).
+    func cancelAccountCheck() {
+        isCheckingAccount = false
+        isAccountUnknown = false
+        guard accountID == nil else { return }
+        store?.completionObserver = nil
+        earlyCompletions = []
     }
 
     func state(for journeyId: String) -> JourneyState? {
@@ -386,7 +442,10 @@ final class JourneyService {
         linkRetryAfter = [:]
         justSaved = [:]
         mine = [:]; friends = [:]
+        journeysKnown = false
+        earlyCompletions = []
         states = []
+        pastStates = []
         syncError = nil
         hasLoadedJourneys = false
     }
@@ -454,6 +513,8 @@ final class JourneyService {
                 }
             }
             let joined = mineNow.filter { $0.value.member?.active == true }.map(\.key)
+            // My ended journeys (I'm no longer active): their friends' records are read for «رحلات سابقة».
+            let ended = mineNow.filter { $0.value.member?.active == false }.map(\.key)
 
             // Members who joined since last time: open their read-only zones.
             for journeyId in joined { await acceptNewMembers(of: journeyId) }
@@ -462,7 +523,7 @@ final class JourneyService {
             var failedZones: Set<JourneyRefreshMerge.ZoneKey> = []
             for zone in try await sharedDB.allRecordZones() {
                 guard let journeyId = JourneyRecords.journeyID(fromZone: zone.zoneID.zoneName),
-                      joined.contains(journeyId) else { continue }
+                      joined.contains(journeyId) || ended.contains(journeyId) else { continue }
                 let owner = zone.zoneID.ownerName
                 do {
                     friendsNow[journeyId, default: [:]][owner] = parse(try await records(in: zone.zoneID, of: sharedDB),
@@ -479,6 +540,23 @@ final class JourneyService {
             friends = JourneyRefreshMerge.keepingFailedZones(loaded: friendsNow, failed: failedZones, previous: friends)
             publish()
             syncError = nil
+            // The journeys are known now: the page stops loading here, not after the follow-up work
+            // below (ending, cheers, invite clean-up, reconcile), which can take several more requests.
+            if !hasLoadedJourneys { hasLoadedJourneys = true }
+            journeysKnown = true
+            // Taps made before the journeys were known, in tap order (each day's record is named
+            // after the day, so this can't count a day twice).
+            let early = earlyCompletions
+            earlyCompletions = []
+            for tap in early { syncCompletion(of: tap.habit, day: tap.day, done: tap.done) }
+            // A journey ends for me when a friend had joined and no friend is still in it. Decided
+            // only from friends' records fetched just now (a zone that failed to load never ends a
+            // journey), then saved in MY records the same way as leaving, so it stays ended on all
+            // my devices whatever happens to the friend's records later.
+            for journeyId in joined where Self.hasEnded(friendsNow[journeyId], me: accountID)
+                && !failedZones.contains(where: { $0.journeyId == journeyId }) {
+                await endJourney(journeyId)
+            }
             await deliverCheers()
             await removeOldPublicInvites(in: mineNow)
             journeyTrace("refresh:\(joined.count) journeys, \(friendsNow.values.map(\.count).reduce(0, +)) friend zones")
@@ -563,7 +641,7 @@ final class JourneyService {
     }
 
     fileprivate func publish() {
-        guard let me = accountID else { states = []; cheeredToday = []; cheersReceivedToday = [:]; return }
+        guard let me = accountID else { states = []; pastStates = []; cheeredToday = []; cheersReceivedToday = [:]; return }
         let today = DayKey.key(for: .now)
         cheeredToday = Set(mine.flatMap { journeyId, zone in
             zone.cheers.filter { $0.day == today }.map { "\(journeyId)|\($0.to)" }
@@ -575,12 +653,14 @@ final class JourneyService {
                 .sorted()
             return names.isEmpty ? nil : names
         }
-        states = mine.compactMap { journeyId, own -> JourneyState? in
-            guard let ownMember = own.member, ownMember.active else { return nil }
+        var active: [JourneyState] = []
+        var past: [JourneyState] = []
+        for (journeyId, own) in mine {
+            guard let ownMember = own.member else { continue }
             let others = friends[journeyId] ?? [:]
             // The creator's copy of the journey is the reference; every member keeps one.
             let creatorCopy = others.values.first { $0.member?.role == "owner" }?.journey
-            guard let journey = creatorCopy ?? own.journey ?? others.values.compactMap(\.journey).first else { return nil }
+            guard let journey = creatorCopy ?? own.journey ?? others.values.compactMap(\.journey).first else { continue }
 
             var members = [ownMember]
             var completions = own.days.map { JourneyCompletion(uid: me, day: $0, recordedAt: own.recordedAt[$0]) }
@@ -589,13 +669,47 @@ final class JourneyService {
                 members.append(member)
                 completions += zone.days.map { JourneyCompletion(uid: uid, day: $0, recordedAt: zone.recordedAt[$0]) }
             }
-            return JourneyState(
+            let state = JourneyState(
                 journey: journey,
                 members: members.sorted { ($0.joinedAt ?? .distantPast) < ($1.joinedAt ?? .distantPast) },
                 completions: completions.sorted { ($0.day, $0.uid) < ($1.day, $1.uid) }
             )
+            let hadFriend = members.contains { $0.id != me }
+            if ownMember.active && !Self.hasEnded(others, me: me) {
+                active.append(state)
+            } else if hadFriend {
+                past.append(state)   // left by me, or ended because every friend left
+            }
         }
-        .sorted { ($0.journey.createdAt ?? .distantPast) > ($1.journey.createdAt ?? .distantPast) }
+        let newestFirst: (JourneyState, JourneyState) -> Bool = {
+            ($0.journey.createdAt ?? .distantPast) > ($1.journey.createdAt ?? .distantPast)
+        }
+        states = active.sorted(by: newestFirst)
+        pastStates = past.sorted(by: newestFirst)
+    }
+
+    // A friend had joined and nobody else is active any more (only from records actually read).
+    fileprivate static func hasEnded(_ friendZones: [String: MemberZone]?, me: String?) -> Bool {
+        hasEnded(friends: (friendZones ?? [:]).filter { $0.key != me }.compactMap(\.value.member))
+    }
+
+    static func hasEnded(friends: [JourneyMember]) -> Bool {
+        !friends.isEmpty && friends.allSatisfy { !$0.active }
+    }
+
+    // Ends a journey for me: cancels my open invites to it (so nobody can join it later), then
+    // leaves it like «مغادرة الرحلة» (my member record inactive, my habit unlinked and kept as a
+    // personal habit). Points, completions and every member's records stay as they are.
+    private func endJourney(_ journeyId: String) async {
+        if let invites = try? await activeInvites(for: journeyId) {
+            for invite in invites { try? await revokeInvite(invite.code) }
+        }
+        do {
+            try await leave(journeyId)
+            journeyTrace("journey ended (no friend left): \(journeyId)")
+        } catch {
+            journeyTrace("ending journey failed: \(Self.describe(error))")
+        }
     }
 
     // MARK: Directory of members
@@ -975,7 +1089,13 @@ final class JourneyService {
     // Mirrors a completion of a shared habit. The record is named after the day,
     // so syncing again can never count the same day twice.
     private func syncCompletion(of habit: Habit, day: String, done: Bool) {
-        guard accountID != nil, let journeyId = habit.sharedJourneyID, isActiveMember(of: journeyId) else { return }
+        guard accountID != nil else { return }
+        // Journeys not fetched yet: hold the tap instead of dropping it (sent in load()).
+        if !journeysKnown, habit.sharedJourneyID != nil {
+            earlyCompletions.append((habit, day, done))
+            return
+        }
+        guard let journeyId = habit.sharedJourneyID, isActiveMember(of: journeyId) else { return }
         let doneAt = Date.now
         if done {
             mine[journeyId]?.days.insert(day)
@@ -1232,17 +1352,20 @@ final class JourneyService {
 
     // Asks iCloud to wake the app when a friend's zone changes (silent push).
     // Silent pushes are not guaranteed, so refreshes also run on opening and every minute.
+    // Saved once per app session and account, not once per install: the flag that was kept
+    // on the device ("journeys.subscribed.<account>") could say "subscribed" while iCloud's
+    // Production database had no subscription (e.g. set by an Xcode build that used the
+    // Development environment, then updated to TestFlight), so no push was ever sent and
+    // encouragement only showed when Wahj was opened. Saving the same ID again replaces it.
     private func subscribeToFriendsChanges() async {
-        guard let me = accountID else { return }
-        let key = "journeys.subscribed.\(me)"
-        guard !UserDefaults.standard.bool(forKey: key) else { return }
+        guard let me = accountID, subscribedAccount != me else { return }
         let subscription = CKDatabaseSubscription(subscriptionID: Self.friendsSubscriptionID)
         let info = CKSubscription.NotificationInfo()
         info.shouldSendContentAvailable = true
         subscription.notificationInfo = info
         do {
             _ = try await sharedDB.modifySubscriptions(saving: [subscription], deleting: [])
-            UserDefaults.standard.set(true, forKey: key)
+            subscribedAccount = me
             journeyTrace("subscribed to friends changes")
         } catch {
             journeyTrace("subscribe failed: \(Self.describe(error))")

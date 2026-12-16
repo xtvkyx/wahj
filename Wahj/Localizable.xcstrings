@@ -1,6 +1,182 @@
 {
   "sourceLanguage" : "ar",
   "strings" : {
+    "%@ · %@ / ١٠٠ نقطة" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@ / ١٠٠ نقطة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@ / 100 points"
+          }
+        }
+      }
+    },
+    "ادعي" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite"
+          }
+        }
+      }
+    },
+    "ادعي صديقة لهذي الرحلة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite a friend to this journey"
+          }
+        }
+      }
+    },
+    "ادعُ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite"
+          }
+        }
+      }
+    },
+    "ادعُ صديق لهذي الرحلة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite a friend to this journey"
+          }
+        }
+      }
+    },
+    "انتهت الرحلة · نقاطك محفوظة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This journey has ended · your points are saved"
+          }
+        }
+      }
+    },
+    "بانتظار أول صديق" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for the first friend"
+          }
+        }
+      }
+    },
+    "تنتظر أول صديق" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for a first friend"
+          }
+        }
+      }
+    },
+    "رحلات سابقة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past journeys"
+          }
+        }
+      }
+    },
+    "رحلاتك محفوظة، وبتظهر أول ما يرجع الاتصال" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your journeys are safe and will appear once we're connected"
+          }
+        }
+      }
+    },
+    "رحلاتي" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Journeys"
+          }
+        }
+      }
+    },
+    "رحلاتي وخيارات الرحلة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My journeys and journey options"
+          }
+        }
+      }
+    },
+    "شارك رابط الدعوة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share the invite link"
+          }
+        }
+      }
+    },
+    "شاركي رابط الدعوة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share the invite link"
+          }
+        }
+      }
+    },
+    "عادة ونجمة جديدة، ورحلة جديدة بينكم" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new habit, a new star and a new journey together"
+          }
+        }
+      }
+    },
+    "مع %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With %@"
+          }
+        }
+      }
+    },
+    "نحاول نتصل بـ iCloud" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting to iCloud…"
+          }
+        }
+      }
+    },
     "%@ تستناك الليلة، ونجيمة بعد" : {
       "localizations" : {
         "en" : {

@@ -22,6 +22,10 @@ struct FriendsListView: View {
     // Invite codes just copied (shows "Copied" for a moment).
     @State private var copiedCode: String?
     @State private var errorMessage: String?
+    // Read-only: an ended journey opened from «رحلات سابقة».
+    var isPast = false
+    @State private var pastJourney: JourneyState?
+    @Environment(\.dismiss) private var dismiss
 
     private var starName: String {
         StarProgress.names[min(max(state.journey.constellationIndex, 0), StarProgress.names.count - 1)]
@@ -32,84 +36,58 @@ struct FriendsListView: View {
             SpaceBackground()
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    header
-                    starCard
+                // One flowing page (approved by Lamis, 2026-12-16): the journey and its star, its
+                // people, one line to invite someone into it, other journeys that still need a
+                // friend, and starting something new. No nested cards.
+                VStack(alignment: .leading, spacing: 0) {
+                    header.padding(.bottom, 18)
+                    journeyBlock
 
                     // تشجيع وصلك اليوم من أصدقائك في هذه الرحلة
-                    if let names = service.cheersReceivedToday[state.id], !names.isEmpty {
+                    if !isPast, let names = service.cheersReceivedToday[state.id], !names.isEmpty {
                         Label(String(localized: "شجّعك اليوم: \(names.joined(separator: appUsesArabic ? "، " : ", "))"),
                               systemImage: "hands.clap.fill")
-                            .font(.subheadline.bold())
-                            .foregroundStyle(AppTheme.accent)
-                            .padding(12)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(AppTheme.surface, in: RoundedRectangle(cornerRadius: 16))
-                    }
-
-                    Text("أصدقاؤك")
-                        .font(.footnote.bold())
-                        .foregroundStyle(AppTheme.textSecondary)
-
-                    // صف لكل عضوة
-                    ForEach(state.members) { member in
-                        memberRow(member)
-                    }
-
-                    // Hidden as soon as the friend's member record arrives (Shared/SharedJourneys.swift).
-                    let unaccepted = state.unaccepted(pendingInvites)
-                    if !unaccepted.isEmpty {
-                        Text("دعوات ما انقبلت بعد")
                             .font(.footnote.bold())
-                            .foregroundStyle(AppTheme.textSecondary)
-                            .padding(.top, 4)
-                        ForEach(unaccepted) { invite in
-                            inviteRow(invite)
+                            .foregroundStyle(AppTheme.gold)
+                            .padding(.top, 10)
+                    }
+
+                    membersList.padding(.top, 22)
+
+                    if !isPast {
+                        // Hidden as soon as the friend's member record arrives (Shared/SharedJourneys.swift).
+                        let unaccepted = state.unaccepted(pendingInvites)
+                        if !unaccepted.isEmpty {
+                            Text("دعوات ما انقبلت بعد")
+                                .font(.footnote.bold())
+                                .foregroundStyle(AppTheme.textSecondary)
+                                .padding(.top, 12)
+                            ForEach(unaccepted) { invite in
+                                inviteRow(invite)
+                            }
+                        }
+
+                        inviteLine.padding(.top, 6)
+
+                        // Other journeys that still need their first friend (ended ones are under «رحلات سابقة»).
+                        let waiting = JourneyMenu.waitingJourneys(allStates, excluding: state.id, me: service.accountID)
+                        if !waiting.isEmpty {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("تنتظر أول صديق")
+                                    .font(.footnote.bold())
+                                    .foregroundStyle(AppTheme.textSecondary)
+                                ForEach(waiting) { other in
+                                    waitingRow(other)
+                                }
+                            }
+                            .padding(.top, 30)
                         }
                     }
 
-                    // دعوة صديقة لنفس الرحلة
-                    Button(action: inviteFriend) {
-                        HStack {
-                            if isInviting { ProgressView().tint(AppTheme.text) }
-                            Text("+ دعوة صديق للانضمام").bold()
-                        }
-                        .foregroundStyle(AppTheme.text)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 52)
-                        .overlay(
-                            // اطار منقط
-                            Capsule().stroke(AppTheme.accent.opacity(0.7), style: StrokeStyle(lineWidth: 1, dash: [6]))
-                        )
-                    }
-                    .disabled(isInviting)
-                    .padding(.top, 8)
-
-                    // رحلة جديدة مع صديقة
-                    Button(action: onStartNew) {
-                        Text(byGender(male: String(localized: "ابدأ عادة مع صديق"), female: String(localized: "ابدئي عادة مع صديقة")))
-                            .bold()
-                            .foregroundStyle(AppTheme.onAccent)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 52)
-                            .background(AppTheme.accent, in: Capsule())
-                    }
-
-                    // Journeys nobody else has joined yet (not in the menu): open one to invite
-                    // someone or to leave it (Lamis/JourneyMenu.swift).
-                    let waiting = JourneyMenu.waitingJourneys(allStates, excluding: state.id, me: service.accountID)
-                    if !waiting.isEmpty {
-                        Text("بانتظار الأصدقاء")
-                            .font(.footnote.bold())
-                            .foregroundStyle(AppTheme.textSecondary)
-                            .padding(.top, 8)
-                        ForEach(waiting) { other in
-                            waitingRow(other)
-                        }
-                    }
+                    newHabit.padding(.top, 34)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 16)
+                .padding(.horizontal, 22)
+                .padding(.bottom, 24)
             }
             .scrollIndicators(.hidden)
             // The tab bar is drawn once by RootView (Lamis/RootView.swift).
@@ -118,8 +96,12 @@ struct FriendsListView: View {
         .environment(\.layoutDirection, appLayoutDirection)
         // يجيب آخر تقدم وتشجيع الأصدقاء أول ما تنفتح الصفحة
         .task(id: state.id) {
+            guard !isPast else { return }
             service.refresh()
             await loadInvites()
+        }
+        .sheet(item: $pastJourney) { past in
+            FriendsListView(state: past, allStates: [], selectedTab: $selectedTab, isPast: true)
         }
         .sheet(isPresented: $isEnteringCode) {
             InviteCodeEntryView(onJoined: { onSelectJourney($0) })
@@ -147,83 +129,160 @@ struct FriendsListView: View {
     // MARK: - Parts
 
     private var header: some View {
-        HStack {
-            Text("الأصدقاء")
+        HStack(alignment: .center) {
+            Text(isPast ? String(localized: "رحلات سابقة") : String(localized: "الأصدقاء"))
                 .font(.title.bold())
                 .foregroundStyle(AppTheme.text)
             Spacer()
-            Menu {
-                // Switching journeys: only the OTHER journeys, under a heading (Lamis/JourneyMenu.swift).
-                // Before, every journey was listed by its habit name right above "Leave", which looked
-                // like a list of personal habits.
-                // Shared journeys only; solo ones are under "Waiting for friends" on the page.
-                let others = JourneyMenu.otherJourneys(allStates, excluding: state.id, me: service.accountID)
-                if !others.isEmpty {
-                    Section("رحلاتك الثانية") {
-                        ForEach(others) { other in
-                            Button(JourneyMenu.title(of: other, me: service.accountID), systemImage: "person.2") {
-                                onSelectJourney(other.id)
-                            }
-                        }
-                    }
+            if isPast {
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark")
+                        .font(.headline)
+                        .foregroundStyle(AppTheme.accent)
+                        .frame(width: 44, height: 44)
+                        .background(WahjGlass(shape: Circle()))
                 }
-                Button("عندك رمز دعوة؟", systemImage: "envelope.open") {
-                    isEnteringCode = true
-                }
-                Section {
-                    Button("مغادرة الرحلة", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
-                        confirmLeave = true
-                    }
-                }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.headline)
-                    .foregroundStyle(AppTheme.accent)
-                    .frame(width: 44, height: 44)
-                    .background(WahjGlass(shape: Circle()))
+                .accessibilityLabel("إغلاق")
+            } else {
+                menu
             }
-            .accessibilityLabel("خيارات الرحلة")
         }
         .padding(.top, 12)
     }
 
-    // بطاقة النجمة اللي نكملها سوا
-    private var starCard: some View {
-        ZStack {
-            ConstellationCardBackground(seed: state.journey.constellationIndex)
+    // ⋯: «رحلاتي» (every active journey, the open one checked), «رحلات سابقة» (ended, read-only),
+    // entering an invite code, and leaving the open journey.
+    private var menu: some View {
+        Menu {
+            Section("رحلاتي") {
+                ForEach(allStates) { journey in
+                    Button {
+                        onSelectJourney(journey.id)
+                    } label: {
+                        Label(JourneyMenu.title(of: journey, me: service.accountID),
+                              systemImage: journey.id == state.id ? "checkmark"
+                                : JourneyMenu.hasFriends(journey, me: service.accountID) ? "person.2" : "person")
+                    }
+                }
+            }
+            if !service.pastStates.isEmpty {
+                Section("رحلات سابقة") {
+                    ForEach(service.pastStates) { past in
+                        Button(past.journey.habitTitle, systemImage: "checkmark.seal") {
+                            pastJourney = past
+                        }
+                    }
+                }
+            }
+            Button("عندك رمز دعوة؟", systemImage: "envelope.open") {
+                isEnteringCode = true
+            }
+            Section {
+                Button("مغادرة الرحلة", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+                    confirmLeave = true
+                }
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.headline)
+                .foregroundStyle(AppTheme.accent)
+                .frame(width: 44, height: 44)
+                .background(WahjGlass(shape: Circle()))
+        }
+        .accessibilityLabel("رحلاتي وخيارات الرحلة")
+    }
 
-            VStack(alignment: .leading, spacing: 8) {
-                Text("نجمتنا سوا · \(starName)")
-                    .font(.footnote.bold())
-                    .foregroundStyle(AppTheme.onSky)
-
+    // The journey: its name, star and points, the star on Wahj's light-purple constellation
+    // background, and one status line.
+    private var journeyBlock: some View {
+        let friends = state.members.filter { $0.id != service.accountID && $0.active }
+        let status: String
+        let statusIcon: String
+        if isPast {
+            status = String(localized: "انتهت الرحلة · نقاطك محفوظة"); statusIcon = "checkmark.seal"
+        } else if friends.isEmpty {
+            status = String(localized: "بانتظار أول صديق"); statusIcon = "hourglass"
+        } else {
+            status = String(localized: "مع \(friends.map(\.displayName).joined(separator: appUsesArabic ? "، " : ", "))")
+            statusIcon = "person.2.fill"
+        }
+        return VStack(alignment: .leading, spacing: 6) {
+            Label(state.journey.habitTitle, systemImage: state.journey.habitIcon)
+                .font(.title2.bold())
+                .foregroundStyle(AppTheme.text)
+            Text("\(starName) · \(arabicNumber(state.points)) / ١٠٠ نقطة")
+                .font(.subheadline)
+                .foregroundStyle(AppTheme.textSecondary)
+                .contentTransition(.numericText())
+            ZStack {
+                ConstellationCardBackground(seed: state.journey.constellationIndex)
                 ConstellationDrawing(
                     index: state.journey.constellationIndex,
                     progress: Double(state.points) / Double(HabitProgress.pointsPerConstellation),
                     locked: false,
                     lightsAlongPath: true
                 )
-                .frame(height: 120)
-                .padding(.horizontal, 24)
-
-                HStack {
-                    Label(state.journey.habitTitle, systemImage: state.journey.habitIcon)
-                        .font(.footnote)
-                        .foregroundStyle(AppTheme.onSkySecondary)
-                    Spacer()
-                    Text("\(arabicNumber(state.points)) / ١٠٠ نقطة")
-                        .font(.footnote.bold())
-                        .foregroundStyle(AppTheme.onSkyAccent)
-                        .contentTransition(.numericText())
-                }
+                .padding(.horizontal, 30)
+                .padding(.vertical, 18)
+                .opacity(isPast ? 0.75 : 1)
             }
-            .padding(16)
+            .frame(height: 180)
+            .clipShape(RoundedRectangle(cornerRadius: 24))
+            .padding(.vertical, 8)
+            .accessibilityHidden(true)
+            Label(status, systemImage: statusIcon)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(isPast ? AppTheme.textSecondary : AppTheme.accent)
         }
-        .frame(height: 220)
-        .clipShape(RoundedRectangle(cornerRadius: 24))
-        .overlay(RoundedRectangle(cornerRadius: 24).stroke(AppTheme.accent.opacity(0.25), lineWidth: 1))
         .animation(.snappy, value: state.points)
-        .accessibilityElement(children: .combine)
+    }
+
+    // The people in this journey: a plain list with thin dividers.
+    private var membersList: some View {
+        let shown = state.members.filter { isPast || $0.active }
+        return VStack(spacing: 0) {
+            ForEach(Array(shown.enumerated()), id: \.element.id) { index, member in
+                memberRow(member)
+                if index < shown.count - 1 { Divider().overlay(AppTheme.border) }
+            }
+        }
+    }
+
+    // Inviting someone into THIS journey: one quiet line under its people.
+    private var inviteLine: some View {
+        let solo = !JourneyMenu.hasFriends(state, me: service.accountID)
+        return Button { inviteFriend(to: state.id) } label: {
+            HStack(spacing: 8) {
+                if isInviting { ProgressView().tint(AppTheme.accent) } else { Image(systemName: "person.badge.plus") }
+                Text(solo ? byGender(male: String(localized: "شارك رابط الدعوة"), female: String(localized: "شاركي رابط الدعوة"))
+                          : byGender(male: String(localized: "ادعُ صديق لهذي الرحلة"), female: String(localized: "ادعي صديقة لهذي الرحلة")))
+            }
+            .font(.subheadline.bold())
+            .foregroundStyle(AppTheme.accent)
+            .padding(.vertical, 8)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(isInviting)
+    }
+
+    // Something new: the one filled button on the page.
+    private var newHabit: some View {
+        VStack(spacing: 8) {
+            Button(action: onStartNew) {
+                Text(byGender(male: String(localized: "ابدأ عادة مع صديق"), female: String(localized: "ابدئي عادة مع صديقة")))
+                    .bold()
+                    .foregroundStyle(AppTheme.onAccent)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 50)
+                    .background(AppTheme.accent, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            Text("عادة ونجمة جديدة، ورحلة جديدة بينكم")
+                .font(.caption)
+                .foregroundStyle(AppTheme.textSecondary)
+                .frame(maxWidth: .infinity)
+        }
     }
 
     private func memberRow(_ member: JourneyMember) -> some View {
@@ -234,28 +293,26 @@ struct FriendsListView: View {
                 .font(.subheadline.bold())
                 .foregroundStyle(AppTheme.text)
                 .frame(width: 36, height: 36)
-                .background(AppTheme.background, in: Circle())
+                .background(AppTheme.surface, in: Circle())
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(isMe ? String(localized: "\(member.displayName) (أنت)") : member.displayName)
                     .bold()
                     .foregroundStyle(AppTheme.text)
-                Text(member.active
-                     ? String(localized: "مساهمة: \(arabicNumber(state.contribution(of: member.id))) نقطة")
-                     : String(localized: "غادر الرحلة"))
+                Text(String(localized: "مساهمة: \(arabicNumber(state.contribution(of: member.id))) نقطة"))
                     .font(.caption)
                     .foregroundStyle(AppTheme.textSecondary)
                 // صديقة ما أنجزت عادة اليوم بعد: وقت التشجيع
-                if member.active && state.didCompleteToday(member.id) {
+                if !isPast && member.active && state.didCompleteToday(member.id) {
                     Label("أنجز عادة اليوم", systemImage: "checkmark.circle.fill")
                         .font(.caption2.bold())
                         .foregroundStyle(AppTheme.gold)
-                } else if !isMe && member.active && state.isWaitingToday(member.id) {
+                } else if !isPast && !isMe && member.active && state.isWaitingToday(member.id) {
                     Text("ما أنجز عادة اليوم بعد")
                         .font(.caption2.bold())
                         .foregroundStyle(AppTheme.accent)
                 }
-                if !isMe && service.hasCheered(member.id, in: state.id) {
+                if !isPast && !isMe && service.hasCheered(member.id, in: state.id) {
                     Label("شجّعته اليوم", systemImage: "hands.clap.fill")
                         .font(.caption2.bold())
                         .foregroundStyle(AppTheme.gold)
@@ -263,6 +320,7 @@ struct FriendsListView: View {
                 }
             }
             Spacer()
+            if !isPast {
             // الستريك الحقيقي من سجل إنجازاتها
             Label {
                 Text("\(arabicNumber(member.streak)) يوم")
@@ -276,10 +334,9 @@ struct FriendsListView: View {
             if !isMe && member.active {
                 cheerButton(member)
             }
+            }
         }
-        .padding(12)
-        .background(AppTheme.surface, in: Capsule())
-        .opacity(member.active ? 1 : 0.55)
+        .padding(.vertical, 10)
         .accessibilityElement(children: .contain)
     }
 
@@ -326,31 +383,27 @@ struct FriendsListView: View {
     }
 
     // A journey waiting for friends: opens its page (invite someone or leave from there).
+    // A journey that still needs its first friend: open it, or invite someone straight away.
     private func waitingRow(_ other: JourneyState) -> some View {
-        Button {
-            onSelectJourney(other.id)
-        } label: {
-            HStack(spacing: 12) {
-                // Decorative: VoiceOver read the symbol's name ("Bookmark") before the title.
-                Image(systemName: other.journey.habitIcon)
-                    .foregroundStyle(AppTheme.accent)
-                    .frame(width: 24)
-                    .accessibilityHidden(true)
-                Text(other.journey.habitTitle)
-                    .font(.subheadline.bold())
+        HStack {
+            Button {
+                onSelectJourney(other.id)
+            } label: {
+                Label(other.journey.habitTitle, systemImage: other.journey.habitIcon)
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.text)
-                Spacer()
-                Image(systemName: "chevron.forward")
-                    .font(.caption.bold())
-                    .foregroundStyle(AppTheme.textSecondary)
-                    .accessibilityHidden(true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(AppTheme.surface, in: RoundedRectangle(cornerRadius: 16))
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            Button(byGender(male: String(localized: "ادعُ"), female: String(localized: "ادعي"))) {
+                inviteFriend(to: other.id)
+            }
+            .font(.subheadline.bold())
+            .foregroundStyle(AppTheme.accent)
+            .disabled(isInviting)
         }
-        .buttonStyle(.plain)
+        .padding(.vertical, 6)
     }
 
     private func inviteRow(_ invite: InviteSummary) -> some View {
@@ -404,12 +457,12 @@ struct FriendsListView: View {
 
     // MARK: - Actions
 
-    private func inviteFriend() {
+    private func inviteFriend(to journeyId: String) {
         isInviting = true
         Task {
             defer { isInviting = false }
             do {
-                share(try await service.createInvite(for: state.id))
+                share(try await service.createInvite(for: journeyId))
             } catch {
                 errorMessage = friendsErrorMessage(error)
             }

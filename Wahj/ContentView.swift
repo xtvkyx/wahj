@@ -24,6 +24,11 @@ struct ContentView: View {
     // again opens Home instead of the Settings page the person signed out from.
     @SceneStorage("wahj.selectedTab") private var selectedTab = 0
     @SceneStorage("wahj.settingsOpen") private var settingsOpen = false
+    // Once per app launch (not per redraw): see `.task` below.
+    @MainActor private static var launchTabReset = false
+    // Friends' iCloud account check (see `friendsAccountCheck`), kept across redraws.
+    @MainActor private static var sharedAccountCheck: FriendsAccountCheck?
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(HabitStore.self) private var habitStore
     @Environment(JourneyService.self) private var journeyService
 
@@ -45,13 +50,26 @@ struct ContentView: View {
                 welcomeScreen
             }
         }
-        .task { await openIdentity() }
+        .task {
+            // SceneStorage keeps the tab across redraws (theme, language), but iOS also restores it
+            // when it relaunches Wahj after ending it in the background, which opened Friends (and its
+            // loading state) out of nowhere. A new launch opens Home; redraws keep the open tab.
+            if !Self.launchTabReset {
+                Self.launchTabReset = true
+                selectedTab = 0
+            }
+            await openIdentity()
+        }
         // Signing in or out (here or in Settings) opens the right account's data.
         .onChange(of: appleUserID) { Task { await openIdentity() } }
         .onChange(of: withoutAccount) { Task { await openIdentity() } }
         // Another iCloud account on the device: Friends follow it (the Wahj account doesn't change).
         .onReceive(NotificationCenter.default.publisher(for: .CKAccountChanged)) { _ in
             Task { await openIdentity() }
+        }
+        // Back in front while iCloud couldn't tell the account: check again now.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, signedIn { friendsAccountCheck.appBecameActive() }
         }
         // The user stopped using Sign in with Apple for Wahj (iPhone Settings): end the session.
         .onReceive(NotificationCenter.default.publisher(for: ASAuthorizationAppleIDProvider.credentialRevokedNotification)) { _ in
@@ -66,6 +84,8 @@ struct ContentView: View {
             if accountID != nil {
                 selectedTab = 0
                 settingsOpen = false
+                friendsAccountCheck.stop()
+                journeyService.cancelAccountCheck()
                 journeyService.activate(account: nil, store: habitStore)
                 habitStore.activate(account: nil)
                 accountID = nil
@@ -80,16 +100,37 @@ struct ContentView: View {
             if owner.hasPrefix("apple-") { AppIdentity.markLegacyAdopted() }
             accountID = owner
         }
+        // The habits are ready: open the app now. Only Friends needs the iCloud check below, which
+        // can take a few seconds (it retries while iCloud is busy); the whole app used to wait for it.
+        signedIn = true
+        checkingSession = false
         // Friends use the device's iCloud account (nil without iCloud: Friends asks to sign in to iCloud).
         // A temporary failure (offline, iCloud busy) keeps Friends as they are: turning them off
         // cleared the journeys and showed the empty Friends page until the next check.
-        switch await AppIdentity.iCloudAccount() {
-        case .signedIn(let name): journeyService.activate(account: name, store: habitStore)
-        case .none: journeyService.activate(account: nil, store: habitStore)
-        case .unknown: break
-        }
-        signedIn = true
-        checkingSession = false
+        // If iCloud can't tell yet, it's checked again later (Lamis/FriendsAccountCheck.swift).
+        await friendsAccountCheck.check()
+    }
+
+    // One check for the whole app: launch, sign-in changes, iCloud account changes and the retries
+    // all go through it, so only one runs at a time.
+    private var friendsAccountCheck: FriendsAccountCheck {
+        if let check = Self.sharedAccountCheck { return check }
+        let journeyService = journeyService
+        let habitStore = habitStore
+        let check = FriendsAccountCheck(
+            lookup: { await AppIdentity.iCloudAccount() },
+            begin: { journeyService.beginAccountCheck(store: habitStore) },
+            finish: { result in
+                switch result {
+                case .signedIn(let name): journeyService.activate(account: name, store: habitStore)
+                case .none: journeyService.activate(account: nil, store: habitStore)
+                case .unknown: break
+                }
+                journeyService.endAccountCheck(result)
+            },
+            isConnected: { journeyService.accountID != nil })
+        Self.sharedAccountCheck = check
+        return check
     }
 
     private var welcomeScreen: some View {

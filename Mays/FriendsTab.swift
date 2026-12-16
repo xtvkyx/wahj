@@ -36,13 +36,27 @@ struct FriendsTab: View {
                         onSelectJourney: { selectedJourneyID = $0 },
                         onStartNew: { path.append(.chooseHabit) }
                     )
-                } else if service.accountID != nil && !service.hasLoadedJourneys {
+                } else if (service.accountID != nil && !service.hasLoadedJourneys)
+                            || (service.accountID == nil && (service.isCheckingAccount || service.isAccountUnknown)) {
                     // The first fetch of the journeys hasn't finished: a calm loading state instead
                     // of the "no journeys yet" introduction, which flashed before the journey appeared.
+                    // iCloud couldn't tell the account yet: say Wahj is connecting (it checks again by itself).
                     ZStack {
                         SpaceBackground()
-                        ProgressView()
-                            .tint(AppTheme.text)
+                        VStack(spacing: 12) {
+                            ProgressView()
+                                .tint(AppTheme.text)
+                            if service.accountID == nil && service.isAccountUnknown {
+                                Text("نحاول نتصل بـ iCloud")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(AppTheme.text)
+                                Text("رحلاتك محفوظة، وبتظهر أول ما يرجع الاتصال")
+                                    .font(.footnote)
+                                    .foregroundStyle(AppTheme.textSecondary)
+                                    .multilineTextAlignment(.center)
+                            }
+                        }
+                        .padding(.horizontal, 32)
                     }
                 } else {
                     // أول صفحة (زها): ما فيه رحلات مشتركة بعد

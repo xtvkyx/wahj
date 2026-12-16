@@ -214,22 +214,22 @@ enum NotificationCopy {
                      unset: String(localized: "يوم جديد وإنجازات جديدة تنتظرك")),
             byGender(male: String(localized: "يوم جديد وفرصة جديدة، وش العادة اللي بتبدأ فيها؟"),
                      female: String(localized: "يوم جديد وفرصة جديدة، وش العادة اللي بتبدئين فيها؟"),
-                     unset: String(localized: "يوم جديد وفرصة جديدة، ونجمتك تستناك"))
+                     unset: String(localized: "يوم جديد وفرصة جديدة، ونجيمة تستناك"))
         ]
         return Text(title: titles[seed % titles.count], body: bodies[(seed / 3) % bodies.count])
     }
 
     static func eveningGreeting(name: String, seed: Int) -> Text {
         let titles = name.isEmpty
-            ? [String(localized: "مساء الخير"), String(localized: "كيف كان يومك؟"), String(localized: "نجيمة تسأل عنك")]
+            ? [String(localized: "مساء الخير"), String(localized: "كيف كان يومك؟"), String(localized: "ليلتك نور")]
             : [String(localized: "مساء الخير يا \(name)"), String(localized: "كيف كان يومك يا \(name)؟"),
-               String(localized: "نجيمة تسأل عنك يا \(name)")]
+               String(localized: "ليلتك نور يا \(name)")]
         let bodies = [
             String(localized: "وش قدرت تنجز اليوم؟"),
             byGender(male: String(localized: "باقي فرصة تختم يومك بإنجاز صغير"),
                      female: String(localized: "باقي فرصة تختمين يومك بإنجاز صغير"),
                      unset: String(localized: "باقي فرصة يختم يومك بإنجاز صغير")),
-            String(localized: "نجمتك تستناك، وكل خطوة صغيرة تضويها")
+            String(localized: "نجيمة تستناك، وكل خطوة صغيرة تضوي سماك")
         ]
         return Text(title: titles[seed % titles.count], body: bodies[(seed / 3) % bodies.count])
     }
@@ -237,9 +237,9 @@ enum NotificationCopy {
     // Evening: the 8 PM nudge for habits without a reminder time, and evening reminders.
     static func evening(habits: [String], star: String, name: String, seed: Int) -> Text {
         let titles = name.isEmpty
-            ? [String(localized: "مساء الخير"), String(localized: "كيف كان يومك؟"), String(localized: "نجيمة تسأل عنك")]
+            ? [String(localized: "مساء الخير"), String(localized: "كيف كان يومك؟"), String(localized: "ليلتك نور")]
             : [String(localized: "مساء الخير يا \(name)"), String(localized: "كيف كان يومك يا \(name)؟"),
-               String(localized: "نجيمة تسأل عنك يا \(name)")]
+               String(localized: "ليلتك نور يا \(name)")]
         let body: String
         if habits.count == 1 {
             let habit = habits[0]
@@ -248,9 +248,9 @@ enum NotificationCopy {
                 byGender(male: String(localized: "باقي فرصة تختم يومك بإنجاز صغير: \(habit)"),
                          female: String(localized: "باقي فرصة تختمين يومك بإنجاز صغير: \(habit)"),
                          unset: String(localized: "باقي فرصة يختم يومك بإنجاز صغير: \(habit)")),
-                byGender(male: String(localized: "لا تنسى \(habit) قبل تنام، نجمتك تستناك"),
-                         female: String(localized: "لا تنسين \(habit) قبل تنامين، نجمتك تستناك"),
-                         unset: String(localized: "\(habit) تستناك الليلة، ونجمتك بعد")),
+                byGender(male: String(localized: "لا تنسى \(habit) قبل تنام، نجيمة تستناك"),
+                         female: String(localized: "لا تنسين \(habit) قبل تنامين، نجيمة تستناك"),
+                         unset: String(localized: "\(habit) تستناك الليلة، ونجيمة بعد")),
                 String(localized: "خطوة وحدة الليلة: \(habit)، وتضوي نجوم \(star)")
             ]
             body = options[(seed / 3) % options.count]

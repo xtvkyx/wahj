@@ -1,6 +1,96 @@
 {
   "sourceLanguage" : "ar",
   "strings" : {
+    "%@ تستناك الليلة، ونجيمة بعد" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is waiting for you tonight, and so is Nujaima"
+          }
+        }
+      }
+    },
+    "لا تنسى %@ قبل تنام، نجيمة تستناك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't forget %@ before bed. Nujaima is waiting"
+          }
+        }
+      }
+    },
+    "لا تنسين %@ قبل تنامين، نجيمة تستناك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't forget %@ before bed. Nujaima is waiting"
+          }
+        }
+      }
+    },
+    "ليلتك نور" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have a lovely evening"
+          }
+        }
+      }
+    },
+    "ليلتك نور يا %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have a lovely evening, %@"
+          }
+        }
+      }
+    },
+    "نجيمة تستناك، وكل خطوة صغيرة تضوي سماك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nujaima is waiting, and every small step lights up your sky"
+          }
+        }
+      }
+    },
+    "نذكرك بوقت عادتك، ونرسل لك تنبيه لما أحد من أصدقائك يشجعك. تفعيلها مرة وحدة يكفي للاثنين، وتقدر تغيرها من إعدادات جوالك متى ما بغيت." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We'll remind you at your habit's time and let you know when a friend cheers you on. Turning them on once covers both, and you can change it in your iPhone's Settings at any time."
+          }
+        }
+      }
+    },
+    "نذكرك بوقت عادتك، ونرسل لك تنبيه لما أحد من أصدقائك يشجعك. تفعيلها مرة وحدة يكفي للاثنين، وتقدرين تغيرينها من إعدادات جوالك متى ما بغيتي." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We'll remind you at your habit's time and let you know when a friend cheers you on. Turning them on once covers both, and you can change it in your iPhone's Settings at any time."
+          }
+        }
+      }
+    },
+    "يوم جديد وفرصة جديدة، ونجيمة تستناك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new day, a fresh start, and Nujaima is waiting"
+          }
+        }
+      }
+    },
     "باقي فرصة تختم يومك بإنجاز صغير" : {
       "localizations" : {
         "en" : {

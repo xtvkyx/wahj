@@ -83,18 +83,18 @@ private struct NotificationExplanationView: View {
         }
     }
 
+    // One explanation for both kinds (Lamis, 2026-12-16): iOS asks once for all of Wahj's
+    // notifications, so whichever screen comes first explains reminders and encouragement together.
     private var message: String {
-        switch context {
-        case .reminder: byGender(male: String(localized: "نذكرك بوقت عادتك، ونرسل لك تنبيه بالليل لو باقي شي ما سويته. تقدر تغيرها من إعدادات جوالك متى ما بغيت."), female: String(localized: "نذكرك بوقت عادتك، ونرسل لك تنبيه بالليل لو باقي شي ما سويتيه. تقدرين تغيرينها من إعدادات جوالك متى ما بغيتي."))
-        case .friends: byGender(male: String(localized: "نرسل لك تنبيه لما أحد من أصدقائك يشجعك في رحلتكم، ونذكرك بعاداتك. تقدر تغيرها من إعدادات جوالك متى ما بغيت."), female: String(localized: "نرسل لك تنبيه لما أحد من أصدقائك يشجعك في رحلتكم، ونذكرك بعاداتك. تقدرين تغيرينها من إعدادات جوالك متى ما بغيتي."))
-        }
+        byGender(male: String(localized: "نذكرك بوقت عادتك، ونرسل لك تنبيه لما أحد من أصدقائك يشجعك. تفعيلها مرة وحدة يكفي للاثنين، وتقدر تغيرها من إعدادات جوالك متى ما بغيت."),
+                 female: String(localized: "نذكرك بوقت عادتك، ونرسل لك تنبيه لما أحد من أصدقائك يشجعك. تفعيلها مرة وحدة يكفي للاثنين، وتقدرين تغيرينها من إعدادات جوالك متى ما بغيتي."))
     }
 
-    private var sample: String {
-        switch context {
-        case .reminder: String(localized: "حان وقت قراءة، إنجاز واحد ويضوي جزء جديد من نجمتك")
-        case .friends: String(localized: "صديقك يشجعك في المشي. كملوا نجمتكم سوا!")
-        }
+    // Both examples, the one for this moment first.
+    private var samples: [String] {
+        let reminder = String(localized: "حان وقت قراءة، إنجاز واحد ويضوي جزء جديد من نجمتك")
+        let friends = String(localized: "صديقك يشجعك في المشي. كملوا نجمتكم سوا!")
+        return context == .reminder ? [reminder, friends] : [friends, reminder]
     }
 
     var body: some View {
@@ -105,7 +105,8 @@ private struct NotificationExplanationView: View {
                 .frame(width: 96, height: 96)
                 .accessibilityHidden(true)
 
-            // What a notification will look like.
+            // What the notifications will look like: a reminder and an encouragement.
+            ForEach(samples, id: \.self) { sample in
             HStack(alignment: .top, spacing: 10) {
                 Image("starWink")
                     .resizable()
@@ -129,6 +130,7 @@ private struct NotificationExplanationView: View {
             .background(AppTheme.surface, in: RoundedRectangle(cornerRadius: 18))
             .overlay(RoundedRectangle(cornerRadius: 18).stroke(AppTheme.border, lineWidth: 1))
             .accessibilityElement(children: .combine)
+            }
 
             VStack(spacing: 8) {
                 Text(title)

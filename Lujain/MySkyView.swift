@@ -474,7 +474,7 @@ struct MySkyView: View {
             HStack {
                 Text(due.isEmpty
                      ? String(localized: "ما عندك عادات اليوم")
-                     : String(localized: "أنجزت \(arabicNumber(done)) من \(arabicNumber(due.count)) عادات اليوم"))
+                     : habitsDoneText(done, of: due.count))   // Lamis/DayCountText.swift
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.text)
                 Spacer()
@@ -494,16 +494,19 @@ struct MySkyView: View {
                 }
             }
 
-            Button {
-                // عادات اليوم الموجودة في «عاداتي»
-                selectedTab = 1
-                if showsBackButton { dismiss() }
-            } label: {
-                Text(byGender(male: String(localized: "كمّل عاداتك"), female: String(localized: "كمّلي عاداتك"))).bold()
-                    .foregroundStyle(complete ? AppTheme.text : AppTheme.onAccent)
-                    .frame(maxWidth: .infinity)
-                    .frame(minHeight: 50)
-                    .background(complete ? AppTheme.elevated : AppTheme.accent, in: Capsule())
+            // Only while today still has unfinished habits.
+            if done < due.count {
+                Button {
+                    // عادات اليوم الموجودة في «عاداتي»
+                    selectedTab = 1
+                    if showsBackButton { dismiss() }
+                } label: {
+                    Text(byGender(male: String(localized: "كمّل عاداتك"), female: String(localized: "كمّلي عاداتك"))).bold()
+                        .foregroundStyle(complete ? AppTheme.text : AppTheme.onAccent)
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 50)
+                        .background(complete ? AppTheme.elevated : AppTheme.accent, in: Capsule())
+                }
             }
         }
         .padding(14)

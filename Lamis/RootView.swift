@@ -32,8 +32,6 @@ struct RootView: View {
     @State private var askAfterInvite = false
 
     var body: some View {
-        @Bindable var store = store
-
         ZStack {
             // Behind the pages while they cross, so nothing else shows through.
             AppTheme.background.ignoresSafeArea()
@@ -62,17 +60,18 @@ struct RootView: View {
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tabBarHeight = $0 }
             }
         }
-        // One missed page for all habits that missed a day. After it closes, it's shown again
-        // only if habits still have a missed day (e.g. an older one the monthly restore doesn't cover).
-        .fullScreenCover(item: $store.missedSummary, onDismiss: { store.showNextMissed() }) { summary in
-            MissedHabitView(
-                habitNames: summary.habits.map(\.name),
-                canUseSaver: store.canUseSaver,
-                restoreDate: store.saverDate,
-                onUseSaver: { if let first = summary.habits.first { store.useSaver(first) } },
-                onRestart: { store.restartMissed(summary) },
-                onClose: { store.skipMissed(summary) }
-            )
+        // After a missed day: a small centered card over the page and the tab bar (Lamis/StreakCard.swift),
+        // once per miss; Home's streak opens it again while the monthly restore can be used.
+        .overlay {
+            if store.missedSummary != nil || store.isStreakCardRequested {
+                StreakCard(
+                    canRestore: store.canRestoreStreak,
+                    restoreDay: store.streakRestoreDay,
+                    onContinue: { withAnimation(reduceMotion ? nil : .snappy) { store.continueAfterMiss() } },
+                    onRestore: { withAnimation(reduceMotion ? nil : .snappy) { store.restoreStreak() } }
+                )
+                .transition(.opacity)
+            }
         }
         .alert("مبروك!", isPresented: Binding(
             get: { store.justFinished != nil },

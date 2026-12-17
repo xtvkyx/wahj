@@ -51,29 +51,32 @@ struct LamisView: View {
                 if store.habits.isEmpty {
                     emptyState
                 } else {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 14) {
-                            ForEach(todayHabits) { habit in
-                                card(for: habit)
-                            }
+                    // A plain, see-through List (same cards and spacing as before) so each card has
+                    // native swipe actions on every supported iOS: swipe actions outside a List
+                    // need iOS 27 (swipeActionsContainer), and Wahj supports iOS 17.
+                    List {
+                        ForEach(todayHabits) { habit in
+                            row(card(for: habit))
+                        }
 
-                            if !otherHabits.isEmpty {
-                                sectionTitle(String(localized: "مو اليوم"))
-                                ForEach(otherHabits) { habit in
-                                    card(for: habit)
-                                        .opacity(0.55)
-                                }
-                            }
-
-                            if !finishedHabits.isEmpty {
-                                sectionTitle(String(localized: "مكتملة"))
-                                ForEach(finishedHabits) { habit in
-                                    card(for: habit)
-                                }
+                        if !otherHabits.isEmpty {
+                            row(sectionTitle(String(localized: "مو اليوم")))
+                            ForEach(otherHabits) { habit in
+                                row(card(for: habit).opacity(0.55))
                             }
                         }
-                        .animation(.snappy, value: store.habits.map(\.todayCount))
+
+                        if !finishedHabits.isEmpty {
+                            row(sectionTitle(String(localized: "مكتملة")))
+                            ForEach(finishedHabits) { habit in
+                                row(card(for: habit))
+                            }
+                        }
                     }
+                    .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
+                    .environment(\.defaultMinListRowHeight, 0)
+                    .animation(.snappy, value: store.habits.map(\.todayCount))
                     .scrollIndicators(.hidden)
                 }
             }
@@ -112,13 +115,35 @@ struct LamisView: View {
             .padding(.top, 8)
     }
 
+    // One List row that looks like the earlier stack: no separator or row background, the same
+    // 14-point gap between cards, the page's own margins.
+    private func row(_ content: some View) -> some View {
+        content
+            .listRowInsets(EdgeInsets(top: 7, leading: 0, bottom: 7, trailing: 0))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+    }
+
     private func card(for habit: Habit) -> some View {
         HabitCard(habit: habit,
                   onLog: { store.toggleDone(habit) },
                   // Starred habits slide to the top: animated only for this change.
-                  onToggleFavorite: { withAnimation(.snappy(duration: 0.35)) { store.toggleFavorite(habit) } },
-                  onEdit: { editingHabit = habit },
-                  onDelete: { deletingHabit = habit })
+                  onToggleFavorite: { withAnimation(.snappy(duration: 0.35)) { store.toggleFavorite(habit) } })
+            // In a List row, each button on the card (ring, star) takes only its own taps.
+            .buttonStyle(.borderless)
+            // Swipe the card to edit or delete it (replaces the ⋯ menu). The system mirrors the swipe
+            // for Arabic (right to left). Delete still asks first, so no full swipe and no
+            // destructive role (that would slide the card away before the answer).
+            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                Button { deletingHabit = habit } label: {
+                    Label("حذف", systemImage: "trash")
+                }
+                .tint(AppTheme.error)
+                Button { editingHabit = habit } label: {
+                    Label("تعديل", systemImage: "pencil")
+                }
+                .tint(AppTheme.accent)
+            }
             // The card and everything inside it (ring, star, ⋯ menu) move as one unit when the
             // list reorders, and a starred card passes in front instead of overlapping.
             .geometryGroup()

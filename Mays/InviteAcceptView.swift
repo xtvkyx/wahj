@@ -74,6 +74,11 @@ struct InviteAcceptView: View {
             message(icon: "xmark.circle", title: String(localized: "هذي الدعوة انلغت"),
                     detail: String(localized: "صاحب الدعوة ألغاها. اطلب دعوة جديدة."), action: nil)
 
+        case .lookup(.full):
+            // Three people already (Lamis/JourneyCapacity.swift).
+            message(icon: "person.3.fill", title: String(localized: "الرحلة ما فيها مكان"),
+                    detail: JourneyCapacity.fullText, action: nil)
+
         case .lookup(.invalid):
             message(icon: "questionmark.circle", title: String(localized: "الدعوة غير صحيحة"),
                     detail: byGender(male: String(localized: "تأكد من الرابط أو رمز الدعوة."), female: String(localized: "تأكدي من الرابط أو رمز الدعوة.")), action: nil)
@@ -185,6 +190,7 @@ struct InviteAcceptView: View {
                 case .expired: phase = .lookup(.expired)
                 case .revoked: phase = .lookup(.revoked)
                 case .invalid: phase = .lookup(.invalid)
+                case .full: phase = .lookup(.full)
                 }
             } catch {
                 phase = .failed(friendsErrorMessage(error))

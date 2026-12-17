@@ -69,7 +69,16 @@ struct FriendsListView: View {
                             }
                         }
 
-                        inviteLine.padding(.top, 6)
+                        // Three people at most (Lamis/JourneyCapacity.swift): no invite line when full.
+                        if JourneyCapacity.isFull(state) {
+                            Label(JourneyCapacity.fullText, systemImage: "person.3.fill")
+                                .font(.footnote)
+                                .foregroundStyle(AppTheme.textSecondary)
+                                .padding(.vertical, 8)
+                                .padding(.top, 6)
+                        } else {
+                            inviteLine.padding(.top, 6)
+                        }
 
                         // Other journeys that still need their first friend (ended ones are under «رحلات سابقة»).
                         let waiting = JourneyMenu.waitingJourneys(allStates, excluding: state.id, me: service.accountID)
@@ -86,7 +95,8 @@ struct FriendsListView: View {
                         }
                     }
 
-                    newHabit.padding(.top, 34)
+                    // A past journey is only looked back on: no new journey from here.
+                    if !isPast { newHabit.padding(.top, 34) }
                 }
                 .padding(.horizontal, 22)
                 .padding(.bottom, 24)
@@ -132,7 +142,7 @@ struct FriendsListView: View {
 
     private var header: some View {
         HStack(alignment: .center) {
-            Text(isPast ? String(localized: "رحلات سابقة") : String(localized: "الأصدقاء"))
+            Text(isPast ? String(localized: "رحلة سابقة") : String(localized: "الأصدقاء"))
                 .font(.title.bold())
                 .foregroundStyle(AppTheme.text)
             Spacer()

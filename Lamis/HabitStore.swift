@@ -418,6 +418,7 @@ final class HabitStore {
         habits = []
         log = HabitLog()
         missedSummary = nil
+        isStreakCardRequested = false
         justFinished = nil
         skippedMissedIDs = []
 
@@ -852,6 +853,60 @@ final class HabitStore {
         recompute()
     }
 
+    // MARK: Streak card (Lamis, 2026-12-17; Lamis/StreakCard.swift)
+    // A small centered card replaces the full-screen missed page: "Continue" or "Restore your
+    // streak". It's shown once per miss; after "Continue" the restore stays reachable from the
+    // streak on Home (until it's used, or this month's chance is gone).
+
+    // The missed day "Continue" left restorable (account's defaults, "yyyy-MM-dd").
+    private let restorableDayKey = "streakCard.restorableDay"
+
+    // Asked from Home's streak: shows the card again.
+    var isStreakCardRequested = false
+
+    // How long after the missed day "Continue" keeps it restorable from Home.
+    static let restorableDays = 7
+
+    // The day a restore would bring back: today's missed day, else the one "Continue" kept
+    // (for at most restorableDays, so an old miss can't stitch a long-gone streak back together).
+    var streakRestoreDay: Date? {
+        if let day = saverDate { return day }
+        // Read back in the device's time zone, like DayKey.key wrote it.
+        let parts = defaults.string(forKey: restorableDayKey)?.split(separator: "-").compactMap { Int($0) } ?? []
+        guard parts.count == 3,
+              let day = DayKey.calendar().date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2])),
+              let age = DayKey.calendar().dateComponents([.day], from: day, to: .now).day,
+              age <= Self.restorableDays else { return nil }
+        return day
+    }
+
+    // Home's streak opens the card only while a restore can still be used.
+    var canRestoreStreak: Bool { canUseSaver && streakRestoreDay != nil }
+
+    // "Continue": every missed habit is handled (no more card for these days) and keeps its
+    // progress; the missed day stays restorable from Home while this month's chance is unused.
+    func continueAfterMiss() {
+        if let day = saverDate, canPersist { defaults.set(DayKey.key(for: day), forKey: restorableDayKey) }
+        for habit in habits where hasMissedDay(habit) { resolveMissed(habit, resetProgress: false) }
+        isStreakCardRequested = false
+        showNextMissed()
+    }
+
+    // "Restore your streak" (after the person confirms): this month's chance restores the missed
+    // day for every habit due on it, as the monthly saver always has; then every missed habit is
+    // handled, so the card doesn't come back for older days.
+    func restoreStreak() {
+        guard canUseSaver, let day = streakRestoreDay else { return }
+        if canPersist { defaults.set(Date.now, forKey: saverKey) }
+        sync?.recordSaverUse()
+        restoreDay(day)
+        defaults.removeObject(forKey: restorableDayKey)
+        for habit in habits where hasMissedDay(habit) { resolveMissed(habit, resetProgress: false) }
+        isStreakCardRequested = false
+        recompute()
+        showNextMissed()
+    }
+
     private func restoreDay(_ day: Date) {
         let key = DayKey.key(for: day)
         for habit in habits {
@@ -939,6 +994,16 @@ final class ReminderPresenter: NSObject, UNUserNotificationCenterDelegate {
         // the detailed notification (who, which habit) instead, so it isn't shown twice.
         if JourneyService.isCheersPush(notification.request.content.userInfo) { return [] }
         return [.banner, .sound, .list]
+    }
+
+    // A notification was tapped. Only noted for the general encouragement push, so the detailed one
+    // that follows arrives quietly (Lamis/CheerAlert.swift); opening Wahj works as before.
+    nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse
+    ) async {
+        guard JourneyService.isCheersPush(response.notification.request.content.userInfo) else { return }
+        await MainActor.run { JourneyService.cheersPushOpenedAt = .now }
     }
 }
 

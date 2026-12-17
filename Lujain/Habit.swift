@@ -13,15 +13,19 @@ struct DashboardHabit: Identifiable, Equatable {
 
 struct HabitsSection: View {
     let habits: [DashboardHabit]
+    // «عاداتك اليوم» on today; Home passes the selected day's name on other days.
+    var title: String? = String(localized: "عاداتك اليوم")
     var note: String? = nil
     var onToggle: (DashboardHabit) -> Void = { _ in }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("عاداتك اليوم")
-                .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(AppTheme.text)
-                .padding(.horizontal, 4)
+            if let title {
+                Text(title)
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(AppTheme.text)
+                    .padding(.horizontal, 4)
+            }
 
             if let note {
                 Text(note)
@@ -34,6 +38,9 @@ struct HabitsSection: View {
                 DashboardHabitRow(habit: habit) {
                     onToggle(habit)
                 }
+                // The whole card (checkbox, title, points, background) moves as one unit when
+                // a completed habit slides below the unfinished ones (Lamis/HomeHabitOrder.swift).
+                .geometryGroup()
             }
         }
         .padding(.horizontal, 20)

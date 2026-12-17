@@ -36,6 +36,16 @@ struct DayCountTextTests {
         #expect(missedHabitsTitle(4, arabic: false) == "Oh no, you missed 4 habits")
     }
 
+    // My Sky's line on today's habits agrees with how many are due (it always said «عادات» / "habits").
+    @Test func habitsDoneAgrees() {
+        #expect(habitsDoneText(0, of: 1, arabic: true) == "أنجزت \(arabicNumber(0)) من عادة وحدة اليوم")
+        #expect(habitsDoneText(1, of: 2, arabic: true) == "أنجزت \(arabicNumber(1)) من عادتين اليوم")
+        #expect(habitsDoneText(2, of: 3, arabic: true) == "أنجزت \(arabicNumber(2)) من \(arabicNumber(3)) عادات اليوم")
+        #expect(habitsDoneText(5, of: 11, arabic: true) == "أنجزت \(arabicNumber(5)) من \(arabicNumber(11)) عادة اليوم")
+        #expect(habitsDoneText(0, of: 1, arabic: false) == "You did 0 of 1 habit today")
+        #expect(habitsDoneText(1, of: 2, arabic: false) == "You did 1 of 2 habits today")
+    }
+
     @Test func englishCounts() {
         #expect(dayCountText(1, arabic: false) == "1 day")
         #expect(dayCountText(4, arabic: false) == "4 days")

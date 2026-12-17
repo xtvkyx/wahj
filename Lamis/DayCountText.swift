@@ -57,6 +57,21 @@ func habitsLeftText(_ n: Int, arabic: Bool = appUsesArabic) -> String {
     }
 }
 
+// My Sky's line on today's habits, with the right agreement for how many are due:
+// "أنجزت ٠ من عادة وحدة / ١ من عادتين / ٢ من ٣ عادات / ٥ من ١١ عادة اليوم" /
+// "You did 0 of 1 habit today", "You did 2 of 3 habits today"
+func habitsDoneText(_ done: Int, of total: Int, arabic: Bool = appUsesArabic) -> String {
+    guard arabic else { return "You did \(done) of \(total) \(total == 1 ? "habit" : "habits") today" }
+    let counted: String
+    switch total {
+    case ...1: counted = "عادة وحدة"
+    case 2: counted = "عادتين"
+    case 3...10: counted = "\(arabicNumber(total)) عادات"
+    default: counted = "\(arabicNumber(total)) عادة"
+    }
+    return "أنجزت \(arabicNumber(done)) من \(counted) اليوم"
+}
+
 // A day's star on Home's week row, read from that day's habits (display only; the rules for
 // points and streaks don't change): every habit done = full, some = half, none = empty;
 // no star for a day without habits or one still to come.

@@ -28,6 +28,9 @@ import CloudKit
 import Security
 import UserNotifications
 import os
+#if canImport(UIKit)
+import UIKit   // whether Wahj is open on screen (encouragement notifications)
+#endif
 
 // Step-by-step log for the friends feature: ids, counts and error codes only.
 let journeyLog = Logger(subsystem: "com.ghalaalshreef.wahj", category: "journeys")
@@ -217,17 +220,20 @@ enum InviteLookup: Equatable {
     case expired
     case revoked
     case alreadyMember(journeyId: String)
+    // Three people are already in it (Lamis/JourneyCapacity.swift).
+    case full
 }
 
 enum InviteAcceptResult: Equatable {
     case joined(journeyId: String)
     case alreadyMember(journeyId: String)
-    case invalid, expired, revoked
+    case invalid, expired, revoked, full
 }
 
 enum JourneyError: LocalizedError {
     case notSignedIn
     case invalid, expired, revoked
+    case full
 
     var errorDescription: String? {
         switch self {
@@ -235,6 +241,7 @@ enum JourneyError: LocalizedError {
         case .invalid: return String(localized: "رمز الدعوة غير صحيح.")
         case .expired: return String(localized: "هذي الدعوة انتهت صلاحيتها.")
         case .revoked: return String(localized: "هذي الدعوة انلغت.")
+        case .full: return JourneyCapacity.fullText
         }
     }
 }
@@ -317,15 +324,21 @@ final class JourneyService {
     nonisolated static let friendsSubscriptionID = "wahj-friends-changes"
     // A visible push for encouragement (see subscribeToFriendsChanges).
     nonisolated static let cheersSubscriptionID = "wahj-cheers"
-    // The visible encouragement push's text. CloudKit sends the keys and iOS shows them from Wahj's
-    // strings, so it works while Wahj is closed. Who sent it and for which habit only Wahj knows
-    // after fetching, so the push says it in general and Wahj replaces it with the detailed one.
+    // The visible encouragement push's text. Who sent it and for which habit only Wahj knows after
+    // fetching, so the push says it in general and Wahj replaces it with the detailed one.
+    // Build 16 sent the catalog keys and iOS translated them in the iPhone's language (English on an
+    // English iPhone, even with Wahj in Arabic). Now the subscription carries the finished text in
+    // Wahj's language (cheerPushText), saved again when the language changes; iOS shows it as it is,
+    // also while Wahj is closed.
     nonisolated static let cheerPushTitleKey = "وصلك تشجيع"
     nonisolated static let cheerPushBodyKey = "أحد أصدقائك في وهج يشجعك. كملوا نجمتكم سوا!"
-    // Keeps the two keys in the string catalog (they're used by CloudKit, not shown by code).
+    // In Wahj's language (AppLanguage).
     static var cheerPushText: (title: String, body: String) {
         (String(localized: "وصلك تشجيع"), String(localized: "أحد أصدقائك في وهج يشجعك. كملوا نجمتكم سوا!"))
     }
+    // When Wahj was last opened by tapping the general encouragement push (ReminderPresenter): the
+    // detailed one that follows goes quietly into Notification Center (CheerAlert).
+    static var cheersPushOpenedAt: Date?
 
     @ObservationIgnored private weak var store: HabitStore?
     @ObservationIgnored fileprivate var mine: [String: MemberZone] = [:]               // journeyId -> my zone
@@ -577,7 +590,7 @@ final class JourneyService {
                 && !failedZones.contains(where: { $0.journeyId == journeyId }) {
                 await endJourney(journeyId)
             }
-            await deliverCheers()
+            await deliverCheers(friendZoneFailed: !failedZones.isEmpty)
             await removeOldPublicInvites(in: mineNow)
             journeyTrace("refresh:\(joined.count) journeys, \(friendsNow.values.map(\.count).reduce(0, +)) friend zones")
             await reconcile()
@@ -769,9 +782,9 @@ final class JourneyService {
         // A comma, not «و» glued to the next name (Latin names read badly that way).
         let with = friends.joined(separator: appUsesArabic ? "، " : ", ")
         if with.isEmpty || habit.isEmpty {
-            return String(localized: "ما بقى أحد في رحلتك المشتركة فانتهت. عادتك ونقاطك باقية، والرحلة محفوظة في «رحلات سابقة».")
+            return String(localized: "ما بقى أحد في رحلتك المشتركة فانتهت. عادتك ونقاطك باقية، والرحلة محفوظة في رحلاتك السابقة.")
         }
-        return String(localized: "انتهت رحلتك مع \(with) في \(habit). عادتك ونقاطك باقية، والرحلة محفوظة في «رحلات سابقة».")
+        return String(localized: "انتهت رحلتك مع \(with) في \(habit). عادتك ونقاطك باقية، والرحلة محفوظة في رحلاتك السابقة.")
     }
 
     // MARK: Directory of members
@@ -956,6 +969,8 @@ final class JourneyService {
     func createInvite(for journeyId: String) async throws -> InviteSummary {
         guard let me = accountID else { throw JourneyError.notSignedIn }
         guard let journey = state(for: journeyId)?.journey ?? mine[journeyId]?.journey else { throw JourneyError.invalid }
+        // Three people already: no room for anyone else (Lamis/JourneyCapacity.swift).
+        if let state = state(for: journeyId), JourneyCapacity.isFull(state) { throw JourneyError.full }
 
         let code = InviteCode.make()
         let expires = Date.now.addingTimeInterval(InviteCode.lifetime)
@@ -1053,7 +1068,53 @@ final class JourneyService {
         // Checked on the server too: the user may have joined on another of their devices.
         let memberOnServer = isActiveMember(of: invite.journeyId) ? true : (try? await ownMemberIsActive(invite.journeyId)) == true
         if memberOnServer { return .alreadyMember(journeyId: invite.journeyId) }
+        // Three people are in it already: an existing link can't add a fourth.
+        if await isFull(invite.journeyId) { return .full }
         return .ready(invite)
+    }
+
+    // MARK: Journey size (Lamis/JourneyCapacity.swift)
+
+    // Whether the journey already has the most people it can, me not counted. Fewer links from
+    // other people than the limit can't be full, and then nothing else is read. Otherwise their
+    // read-only zones are opened (as after joining) to count who is still active; a zone that
+    // can't be read isn't counted. Couldn't tell (no directory): not full; joining checks again.
+    private func isFull(_ journeyId: String) async -> Bool {
+        guard let others = try? await links(of: journeyId).filter({ !isMe($0.creatorUserRecordID) }) else {
+            journeyTrace("size check: directory not read")
+            return false
+        }
+        guard JourneyCapacity.needsMemberCheck(otherLinks: others.count) else { return false }
+        await acceptNewMembers(of: journeyId)
+        guard let zones = try? await sharedDB.allRecordZones() else {
+            journeyTrace("size check: friends' zones not read")
+            return false
+        }
+        var active = 0
+        for zone in zones where JourneyRecords.journeyID(fromZone: zone.zoneID.zoneName) == journeyId {
+            guard let records = try? await records(in: zone.zoneID, of: sharedDB) else { continue }
+            if parse(records, owner: zone.zoneID.ownerName).member?.active == true { active += 1 }
+        }
+        journeyTrace("size check: \(active) others active")
+        return JourneyCapacity.isFull(activeMembers: active)
+    }
+
+    // Joined at the same moment as someone else and the journey turned out full: undo my joining.
+    // Someone coming back after leaving is left again, as before (their earlier progress stays).
+    // Someone new keeps nothing of it: their zone (with its share) is removed and their link
+    // emptied, so nobody opens it; the link is reused if they join later.
+    private func stepBack(from journeyId: String, cameBack: Bool) async {
+        journeyTrace("joined a full journey: stepping back")
+        if cameBack {
+            let record = memberRecord(journeyId, fields: ["active": false as CKRecordValue])
+            _ = try? await privateDB.modifyRecords(saving: [record], deleting: [], savePolicy: .changedKeys)
+            return
+        }
+        if let own = try? await links(of: journeyId).first(where: { isMe($0.creatorUserRecordID) }) {
+            own["shareURL"] = ""
+            _ = try? await publicDB.modifyRecords(saving: [own], deleting: [], savePolicy: .changedKeys)
+        }
+        _ = try? await privateDB.modifyRecordZones(saving: [], deleting: [zoneID(journeyId)])
     }
 
     // The user's own cancelled or expired invites: delete their public records (older ones
@@ -1099,6 +1160,7 @@ final class JourneyService {
         case .invalid: return .invalid
         case .expired: return .expired
         case .revoked: return .revoked
+        case .full: return .full
         case .ready: break
         }
 
@@ -1118,6 +1180,13 @@ final class JourneyService {
             journeyRecord(journey), memberRecord(journeyId, fields: fields)
         ], title: invite.habitTitle)
         journeyTrace("accept: joined \(journeyId)")
+
+        // Checked again now that I have a place: someone may have joined at the same moment.
+        // (isFull also opens the other members' zones, as below.)
+        if await isFull(journeyId) {
+            await stepBack(from: journeyId, cameBack: previous != nil)
+            return .full
+        }
 
         await acceptNewMembers(of: journeyId)
         mine[journeyId] = MemberZone(journey: journey, member: member)
@@ -1367,31 +1436,54 @@ final class JourneyService {
     }
 
     // Shows a notification for each new encouragement sent to the user (once each;
-    // older than two days are only marked as seen).
-    private func deliverCheers() async {
+    // older than two days are only marked as seen). Runs after every successful refresh.
+    // The general push stays the fallback: iOS shows it whenever Wahj can't run. When Wahj can, the
+    // detailed one replaces it, quietly if the general one was already seen (CheerAlert), so there's
+    // one banner and one sound. A general push with nothing for the user (in a journey of three, one
+    // friend encouraged the other) is removed too, unless a friend's records just failed to load.
+    private func deliverCheers(friendZoneFailed: Bool) async {
         let fresh = takeNewCheers()
-        guard !fresh.isEmpty else { return }
-
         let center = UNUserNotificationCenter.current()
-        let settings = await center.notificationSettings()
-        // Not asked here: iOS is asked after Nujaima's explanation when a journey is started or
-        // joined (Lamis/NotificationExplanation.swift). The encouragement still shows in the journey.
-        guard settings.authorizationStatus != .notDetermined else { return }
-        for cheer in fresh {
-            let content = UNMutableNotificationContent()
-            content.title = String(localized: "تشجيع من \(cheer.from)")
-            content.body = String(localized: "\(cheer.from) يشجعك في \(cheer.habit). كملوا نجمتكم سوا!")
-            content.sound = .default
-            content.threadIdentifier = "wahj.cheers"
-            let request = UNNotificationRequest(identifier: "wahj.cheer.\(cheer.id)", content: content, trigger: nil)
-            try? await center.add(request)
-        }
-        // The general visible push for the same encouragement goes, so it shows once, in detail.
         let general = await center.deliveredNotifications()
             .filter { Self.isCheersPush($0.request.content.userInfo) }
             .map(\.request.identifier)
-        if !general.isEmpty { center.removeDeliveredNotifications(withIdentifiers: general) }
-        journeyTrace("cheers: \(fresh.count) new")
+        guard !fresh.isEmpty || !general.isEmpty else { return }
+
+        var posted = false
+        let settings = await center.notificationSettings()
+        // Not asked here: iOS is asked after Nujaima's explanation when a journey is started or
+        // joined (Lamis/NotificationExplanation.swift). The encouragement still shows in the journey.
+        if !fresh.isEmpty, settings.authorizationStatus != .notDetermined {
+            for cheer in fresh {
+                let content = UNMutableNotificationContent()
+                content.title = String(localized: "تشجيع من \(cheer.from)")
+                content.body = String(localized: "\(cheer.from) يشجعك في \(cheer.habit). كملوا نجمتكم سوا!")
+                content.threadIdentifier = "wahj.cheers"
+                if CheerAlert.isQuiet(appActive: Self.isAppActive, generalShown: !general.isEmpty,
+                                      openedFromPushAt: Self.cheersPushOpenedAt, sentAt: cheer.sentAt) {
+                    // Straight into Notification Center: no banner, no sound.
+                    content.interruptionLevel = .passive
+                } else {
+                    content.sound = .default
+                }
+                let request = UNNotificationRequest(identifier: "wahj.cheer.\(cheer.id)", content: content, trigger: nil)
+                try? await center.add(request)
+            }
+            posted = true
+            journeyTrace("cheers: \(fresh.count) new")
+        }
+        if !general.isEmpty, CheerAlert.removesGeneral(postedDetailed: posted, friendZoneFailed: friendZoneFailed) {
+            center.removeDeliveredNotifications(withIdentifiers: general)
+        }
+    }
+
+    // Wahj is open on screen (a push that woke it in the background was already shown by iOS).
+    private static var isAppActive: Bool {
+        #if canImport(UIKit)
+        UIApplication.shared.applicationState == .active
+        #else
+        true
+        #endif
     }
 
     // A visible encouragement push from iCloud (cheersSubscription).
@@ -1400,12 +1492,12 @@ final class JourneyService {
     }
 
     // Encouragement sent to the user that wasn't shown yet; marks everything as seen.
-    fileprivate func takeNewCheers() -> [(id: String, from: String, habit: String)] {
+    fileprivate func takeNewCheers() -> [(id: String, from: String, habit: String, sentAt: Date)] {
         guard let me = accountID else { return [] }
         let key = "journeys.cheersSeen.\(me)"
         let wasSeen = Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
         var seen = wasSeen
-        var fresh: [(id: String, from: String, habit: String)] = []
+        var fresh: [(id: String, from: String, habit: String, sentAt: Date)] = []
         for (journeyId, zones) in friends {
             let habit = state(for: journeyId)?.journey.habitTitle ?? ""
             for (uid, zone) in zones {
@@ -1413,7 +1505,7 @@ final class JourneyService {
                     let id = "\(journeyId)|\(uid)|\(cheer.day)"
                     guard seen.insert(id).inserted else { continue }
                     if cheer.sentAt > .now.addingTimeInterval(-2 * 24 * 60 * 60) {
-                        fresh.append((id, zone.member?.displayName ?? String(localized: "صديق"), habit))
+                        fresh.append((id, zone.member?.displayName ?? String(localized: "صديق"), habit, cheer.sentAt))
                     }
                 }
             }
@@ -1444,7 +1536,7 @@ final class JourneyService {
     // tried again after a growing wait (FriendsSubscriptionSaves), from the regular refreshes.
     private func subscribeToFriendsChanges() async {
         guard let me = accountID, !isSavingSubscriptions else { return }
-        let pending = subscriptionSaves.pending(for: me, now: .now)
+        let pending = subscriptionSaves.pending(for: me, language: AppLanguage.current.rawValue, now: .now)
         guard !pending.isEmpty else { return }
         isSavingSubscriptions = true
         defer { isSavingSubscriptions = false }
@@ -1488,15 +1580,16 @@ final class JourneyService {
         id == cheersSubscriptionID ? cheersSubscription() : friendsSubscription()
     }
 
-    // The visible encouragement push: title and text from Wahj's strings, the default sound, and
-    // content-available too, so Wahj (when iOS lets it run) fetches and replaces it with the
-    // detailed one (who, which habit) in deliverCheers.
+    // The visible encouragement push: title and text in Wahj's language (not the iPhone's), the
+    // default sound, and content-available too, so Wahj (when iOS lets it run) fetches and replaces
+    // it with the detailed one (who, which habit) in deliverCheers.
     static func cheersSubscription() -> CKDatabaseSubscription {
         let subscription = CKDatabaseSubscription(subscriptionID: cheersSubscriptionID)
         subscription.recordType = JourneyRecords.cheerType
         let info = CKSubscription.NotificationInfo()
-        info.titleLocalizationKey = cheerPushTitleKey
-        info.alertLocalizationKey = cheerPushBodyKey
+        let text = cheerPushText
+        info.title = text.title
+        info.alertBody = text.body
         info.soundName = "default"
         info.shouldSendContentAvailable = true
         subscription.notificationInfo = info
@@ -1576,7 +1669,8 @@ final class JourneyService {
 // The Friends push subscriptions saved in this app session (see JourneyService.subscribeToFriendsChanges).
 // Only subscriptions iCloud confirmed are remembered, so a saved one isn't sent again; one that
 // failed is tried again after 1, 2, 4… minutes (at most 30), or later if iCloud asked to wait.
-// A different iCloud account starts over.
+// A different iCloud account starts over. The encouragement push carries its text in Wahj's
+// language, so it's saved again when the language changes.
 nonisolated struct FriendsSubscriptionSaves {
     static let all = [JourneyService.friendsSubscriptionID, JourneyService.cheersSubscriptionID]
     static let firstRetry: TimeInterval = 60
@@ -1586,10 +1680,16 @@ nonisolated struct FriendsSubscriptionSaves {
     private(set) var saved: Set<String> = []
     private(set) var failures = 0
     private(set) var retryAfter: Date?
+    // The language the encouragement push text was last asked for (nil: not yet).
+    private(set) var language: String?
 
     // The subscriptions still to save now (none while waiting to retry).
-    mutating func pending(for account: String, now: Date = .now) -> [String] {
+    mutating func pending(for account: String, language: String? = nil, now: Date = .now) -> [String] {
         if account != self.account { self = FriendsSubscriptionSaves(); self.account = account }
+        if let language, language != self.language {
+            saved.remove(JourneyService.cheersSubscriptionID)
+            self.language = language
+        }
         if let retryAfter, now < retryAfter { return [] }
         return Self.all.filter { !saved.contains($0) }
     }

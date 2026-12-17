@@ -19,20 +19,68 @@ struct FriendsNotificationsTests {
         #expect(subscription.subscriptionID == JourneyService.cheersSubscriptionID)
         #expect(subscription.recordType == JourneyRecords.cheerType)       // not every Friends change
         let info = try #require(subscription.notificationInfo)
-        // Visible: a title, text and sound make CloudKit send a high-priority alert.
-        #expect(info.titleLocalizationKey == JourneyService.cheerPushTitleKey)
-        #expect(info.alertLocalizationKey == JourneyService.cheerPushBodyKey)
+        // Visible: a title, text and sound make CloudKit send a high-priority alert. The text is
+        // finished in Wahj's language, not keys iOS would translate in the iPhone's language.
+        #expect(info.title == JourneyService.cheerPushText.title)
+        #expect(info.alertBody == JourneyService.cheerPushText.body)
+        #expect(info.titleLocalizationKey == nil && info.alertLocalizationKey == nil)
         #expect(info.soundName == "default")
         // And it still wakes Wahj (when iOS allows) to show the detailed notification.
         #expect(info.shouldSendContentAvailable)
     }
 
     @Test func pushTextKeysAreTheCatalogStrings() {
-        // The keys CloudKit sends must be the strings Wahj ships, or iOS would show the key itself.
+        // The push text comes from these catalog strings, in Wahj's language.
         // In Arabic (the source language) the text is the key; the catalog has the English.
         #expect(JourneyService.cheerPushTitleKey == "وصلك تشجيع")
         #expect(!JourneyService.cheerPushText.title.isEmpty)
         #expect(!JourneyService.cheerPushText.body.isEmpty)
+    }
+
+    // MARK: One encouragement, one banner (Lamis/CheerAlert.swift)
+
+    @Test func theDetailedOneIsQuietWhenTheGeneralOneWasSeen() {
+        let now = Date()
+        // Woken in the background: iOS already showed the general push.
+        #expect(CheerAlert.isQuiet(appActive: false, generalShown: false, openedFromPushAt: nil, sentAt: now, now: now))
+        // The general push is still in Notification Center.
+        #expect(CheerAlert.isQuiet(appActive: true, generalShown: true, openedFromPushAt: nil, sentAt: now, now: now))
+        // Wahj was just opened by tapping the general push.
+        #expect(CheerAlert.isQuiet(appActive: true, generalShown: false,
+                                   openedFromPushAt: now.addingTimeInterval(-30), sentAt: now, now: now))
+        // Sent hours ago: its general push came then.
+        #expect(CheerAlert.isQuiet(appActive: true, generalShown: false, openedFromPushAt: nil,
+                                   sentAt: now.addingTimeInterval(-3 * 3600), now: now))
+    }
+
+    @Test func theDetailedOneAlertsWhenNothingWasShown() {
+        let now = Date()
+        // Wahj open (the general push was hidden in front) and just sent: one banner and sound.
+        #expect(!CheerAlert.isQuiet(appActive: true, generalShown: false, openedFromPushAt: nil,
+                                    sentAt: now.addingTimeInterval(-10), now: now))
+        // An old tap on a general push doesn't silence a new encouragement.
+        #expect(!CheerAlert.isQuiet(appActive: true, generalShown: false,
+                                    openedFromPushAt: now.addingTimeInterval(-3600), sentAt: now, now: now))
+    }
+
+    @Test func generalPushesGoUnlessTheEncouragementMayBeMissing() {
+        // Replaced by the detailed one.
+        #expect(CheerAlert.removesGeneral(postedDetailed: true, friendZoneFailed: false))
+        #expect(CheerAlert.removesGeneral(postedDetailed: true, friendZoneFailed: true))
+        // Nothing for this person (a journey of three: one friend encouraged the other).
+        #expect(CheerAlert.removesGeneral(postedDetailed: false, friendZoneFailed: false))
+        // A friend's records didn't load: the encouragement may be there, so the general one stays.
+        #expect(!CheerAlert.removesGeneral(postedDetailed: false, friendZoneFailed: true))
+    }
+
+    @Test func switchingTheLanguageSavesTheEncouragementPushAgain() {
+        var saves = FriendsSubscriptionSaves()
+        let now = Date()
+        let first = saves.pending(for: "me", language: "ar", now: now)
+        saves.record(saved: Set(first), attempted: first, now: now)
+        #expect(saves.pending(for: "me", language: "ar", now: now).isEmpty)
+        // Only the encouragement push carries text; the silent one isn't sent again.
+        #expect(saves.pending(for: "me", language: "en", now: now) == [JourneyService.cheersSubscriptionID])
     }
 
     @Test func bothFriendsPushesRefreshFriends() {

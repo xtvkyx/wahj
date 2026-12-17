@@ -181,7 +181,9 @@ struct HomeView: View {
                 streakDays: day.streakDays,
                 // Najima's word on today's habits left (Phase 4); only on today, when it has habits.
                 habitsLeft: isTodaySelected && !day.habits.isEmpty
-                    ? day.habits.filter { !$0.isDone }.count : nil
+                    ? day.habits.filter { !$0.isDone }.count : nil,
+                // The streak card again while a missed day can be restored (Lamis/StreakCard.swift).
+                onRestoreStreak: store.canRestoreStreak ? { store.isStreakCardRequested = true } : nil
             )
             // الإعدادات (المظهر، الحساب وتسجيل الخروج) في الزاوية المقابلة للتحية
             .overlay(alignment: .topTrailing) {
@@ -207,6 +209,7 @@ struct HomeView: View {
 
                     HabitsSection(
                         habits: day.habits,
+                        title: habitsTitle(for: day),
                         note: dayNote(for: day),
                         onToggle: toggle
                     )
@@ -222,6 +225,18 @@ struct HomeView: View {
         .padding(.top, 25)
         // The tab bar is drawn once by RootView (Lamis/RootView.swift), so it stays still between tabs.
         .padding(.bottom, 8)
+    }
+
+    // «عاداتك اليوم» only on today; another day shows its name («عادات الأحد»).
+    private func habitsTitle(for day: DailyDashboard) -> String? {
+        if isTodaySelected { return String(localized: "عاداتك اليوم") }
+        // The day id is "yyyy-MM-dd" in the device's time zone (DayKey).
+        let parts = day.id.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3,
+              let date = DayKey.calendar().date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))
+        else { return nil }
+        let weekday = date.formatted(.dateTime.weekday(.wide).locale(appLocale))
+        return String(localized: "عادات \(weekday)")
     }
 
     private func dayNote(for day: DailyDashboard) -> String? {
@@ -240,6 +255,9 @@ struct DashboardHeader: View {
     let dateText: String
     let streakDays: Int
     var habitsLeft: Int? = nil
+    // Set while a missed day can still be restored: the streak opens the streak card again
+    // (Lamis/StreakCard.swift). Otherwise the streak is only shown, as before.
+    var onRestoreStreak: (() -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -258,19 +276,13 @@ struct DashboardHeader: View {
                 .foregroundStyle(Theme.pink.opacity(0.8))
 
             HStack(alignment: .center, spacing: 10) {
-                HStack(spacing: 6) {
-                    Image(systemName: "flame.fill")
-                    Text(streakDaysText(streakDays))   // Lamis/DayCountText.swift
-                        .font(.subheadline)
-                }
-                .foregroundStyle(AppTheme.points)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 9)
-                .background(Theme.card)
-                .clipShape(Capsule())
-                .overlay {
-                    Capsule()
-                        .stroke(Theme.border, lineWidth: 1)
+                if let onRestoreStreak {
+                    Button(action: onRestoreStreak) { streakCapsule }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(byGender(male: String(localized: "تقدر ترجّع الستريك مرة وحدة في الشهر."),
+                                                    female: String(localized: "تقدرين ترجّعين الستريك مرة وحدة في الشهر.")))
+                } else {
+                    streakCapsule
                 }
 
                 Spacer(minLength: 0)
@@ -299,6 +311,30 @@ struct DashboardHeader: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var streakCapsule: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "flame.fill")
+            Text(streakDaysText(streakDays))   // Lamis/DayCountText.swift
+                .font(.subheadline)
+            // A restore is waiting: a small gold mark says the streak can be tapped.
+            if onRestoreStreak != nil {
+                Image(systemName: "arrow.counterclockwise")
+                    .font(.caption.bold())
+                    .foregroundStyle(AppTheme.gold)
+                    .accessibilityHidden(true)
+            }
+        }
+        .foregroundStyle(AppTheme.points)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 9)
+        .background(Theme.card)
+        .clipShape(Capsule())
+        .overlay {
+            Capsule()
+                .stroke(Theme.border, lineWidth: 1)
+        }
     }
 }
 

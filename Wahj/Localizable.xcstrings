@@ -21,32 +21,6 @@
         }
       }
     },
-    "انتهت رحلتك مع %@ في %@. عادتك ونقاطك باقية، والرحلة محفوظة في «رحلات سابقة»." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "انتهت رحلتك مع %1$@ في %2$@. عادتك ونقاطك باقية، والرحلة محفوظة في «رحلات سابقة»."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your journey with %1$@ in %2$@ has ended. Your habit and points stay, and the journey is saved in Past journeys."
-          }
-        }
-      }
-    },
-    "ما بقى أحد في رحلتك المشتركة فانتهت. عادتك ونقاطك باقية، والرحلة محفوظة في «رحلات سابقة»." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No one is left in your shared journey, so it has ended. Your habit and points stay, and the journey is saved in Past journeys."
-          }
-        }
-      }
-    },
     "وصلك تشجيع" : {
       "localizations" : {
         "en" : {
@@ -123,6 +97,22 @@
         }
       }
     },
+    "انتهت رحلتك مع %@ في %@. عادتك ونقاطك باقية، والرحلة محفوظة في رحلاتك السابقة." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "انتهت رحلتك مع %1$@ في %2$@. عادتك ونقاطك باقية، والرحلة محفوظة في رحلاتك السابقة."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Your journey with %1$@ in %2$@ has ended. Your habit and points stay, and the journey is saved in Past journeys."
+          }
+        }
+      }
+    },
     "بانتظار أول صديق" : {
       "localizations" : {
         "en" : {
@@ -179,6 +169,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My journeys and journey options"
+          }
+        }
+      }
+    },
+    "رحلة سابقة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Past journey"
           }
         }
       }
@@ -913,6 +913,16 @@
         }
       }
     },
+    "تقدرين ترجّعين الستريك مرة وحدة في الشهر." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "You can restore your streak once a month."
+          }
+        }
+      }
+    },
     "تقدرين تعدلين إنجاز اليوم بس" : {
       "localizations" : {
         "en" : {
@@ -1139,6 +1149,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Light, dark, or match your iPhone"
+          }
+        }
+      }
+    },
+    "فاتك يوم، وكل يوم جديد فرصة تضوي فيها." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "You missed a day. Every new day is another chance to shine."
+          }
+        }
+      }
+    },
+    "فاتك يوم، وكل يوم جديد فرصة تضوين فيها." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "You missed a day. Every new day is another chance to shine."
           }
         }
       }
@@ -3176,6 +3206,26 @@
         }
       }
     },
+    "الرحلة فيها %@ أشخاص، وهذا أقصى عدد للرحلة." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "This journey has %@ people, the most a journey can have."
+          }
+        }
+      }
+    },
+    "الرحلة ما فيها مكان" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "This journey is full"
+          }
+        }
+      }
+    },
     "الرمز ٢٠ حرف ورقم." : {
       "localizations" : {
         "en" : {
@@ -3708,6 +3758,26 @@
         }
       }
     },
+    "ترجّع الستريك؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Restore your streak?"
+          }
+        }
+      }
+    },
+    "ترجّعين الستريك؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Restore your streak?"
+          }
+        }
+      }
+    },
     "تسجيل الخروج" : {
       "localizations" : {
         "en" : {
@@ -3892,6 +3962,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You can start another habit with another friend.\nEach journey has its own habit, days and points."
+          }
+        }
+      }
+    },
+    "تقدر ترجّع الستريك مرة وحدة في الشهر." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "You can restore your streak once a month."
           }
         }
       }
@@ -4442,6 +4522,26 @@
         }
       }
     },
+    "رجّع الستريك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Restore your streak"
+          }
+        }
+      }
+    },
+    "رجّعي الستريك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Restore your streak"
+          }
+        }
+      }
+    },
     "رجوع" : {
       "localizations" : {
         "en" : {
@@ -4850,6 +4950,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Nature"
+          }
+        }
+      }
+    },
+    "عادات %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%@’s Habits"
           }
         }
       }
@@ -5452,6 +5562,16 @@
         }
       }
     },
+    "ما بقى أحد في رحلتك المشتركة فانتهت. عادتك ونقاطك باقية، والرحلة محفوظة في رحلاتك السابقة." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "No one is left in your shared journey, so it has ended. Your habit and points stay, and the journey is saved in Past journeys."
+          }
+        }
+      }
+    },
     "ما تقدر تنجز عادات يوم ما جاء" : {
       "localizations" : {
         "en" : {
@@ -5871,6 +5991,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Mo"
+          }
+        }
+      }
+    },
+    "نجمتك باقية هنا" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Your star is still here."
           }
         }
       }

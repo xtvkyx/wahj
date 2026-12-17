@@ -82,6 +82,21 @@ struct StreakCardTests {
         #expect(store.habits[0].journeyStartDate == nil)
     }
 
+    // Home's streak reopens the same card after "Continue" even when this month's restore is used:
+    // the card then shows that it was used, without the restore.
+    @Test func homeReopensTheCardAfterContinueEvenWithoutARestoreLeft() throws {
+        let (store, defaults, name) = store([habit("Read")]); defer { UserDefaults().removePersistentDomain(forName: name) }
+        defaults.set(Date.now, forKey: "lastStreakSaverDate")      // used earlier this month
+        store.showNextMissed()
+        try #require(store.missedSummary != nil)
+        store.continueAfterMiss()
+
+        #expect(store.streakRestoreDay == daysAgo(1))               // Home's streak can reopen it
+        #expect(!store.canRestoreStreak)                            // and it shows the restriction
+        store.isStreakCardRequested = true                          // tapping the streak
+        #expect(store.isStreakCardRequested)
+    }
+
     @Test func noRestoreOfferedOnceThisMonthsChanceIsUsed() {
         let (store, defaults, name) = store([habit("Read")]); defer { UserDefaults().removePersistentDomain(forName: name) }
         defaults.set(Date.now, forKey: "lastStreakSaverDate")

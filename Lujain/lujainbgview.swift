@@ -182,8 +182,9 @@ struct HomeView: View {
                 // Najima's word on today's habits left (Phase 4); only on today, when it has habits.
                 habitsLeft: isTodaySelected && !day.habits.isEmpty
                     ? day.habits.filter { !$0.isDone }.count : nil,
-                // The streak card again while a missed day can be restored (Lamis/StreakCard.swift).
-                onRestoreStreak: store.canRestoreStreak ? { store.isStreakCardRequested = true } : nil
+                // The same streak card again after a missed day (Lamis/StreakCard.swift); it shows the
+                // restore, or that this month's was used, as when it first appeared.
+                onRestoreStreak: store.streakRestoreDay != nil ? { store.isStreakCardRequested = true } : nil
             )
             // الإعدادات (المظهر، الحساب وتسجيل الخروج) في الزاوية المقابلة للتحية
             .overlay(alignment: .topTrailing) {

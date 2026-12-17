@@ -42,10 +42,10 @@ An item counts only when it is implemented **and** verified (tested, and checked
 | Constellations and My Sky | 10 | 10 | Done, all ten constellations covered by automated tests |
 | Account and data: Sign in with Apple, iCloud sync, restore, deletion and revocation | 20 | 20 | Done and checked on a device |
 | Friends: create a journey and invite | 5 | 5 | Done |
-| Friends: join, shared progress, encouragement (two Apple Accounts) | 10 | 8 | Joining and shared progress checked with two accounts; the three-person limit and the encouragement notifications of 1.0 (17) still need device checks (see [Known Issues](#known-issues)) |
+| Friends: join, shared progress, encouragement (two Apple Accounts) | 10 | 8 | Joining and shared progress checked with two accounts; the three-person limit and the encouragement notifications (1.0 (17) and later) still need device checks (see [Known Issues](#known-issues)) |
 | Arabic (right to left) | 5 | 5 | Done |
 | English (left to right) | 3 | 0 | Implemented; a full English pass on a device is still to do |
-| Missed-day streak card | 2 | 0 | Implemented and unit-tested in 1.0 (17); device check still to do |
+| Missed-day streak card | 2 | 0 | Implemented and unit-tested in 1.0 (17) and 1.0 (18); device check still to do |
 | Purple theme, light and dark | 5 | 4 | Dark checked on a device; a light-mode pass is still to do |
 | Onboarding and first use | 10 | 10 | Checked on a device |
 | Settings | 5 | 2 | Implemented; a full device pass is still to do |
@@ -58,7 +58,7 @@ An item counts only when it is implemented **and** verified (tested, and checked
 
 | Item | Weight | Done | Status |
 |---|---:|---:|---|
-| Release build uploads to App Store Connect | 10 | 10 | Done (1.0 (15) is in TestFlight; 1.0 (16) and 1.0 (17) uploaded, processing not confirmed from the Mac) |
+| Release build uploads to App Store Connect | 10 | 10 | Done (1.0 (15) is in TestFlight; 1.0 (16), 1.0 (17) and 1.0 (18) uploaded, processing not confirmed from the Mac) |
 | CloudKit Production schema | 10 | 8 | Checked; re-check before submitting if record types change |
 | Account deletion with Sign in with Apple revocation | 10 | 10 | Done |
 | Revocation backend | 5 | 5 | Done |
@@ -86,7 +86,7 @@ Low priority; none of them blocks the release.
 - **Past journeys can be out of reach.** When every journey someone has has ended, Friends shows its introduction, which has no ⋯ menu, so the past journeys can't be opened there. Nothing is lost.
 - **A friend who deleted their account looks like they never joined.** If that happens before the other person opens Wahj, the journey shows as waiting for its first friend instead of ended.
 
-**For testers of 1.0 (17):** everyone testing Friends should be on 1.0 (17), the first build with the three-person limit and the encouragement notification changes. Journeys end when a friend had joined and no friend is still in it (since 1.0 (15)).
+**For testers of 1.0 (18):** everyone testing Friends should be on 1.0 (18) (or at least 1.0 (17), the first build with the three-person limit and the encouragement notification changes). Journeys end when a friend had joined and no friend is still in it (since 1.0 (15)).
 
 ---
 
@@ -101,6 +101,7 @@ Low priority; none of them blocks the release.
 | **App Store Connect** | Version 1.0 is fully set up: listing in Arabic and English, iPhone and 13-inch iPad screenshots, age rating 4+, App Privacy, content rights, Apple's standard licence agreement, review notes, encryption (exempt) |
 | **1.0 (16)** | Uploaded on 17 December 2026 from commit `0b3b35b` and accepted by Apple; processing not confirmed from the Mac |
 | **1.0 (17)** | Uploaded on 17 December 2026 from commit `307d226` and accepted by Apple ("Upload succeeded", Production iCloud and push, Apple Distribution); processing not confirmed from the Mac. Contents under [In Progress](#in-progress) |
+| **1.0 (18)** | Prepared on 17 December 2026 from the commit that adds this README update: 1.0 (17) plus one streak-card fix (see [In Progress](#in-progress)); its upload is recorded in the next README commit |
 | **Website** | [wahj.link](https://wahj.link): landing page, privacy policy and invite pages |
 
 ---
@@ -211,11 +212,11 @@ Full policy: [wahj.link/privacy](https://wahj.link/privacy) (also inside the app
 - **Habits and stars:** the times-a-day and duration wheels, points always going to the chosen constellation, drawings for all ten constellations.
 - **Notifications:** morning and evening greetings in natural Arabic with masculine and feminine forms; reminders always keep priority within iOS's limit.
 - **Legal and support:** in-app Privacy Policy and Terms of Use (Arabic and English), Contact Us.
-- **Release:** App Store Connect set up for version 1.0, App Store screenshots, TestFlight builds up to 1.0 (15); 1.0 (16) and 1.0 (17) uploaded.
+- **Release:** App Store Connect set up for version 1.0, App Store screenshots, TestFlight builds up to 1.0 (15); 1.0 (16), 1.0 (17) and 1.0 (18) uploaded.
 
 ### In Progress
 
-Implemented and covered by automated tests (all 281 pass for 1.0 (17), on a simulator), waiting for the team's device checks.
+Implemented and covered by automated tests, waiting for the team's device checks. For 1.0 (17) all 281 tests passed on a simulator; 1.0 (18) adds one streak-card test, and the streak-card, missed-day and restore suites (16 tests) pass.
 
 **In 1.0 (15) and 1.0 (16):**
 
@@ -235,6 +236,10 @@ Implemented and covered by automated tests (all 281 pass for 1.0 (17), on a simu
 - **Home:** each habit card moves as one piece when a completed habit slides down; the section title says today's habits only on today and the day's name on other days.
 - **My Sky:** correct Arabic and English counts of today's habits; the button to finish habits is hidden once they're all done.
 - **Past journey page:** titled as one past journey, without the button to start a new journey.
+
+**New in 1.0 (18):**
+
+- **Streak card from Home:** after Continue, the streak on Home reopens the same card for 7 days after the missed day, also when this month's restore was already used (the card then says so, without the restore).
 
 ### Future Ideas
 

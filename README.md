@@ -101,7 +101,7 @@ Low priority; none of them blocks the release.
 | **App Store Connect** | Version 1.0 is fully set up: listing in Arabic and English, iPhone and 13-inch iPad screenshots, age rating 4+, App Privacy, content rights, Apple's standard licence agreement, review notes, encryption (exempt) |
 | **1.0 (16)** | Uploaded on 17 December 2026 from commit `0b3b35b` and accepted by Apple; processing not confirmed from the Mac |
 | **1.0 (17)** | Uploaded on 17 December 2026 from commit `307d226` and accepted by Apple ("Upload succeeded", Production iCloud and push, Apple Distribution); processing not confirmed from the Mac. Contents under [In Progress](#in-progress) |
-| **1.0 (18)** | Prepared on 17 December 2026 from the commit that adds this README update: 1.0 (17) plus one streak-card fix (see [In Progress](#in-progress)); its upload is recorded in the next README commit |
+| **1.0 (18)** | Uploaded on 17 December 2026 from commit `f1f55fc` and accepted by Apple ("Upload succeeded", Production iCloud and push, Apple Distribution); processing not confirmed from the Mac. 1.0 (17) plus one streak-card fix (see [In Progress](#in-progress)) |
 | **Website** | [wahj.link](https://wahj.link): landing page, privacy policy and invite pages |
 
 ---

@@ -1,6 +1,62 @@
 {
   "sourceLanguage" : "ar",
   "strings" : {
+    "أحد أصدقائك في وهج يشجعك. كملوا نجمتكم سوا!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A friend in Wahj is cheering you on. Keep lighting your star together!"
+          }
+        }
+      }
+    },
+    "انتهت الرحلة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journey ended"
+          }
+        }
+      }
+    },
+    "انتهت رحلتك مع %@ في %@. عادتك ونقاطك باقية، والرحلة محفوظة في «رحلات سابقة»." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "انتهت رحلتك مع %1$@ في %2$@. عادتك ونقاطك باقية، والرحلة محفوظة في «رحلات سابقة»."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your journey with %1$@ in %2$@ has ended. Your habit and points stay, and the journey is saved in Past journeys."
+          }
+        }
+      }
+    },
+    "ما بقى أحد في رحلتك المشتركة فانتهت. عادتك ونقاطك باقية، والرحلة محفوظة في «رحلات سابقة»." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No one is left in your shared journey, so it has ended. Your habit and points stay, and the journey is saved in Past journeys."
+          }
+        }
+      }
+    },
+    "وصلك تشجيع" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A friend cheered you on"
+          }
+        }
+      }
+    },
     "%@ · %@ / ١٠٠ نقطة" : {
       "localizations" : {
         "ar" : {

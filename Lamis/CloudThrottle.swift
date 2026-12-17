@@ -75,6 +75,6 @@ nonisolated struct CloudThrottle {
     // Only pushes from the Friends subscription need a Friends refresh; SwiftData's own
     // pushes (personal sync) are handled by SwiftData.
     static func isFriendsPush(subscriptionID: String?) -> Bool {
-        subscriptionID == JourneyService.friendsSubscriptionID
+        subscriptionID == JourneyService.friendsSubscriptionID || subscriptionID == JourneyService.cheersSubscriptionID
     }
 }

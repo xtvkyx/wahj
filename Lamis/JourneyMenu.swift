@@ -27,6 +27,13 @@ enum JourneyMenu {
         all.filter { $0.id != openID && !hasFriends($0, me: me) }
     }
 
+    // The journey on screen ended (it moved from the active ones to the past ones): Friends keeps
+    // showing it, read-only, instead of switching to another journey (Mays/FriendsTab.swift).
+    static func endedWhileOpen(shown: String?, active: [JourneyState], past: [JourneyState]) -> JourneyState? {
+        guard let shown, !active.contains(where: { $0.id == shown }) else { return nil }
+        return past.first { $0.id == shown }
+    }
+
     // "Water · only you" when no friend has joined yet (or every friend left).
     static func title(of state: JourneyState, me: String?) -> String {
         let friends = state.members.filter { $0.id != me && $0.active }

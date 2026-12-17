@@ -315,6 +315,17 @@ final class JourneyService {
     @ObservationIgnored static weak var active: JourneyService?
     // The silent-push subscription for friends' changes (see AppDelegate).
     nonisolated static let friendsSubscriptionID = "wahj-friends-changes"
+    // A visible push for encouragement (see subscribeToFriendsChanges).
+    nonisolated static let cheersSubscriptionID = "wahj-cheers"
+    // The visible encouragement push's text. CloudKit sends the keys and iOS shows them from Wahj's
+    // strings, so it works while Wahj is closed. Who sent it and for which habit only Wahj knows
+    // after fetching, so the push says it in general and Wahj replaces it with the detailed one.
+    nonisolated static let cheerPushTitleKey = "وصلك تشجيع"
+    nonisolated static let cheerPushBodyKey = "أحد أصدقائك في وهج يشجعك. كملوا نجمتكم سوا!"
+    // Keeps the two keys in the string catalog (they're used by CloudKit, not shown by code).
+    static var cheerPushText: (title: String, body: String) {
+        (String(localized: "وصلك تشجيع"), String(localized: "أحد أصدقائك في وهج يشجعك. كملوا نجمتكم سوا!"))
+    }
 
     @ObservationIgnored private weak var store: HabitStore?
     @ObservationIgnored fileprivate var mine: [String: MemberZone] = [:]               // journeyId -> my zone
@@ -487,10 +498,17 @@ final class JourneyService {
         }
     }
 
-    // A refresh the caller can wait for (an iCloud push in the background).
+    // A refresh the caller can wait for (an iCloud push in the background). It used to call the
+    // spaced refresh: within a few seconds of the last one that only scheduled a later refresh and
+    // returned at once, so iOS could suspend Wahj before the new encouragement was fetched. Now it
+    // runs right away (iCloud's own wait still applies), and also waits for a refresh queued
+    // behind one already running, which might have started before the friend's change arrived.
     func refreshNow() async {
-        refresh()
-        await refreshTask?.value
+        refresh(userInitiated: true)
+        for _ in 0..<2 {
+            guard let task = refreshTask else { break }
+            await task.value
+        }
     }
 
     private func load(generation: Int) async {
@@ -701,15 +719,43 @@ final class JourneyService {
     // leaves it like «مغادرة الرحلة» (my member record inactive, my habit unlinked and kept as a
     // personal habit). Points, completions and every member's records stay as they are.
     private func endJourney(_ journeyId: String) async {
+        // Who was in it and the habit, read before it moves to «رحلات سابقة».
+        let habit = state(for: journeyId)?.journey.habitTitle ?? ""
+        let names = (friends[journeyId] ?? [:]).filter { $0.key != accountID }
+            .compactMap { $0.value.member?.displayName }.sorted()
         if let invites = try? await activeInvites(for: journeyId) {
             for invite in invites { try? await revokeInvite(invite.code) }
         }
         do {
             try await leave(journeyId)
             journeyTrace("journey ended (no friend left): \(journeyId)")
+            await notifyJourneyEnded(journeyId, habit: habit, friends: names)
         } catch {
             journeyTrace("ending journey failed: \(Self.describe(error))")
         }
+    }
+
+    // Tells the person that the journey ended (until build 15 the friend just disappeared from the
+    // page). A local notification, shown when Wahj notices the ending: on opening, while open, or
+    // in the background when iCloud's silent push wakes Wahj. Once per journey.
+    private func notifyJourneyEnded(_ journeyId: String, habit: String, friends: [String]) async {
+        let center = UNUserNotificationCenter.current()
+        guard await center.notificationSettings().authorizationStatus != .notDetermined else { return }
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "انتهت الرحلة")
+        content.body = Self.journeyEndedText(habit: habit, friends: friends)
+        content.sound = .default
+        content.threadIdentifier = "wahj.cheers"
+        try? await center.add(UNNotificationRequest(identifier: "wahj.ended.\(journeyId)", content: content, trigger: nil))
+    }
+
+    static func journeyEndedText(habit: String, friends: [String]) -> String {
+        // A comma, not «و» glued to the next name (Latin names read badly that way).
+        let with = friends.joined(separator: appUsesArabic ? "، " : ", ")
+        if with.isEmpty || habit.isEmpty {
+            return String(localized: "ما بقى أحد في رحلتك المشتركة فانتهت. عادتك ونقاطك باقية، والرحلة محفوظة في «رحلات سابقة».")
+        }
+        return String(localized: "انتهت رحلتك مع \(with) في \(habit). عادتك ونقاطك باقية، والرحلة محفوظة في «رحلات سابقة».")
     }
 
     // MARK: Directory of members
@@ -1268,7 +1314,7 @@ final class JourneyService {
         if !joined.isEmpty {
             _ = try await sharedDB.modifyRecordZones(saving: [], deleting: joined.map(\.zoneID))
         }
-        _ = try? await sharedDB.modifySubscriptions(saving: [], deleting: [Self.friendsSubscriptionID])
+        _ = try? await sharedDB.modifySubscriptions(saving: [], deleting: [Self.friendsSubscriptionID, Self.cheersSubscriptionID])
         for key in ["journeys.opened.", "journeys.cheersSeen.", "journeys.subscribed.", "journeys.pendingDeletions.",
                     "journeys.invitesCleared."] {
             UserDefaults.standard.removeObject(forKey: key + me)
@@ -1323,7 +1369,17 @@ final class JourneyService {
             let request = UNNotificationRequest(identifier: "wahj.cheer.\(cheer.id)", content: content, trigger: nil)
             try? await center.add(request)
         }
+        // The general visible push for the same encouragement goes, so it shows once, in detail.
+        let general = await center.deliveredNotifications()
+            .filter { Self.isCheersPush($0.request.content.userInfo) }
+            .map(\.request.identifier)
+        if !general.isEmpty { center.removeDeliveredNotifications(withIdentifiers: general) }
         journeyTrace("cheers: \(fresh.count) new")
+    }
+
+    // A visible encouragement push from iCloud (cheersSubscription).
+    nonisolated static func isCheersPush(_ userInfo: [AnyHashable: Any]) -> Bool {
+        CKNotification(fromRemoteNotificationDictionary: userInfo)?.subscriptionID == cheersSubscriptionID
     }
 
     // Encouragement sent to the user that wasn't shown yet; marks everything as seen.
@@ -1357,6 +1413,13 @@ final class JourneyService {
     // Production database had no subscription (e.g. set by an Xcode build that used the
     // Development environment, then updated to TestFlight), so no push was ever sent and
     // encouragement only showed when Wahj was opened. Saving the same ID again replaces it.
+    //
+    // Encouragement also has its own VISIBLE push (build 16). The silent push above only wakes Wahj
+    // when iOS allows it: not after Wahj was swiped away, not with Background App Refresh off, and
+    // throttled at any time, so encouragement often appeared only when Wahj was opened. A visible
+    // push is shown by iOS whatever Wahj's state. The shared database only allows database
+    // subscriptions; limited to the Cheer record type, it fires only for encouragement records
+    // (no schema change: Cheer already exists).
     private func subscribeToFriendsChanges() async {
         guard let me = accountID, subscribedAccount != me else { return }
         let subscription = CKDatabaseSubscription(subscriptionID: Self.friendsSubscriptionID)
@@ -1364,12 +1427,27 @@ final class JourneyService {
         info.shouldSendContentAvailable = true
         subscription.notificationInfo = info
         do {
-            _ = try await sharedDB.modifySubscriptions(saving: [subscription], deleting: [])
+            _ = try await sharedDB.modifySubscriptions(saving: [subscription, Self.cheersSubscription()], deleting: [])
             subscribedAccount = me
             journeyTrace("subscribed to friends changes")
         } catch {
             journeyTrace("subscribe failed: \(Self.describe(error))")
         }
+    }
+
+    // The visible encouragement push: title and text from Wahj's strings, the default sound, and
+    // content-available too, so Wahj (when iOS lets it run) fetches and replaces it with the
+    // detailed one (who, which habit) in deliverCheers.
+    static func cheersSubscription() -> CKDatabaseSubscription {
+        let subscription = CKDatabaseSubscription(subscriptionID: cheersSubscriptionID)
+        subscription.recordType = JourneyRecords.cheerType
+        let info = CKSubscription.NotificationInfo()
+        info.titleLocalizationKey = cheerPushTitleKey
+        info.alertLocalizationKey = cheerPushBodyKey
+        info.soundName = "default"
+        info.shouldSendContentAvailable = true
+        subscription.notificationInfo = info
+        return subscription
     }
 
     // MARK: Parsing

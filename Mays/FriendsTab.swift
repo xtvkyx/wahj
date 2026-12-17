@@ -20,20 +20,40 @@ struct FriendsTab: View {
     // الرحلة المعروضة لو عندك أكثر من رحلة
     @State private var selectedJourneyID: String?
 
+    // The journey on screen. When it ends while open (the last friend left), it stays on screen as
+    // a past journey: it used to vanish and the page silently switched to another journey (often one
+    // still waiting for its first friend), so a friend leaving looked like an empty journey.
+    @State private var shownJourneyID: String?
+
     private var currentState: JourneyState? {
         if let selectedJourneyID, let state = service.state(for: selectedJourneyID) { return state }
         return service.states.first
     }
 
+    private var endedWhileOpen: JourneyState? {
+        JourneyMenu.endedWhileOpen(shown: shownJourneyID, active: service.states, past: service.pastStates)
+    }
+
     var body: some View {
         NavigationStack(path: $path) {
             Group {
-                if let currentState {
+                if let endedWhileOpen {
+                    FriendsListView(
+                        state: endedWhileOpen,
+                        allStates: [],
+                        selectedTab: $selectedTab,
+                        isPast: true,
+                        onClose: {
+                            selectedJourneyID = nil
+                            shownJourneyID = service.states.first?.id
+                        }
+                    )
+                } else if let currentState {
                     FriendsListView(
                         state: currentState,
                         allStates: service.states,
                         selectedTab: $selectedTab,
-                        onSelectJourney: { selectedJourneyID = $0 },
+                        onSelectJourney: { selectedJourneyID = $0; shownJourneyID = $0 },
                         onStartNew: { path.append(.chooseHabit) }
                     )
                 } else if (service.accountID != nil && !service.hasLoadedJourneys)
@@ -64,6 +84,10 @@ struct FriendsTab: View {
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
+            // Remembers the journey on screen, except while an ended one is kept open.
+            .onChange(of: currentState?.id, initial: true) { _, id in
+                if endedWhileOpen == nil, let id { shownJourneyID = id }
+            }
             .navigationDestination(for: FriendsRoute.self) { route in
                 switch route {
                 case .chooseHabit:

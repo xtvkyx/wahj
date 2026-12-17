@@ -24,6 +24,8 @@ struct FriendsListView: View {
     @State private var errorMessage: String?
     // Read-only: an ended journey opened from «رحلات سابقة».
     var isPast = false
+    // Closing a past journey shown in the tab itself (it ended while open); a sheet just closes.
+    var onClose: (() -> Void)? = nil
     @State private var pastJourney: JourneyState?
     @Environment(\.dismiss) private var dismiss
 
@@ -135,7 +137,7 @@ struct FriendsListView: View {
                 .foregroundStyle(AppTheme.text)
             Spacer()
             if isPast {
-                Button { dismiss() } label: {
+                Button { if let onClose { onClose() } else { dismiss() } } label: {
                     Image(systemName: "xmark")
                         .font(.headline)
                         .foregroundStyle(AppTheme.accent)

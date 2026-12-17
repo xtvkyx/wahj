@@ -935,7 +935,10 @@ final class ReminderPresenter: NSObject, UNUserNotificationCenterDelegate {
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        [.banner, .sound, .list]
+        // Encouragement's general visible push while Wahj is open: Wahj fetches it now and shows
+        // the detailed notification (who, which habit) instead, so it isn't shown twice.
+        if JourneyService.isCheersPush(notification.request.content.userInfo) { return [] }
+        return [.banner, .sound, .list]
     }
 }
 

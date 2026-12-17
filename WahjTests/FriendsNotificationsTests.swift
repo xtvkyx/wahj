@@ -57,6 +57,115 @@ struct FriendsNotificationsTests {
         #expect(!JourneyService.journeyEndedText(habit: "", friends: []).isEmpty)
     }
 
+    // MARK: Saving the subscriptions (each result checked, failed ones retried)
+
+    @Test func theSilentFriendsPushIsUnchanged() throws {
+        let subscription = JourneyService.friendsSubscription()
+        #expect(subscription.subscriptionID == JourneyService.friendsSubscriptionID)
+        #expect(subscription.recordType == nil)                              // every Friends change
+        let info = try #require(subscription.notificationInfo)
+        #expect(info.shouldSendContentAvailable)
+        #expect(info.alertLocalizationKey == nil && info.titleLocalizationKey == nil && info.soundName == nil)
+        #expect(JourneyService.subscription(id: JourneyService.cheersSubscriptionID).recordType == JourneyRecords.cheerType)
+    }
+
+    @Test func bothSubscriptionsAreSavedFirstThenNotAgain() {
+        var saves = FriendsSubscriptionSaves()
+        let now = Date()
+        let first = saves.pending(for: "me", now: now)
+        #expect(first == FriendsSubscriptionSaves.all)
+        saves.record(saved: Set(first), attempted: first, now: now)
+        #expect(saves.retryAfter == nil)
+        #expect(saves.pending(for: "me", now: now.addingTimeInterval(3600)).isEmpty)   // never re-sent
+    }
+
+    @Test func aRejectedEncouragementSubscriptionIsRetriedAloneLater() {
+        var saves = FriendsSubscriptionSaves()
+        let now = Date()
+        let first = saves.pending(for: "me", now: now)
+        // iCloud saved the silent one and rejected the encouragement one.
+        saves.record(saved: [JourneyService.friendsSubscriptionID], attempted: first, now: now)
+        #expect(saves.saved == [JourneyService.friendsSubscriptionID])
+        #expect(saves.pending(for: "me", now: now.addingTimeInterval(30)).isEmpty)      // waits first
+        #expect(saves.pending(for: "me", now: now.addingTimeInterval(61)) == [JourneyService.cheersSubscriptionID])
+    }
+
+    @Test func retriesWaitLongerEachTimeUpToHalfAnHour() {
+        var saves = FriendsSubscriptionSaves()
+        var now = Date()
+        var waits: [TimeInterval] = []
+        for _ in 0..<8 {
+            let pending = saves.pending(for: "me", now: now)
+            #expect(!pending.isEmpty)
+            saves.record(saved: [], attempted: pending, now: now)
+            let wait = saves.retryAfter!.timeIntervalSince(now)
+            waits.append(wait)
+            now = saves.retryAfter!.addingTimeInterval(1)
+        }
+        #expect(waits == [60, 120, 240, 480, 960, 1800, 1800, 1800])
+    }
+
+    @Test func iCloudsOwnWaitIsRespected() {
+        var saves = FriendsSubscriptionSaves()
+        let now = Date()
+        let pending = saves.pending(for: "me", now: now)
+        saves.record(saved: [], attempted: pending, now: now, serverWait: 300)     // HTTP 429: 5 minutes
+        #expect(saves.retryAfter == now.addingTimeInterval(300))
+    }
+
+    @Test func aSuccessfulRetryClearsTheWait() {
+        var saves = FriendsSubscriptionSaves()
+        let now = Date()
+        saves.record(saved: [JourneyService.friendsSubscriptionID], attempted: saves.pending(for: "me", now: now), now: now)
+        let later = now.addingTimeInterval(120)
+        let retry = saves.pending(for: "me", now: later)
+        saves.record(saved: Set(retry), attempted: retry, now: later)
+        #expect(saves.failures == 0 && saves.retryAfter == nil)
+        #expect(saves.pending(for: "me", now: later.addingTimeInterval(3600)).isEmpty)
+    }
+
+    @Test func anotherICloudAccountStartsOver() {
+        var saves = FriendsSubscriptionSaves()
+        let now = Date()
+        let first = saves.pending(for: "me", now: now)
+        saves.record(saved: Set(first), attempted: first, now: now)
+        #expect(saves.pending(for: "someone-else", now: now) == FriendsSubscriptionSaves.all)
+    }
+
+    // MARK: Journey-ending notification wording
+
+    private func endedJourney(_ id: String, habit: String, friends: [String]) -> JourneyState {
+        JourneyState(
+            journey: SharedJourney(id: id, habitTitle: habit, habitIcon: "drop", habitDays: Array(0...6),
+                                   constellationIndex: 0, createdBy: "me", createdAt: nil),
+            members: [JourneyMember(id: "me", displayName: "Lamis", role: "owner", streak: 0, active: false, joinedAt: nil)]
+                + friends.map { JourneyMember(id: $0, displayName: $0, role: "member", streak: 0, active: false, joinedAt: nil) },
+            completions: [])
+    }
+
+    @Test func endingDetailsComeFromThePastJourney() {
+        // When the notification is written, the journey is already among the past ones.
+        let past = endedJourney("J1", habit: "Gym", friends: ["Lolo"])
+        let details = JourneyService.endingDetails(of: "J1", active: [], past: [past], me: "me")
+        #expect(details.habit == "Gym")
+        #expect(details.friends == ["Lolo"])                                    // not the person themself
+        let text = JourneyService.journeyEndedText(habit: details.habit, friends: details.friends)
+        #expect(text.contains("Gym") && text.contains("Lolo"))
+    }
+
+    @Test func endingDetailsAlsoFoundWhileStillActive() {
+        let active = endedJourney("J1", habit: "Read", friends: ["Ghaida"])
+        #expect(JourneyService.endingDetails(of: "J1", active: [active], past: [], me: "me").habit == "Read")
+    }
+
+    @Test func unknownJourneyFallsBackToTheGeneralWording() {
+        let details = JourneyService.endingDetails(of: "Gone", active: [], past: [], me: "me")
+        #expect(details.habit.isEmpty && details.friends.isEmpty)
+        let general = JourneyService.journeyEndedText(habit: details.habit, friends: details.friends)
+        #expect(general == JourneyService.journeyEndedText(habit: "", friends: []))
+        #expect(!general.isEmpty)
+    }
+
     // MARK: Friends page
 
     private func journey(_ id: String) -> JourneyState {

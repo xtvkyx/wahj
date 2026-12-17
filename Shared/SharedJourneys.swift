@@ -343,8 +343,10 @@ final class JourneyService {
     @ObservationIgnored private var linkRetryAfter: [String: Date] = [:]
     // Journeys created or joined on this device just now (journeyId -> when), see load().
     @ObservationIgnored private var justSaved: [String: Date] = [:]
-    // The account whose push subscription was saved in this app session (see subscribeToFriendsChanges).
-    @ObservationIgnored private var subscribedAccount: String?
+    // Which push subscriptions iCloud confirmed saving in this app session, and when a failed one
+    // is tried again (see subscribeToFriendsChanges and FriendsSubscriptionSaves).
+    @ObservationIgnored private var subscriptionSaves = FriendsSubscriptionSaves()
+    @ObservationIgnored private var isSavingSubscriptions = false
     // Habit taps made before the journeys were known (the app opens before the iCloud check and
     // the first fetch end). Dropping them lost today's shared completion; they're sent after the fetch.
     @ObservationIgnored private var earlyCompletions: [(habit: Habit, day: String, done: Bool)] = []
@@ -580,6 +582,9 @@ final class JourneyService {
             journeyTrace("refresh:\(joined.count) journeys, \(friendsNow.values.map(\.count).reduce(0, +)) friend zones")
             await reconcile()
             throttle.refreshed()
+            // A push subscription that iCloud didn't confirm is tried again here, once its wait is over.
+            // Only for this session: account deletion (or another account) ends it during a refresh.
+            if !throttle.isBlocked() { Task { guard generation == self.generation else { return }; await subscribeToFriendsChanges() } }
         } catch {
             throttle.refreshed()
             journeyTrace("refresh failed: \(Self.describe(error))")
@@ -719,10 +724,10 @@ final class JourneyService {
     // leaves it like «مغادرة الرحلة» (my member record inactive, my habit unlinked and kept as a
     // personal habit). Points, completions and every member's records stay as they are.
     private func endJourney(_ journeyId: String) async {
-        // Who was in it and the habit, read before it moves to «رحلات سابقة».
-        let habit = state(for: journeyId)?.journey.habitTitle ?? ""
-        let names = (friends[journeyId] ?? [:]).filter { $0.key != accountID }
-            .compactMap { $0.value.member?.displayName }.sorted()
+        // Who was in it and the habit. publish() has already moved the journey to «رحلات سابقة»
+        // when this runs, so it's read from there (it used to be looked up among the active ones
+        // only, and the notification fell back to the general wording).
+        let (habit, names) = Self.endingDetails(of: journeyId, active: states, past: pastStates, me: accountID)
         if let invites = try? await activeInvites(for: journeyId) {
             for invite in invites { try? await revokeInvite(invite.code) }
         }
@@ -747,6 +752,17 @@ final class JourneyService {
         content.sound = .default
         content.threadIdentifier = "wahj.cheers"
         try? await center.add(UNNotificationRequest(identifier: "wahj.ended.\(journeyId)", content: content, trigger: nil))
+    }
+
+    // The habit and the friends' names of a journey that is ending, from wherever it is now (active
+    // or already past). Empty when the journey isn't known, so the text falls back to the general one.
+    static func endingDetails(of journeyId: String, active: [JourneyState], past: [JourneyState],
+                              me: String?) -> (habit: String, friends: [String]) {
+        guard let state = active.first(where: { $0.id == journeyId }) ?? past.first(where: { $0.id == journeyId }) else {
+            return ("", [])
+        }
+        let names = state.members.filter { $0.id != me }.map(\.displayName).filter { !$0.isEmpty }.sorted()
+        return (state.journey.habitTitle, names)
     }
 
     static func journeyEndedText(habit: String, friends: [String]) -> String {
@@ -1315,6 +1331,7 @@ final class JourneyService {
             _ = try await sharedDB.modifyRecordZones(saving: [], deleting: joined.map(\.zoneID))
         }
         _ = try? await sharedDB.modifySubscriptions(saving: [], deleting: [Self.friendsSubscriptionID, Self.cheersSubscriptionID])
+        subscriptionSaves = FriendsSubscriptionSaves()
         for key in ["journeys.opened.", "journeys.cheersSeen.", "journeys.subscribed.", "journeys.pendingDeletions.",
                     "journeys.invitesCleared."] {
             UserDefaults.standard.removeObject(forKey: key + me)
@@ -1420,19 +1437,55 @@ final class JourneyService {
     // push is shown by iOS whatever Wahj's state. The shared database only allows database
     // subscriptions; limited to the Cheer record type, it fires only for encouragement records
     // (no schema change: Cheer already exists).
+    //
+    // Each subscription's own result is checked (build 16): the request only throws when it fails as
+    // a whole, so a rejected encouragement subscription used to be counted as saved, with no retry
+    // until the next launch. Now only subscriptions iCloud confirmed are remembered; the others are
+    // tried again after a growing wait (FriendsSubscriptionSaves), from the regular refreshes.
     private func subscribeToFriendsChanges() async {
-        guard let me = accountID, subscribedAccount != me else { return }
-        let subscription = CKDatabaseSubscription(subscriptionID: Self.friendsSubscriptionID)
+        guard let me = accountID, !isSavingSubscriptions else { return }
+        let pending = subscriptionSaves.pending(for: me, now: .now)
+        guard !pending.isEmpty else { return }
+        isSavingSubscriptions = true
+        defer { isSavingSubscriptions = false }
+        do {
+            let result = try await sharedDB.modifySubscriptions(saving: pending.map(Self.subscription(id:)), deleting: [])
+            guard accountID == me else { return }
+            var saved: Set<String> = []
+            var serverWait: TimeInterval = 0
+            for id in pending {
+                switch result.saveResults[id] {
+                case .success?:
+                    saved.insert(id)
+                    journeyTrace("subscription saved: \(id)")
+                case .failure(let error)?:
+                    serverWait = max(serverWait, CloudThrottle.retryAfter(error) ?? 0)
+                    journeyTrace("subscription \(id) failed: \(Self.describe(error))")
+                case nil:
+                    journeyTrace("subscription \(id): no result from iCloud")
+                }
+            }
+            subscriptionSaves.record(saved: saved, attempted: pending, now: .now, serverWait: serverWait)
+            if let next = subscriptionSaves.retryAfter { journeyTrace("subscriptions: next try at \(next)") }
+        } catch {
+            guard accountID == me else { return }
+            subscriptionSaves.record(saved: [], attempted: pending, now: .now,
+                                     serverWait: CloudThrottle.retryAfter(error) ?? 0)
+            journeyTrace("subscribe failed: \(Self.describe(error))")
+        }
+    }
+
+    // The silent push for any change in friends' zones (unchanged since build 1).
+    static func friendsSubscription() -> CKDatabaseSubscription {
+        let subscription = CKDatabaseSubscription(subscriptionID: friendsSubscriptionID)
         let info = CKSubscription.NotificationInfo()
         info.shouldSendContentAvailable = true
         subscription.notificationInfo = info
-        do {
-            _ = try await sharedDB.modifySubscriptions(saving: [subscription, Self.cheersSubscription()], deleting: [])
-            subscribedAccount = me
-            journeyTrace("subscribed to friends changes")
-        } catch {
-            journeyTrace("subscribe failed: \(Self.describe(error))")
-        }
+        return subscription
+    }
+
+    static func subscription(id: String) -> CKDatabaseSubscription {
+        id == cheersSubscriptionID ? cheersSubscription() : friendsSubscription()
     }
 
     // The visible encouragement push: title and text from Wahj's strings, the default sound, and
@@ -1517,5 +1570,40 @@ final class JourneyService {
     private static func describe(_ error: Error) -> String {
         let ns = error as NSError
         return "\(ns.domain) \(ns.code)"
+    }
+}
+
+// The Friends push subscriptions saved in this app session (see JourneyService.subscribeToFriendsChanges).
+// Only subscriptions iCloud confirmed are remembered, so a saved one isn't sent again; one that
+// failed is tried again after 1, 2, 4… minutes (at most 30), or later if iCloud asked to wait.
+// A different iCloud account starts over.
+nonisolated struct FriendsSubscriptionSaves {
+    static let all = [JourneyService.friendsSubscriptionID, JourneyService.cheersSubscriptionID]
+    static let firstRetry: TimeInterval = 60
+    static let longestRetry: TimeInterval = 30 * 60
+
+    private(set) var account: String?
+    private(set) var saved: Set<String> = []
+    private(set) var failures = 0
+    private(set) var retryAfter: Date?
+
+    // The subscriptions still to save now (none while waiting to retry).
+    mutating func pending(for account: String, now: Date = .now) -> [String] {
+        if account != self.account { self = FriendsSubscriptionSaves(); self.account = account }
+        if let retryAfter, now < retryAfter { return [] }
+        return Self.all.filter { !saved.contains($0) }
+    }
+
+    mutating func record(saved newlySaved: Set<String>, attempted: [String], now: Date = .now,
+                         serverWait: TimeInterval = 0) {
+        saved.formUnion(newlySaved)
+        guard attempted.contains(where: { !saved.contains($0) }) else {
+            failures = 0
+            retryAfter = nil
+            return
+        }
+        failures += 1
+        let backoff = min(Self.firstRetry * pow(2, Double(failures - 1)), Self.longestRetry)
+        retryAfter = now.addingTimeInterval(max(backoff, serverWait))
     }
 }

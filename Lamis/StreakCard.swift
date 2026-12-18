@@ -26,12 +26,14 @@ struct StreakCard: View {
                 .accessibilityHidden(true)
 
             VStack(spacing: 14) {
-                Image(systemName: "star")
-                    .font(.system(size: 40, weight: .regular))
-                    .foregroundStyle(AppTheme.gold)
+                // Nujaima, a little sad (still, no animation); decorative for VoiceOver.
+                Image("sad_star")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 64, height: 64)
                     .accessibilityHidden(true)
 
-                Text("نجمتك باقية هنا")
+                Text("نجمتك باقي هنا")
                     .font(.title2.bold())
                     .foregroundStyle(AppTheme.text)
                     .multilineTextAlignment(.center)

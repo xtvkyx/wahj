@@ -41,6 +41,45 @@ struct DailyGreetingTests {
         return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
     }
 
+    // Nine or more reminders a day used to fill all 60 places with the week's reminders, so no
+    // good morning was scheduled at all, not even today's (2026-12-18).
+    private func busy(_ count: Int, timesADay: Int = 1) -> [Habit] {
+        (0..<count).map { i in
+            Habit(name: "H\(i)", icon: "drop", days: Set(0...6), reminderEnabled: true,
+                  reminderTime: day(12 + i % 8, 0), durationDays: 30, dailyGoal: timesADay,
+                  createdAt: day(0, 0, plusDays: -1))
+        }
+    }
+
+    @Test func todaysAndTomorrowsMorningSurviveManyReminders() {
+        for habits in [busy(9), busy(12), busy(2, timesADay: 15)] {
+            let items = plan(habits, now: day(7))
+            let mornings = items.filter { $0.kind == .morning }.map(\.date)
+            #expect(mornings.contains(day(9)))                                     // today
+            #expect(mornings.contains(day(9, plusDays: 1)))                        // tomorrow
+            let evenings = items.filter { $0.kind == .evening }.map(\.date)
+            #expect(evenings.contains(day(20)) && evenings.contains(day(20, plusDays: 1)))
+            #expect(items.count <= NotificationPlanner.maxPending)                 // within iOS's limit
+            #expect(Set(items.map(\.id)).count == items.count)
+        }
+    }
+
+    @Test func onlyTheFurthestRemindersWaitForTheNextRebuild() {
+        let items = plan(busy(12), now: day(7))
+        let reminders = items.filter { $0.kind == .reminder }
+        // Every reminder of the next three days is still scheduled; the last ones dropped are the furthest.
+        let within3Days = busy(12).count * 3
+        #expect(reminders.filter { $0.date < day(0, plusDays: 3) }.count == within3Days)
+        let latestKept = reminders.map(\.date).max()!
+        #expect(latestKept > day(0, plusDays: 4))
+    }
+
+    @Test func withFewRemindersEveryGreetingIsStillThere() {
+        let items = plan(busy(2), now: day(7))
+        #expect(items.filter { $0.kind == .morning }.count == 7)
+        #expect(items.filter { $0.kind == .evening }.count == 7)
+    }
+
     @Test func greetingsEveryDayWithoutAnyHabits() {
         let items = plan([], now: day(8))
         let mornings = items.filter { $0.kind == .morning }
@@ -57,12 +96,16 @@ struct DailyGreetingTests {
         #expect(items.filter { $0.kind == .evening }.count == 7)
     }
 
-    // A habit without a reminder time: still exactly one evening notification a day (the nudge).
-    @Test func oneEveningNotificationPerDayWithQuietHabits() {
+    // A habit without a reminder time (2026-12-18): the general evening greeting stays at 8 PM, and the
+    // habit nudge is its own notification at 8:30 PM.
+    @Test func eveningGreetingStaysGeneralAndTheNudgeComesAt830() {
         let items = plan([habit(at: 0, 0, reminder: false)], now: day(8))
         let evenings = items.filter { $0.kind == .evening }
-        #expect(evenings.count == 7)
-        #expect(Set(evenings.map { calendar.startOfDay(for: $0.date) }).count == 7)
+        let nudges = items.filter { $0.kind == .nudge }
+        #expect(evenings.count == 7 && evenings.allSatisfy { clock($0.date) == "20:00" })
+        #expect(nudges.count == 7 && nudges.allSatisfy { clock($0.date) == "20:30" })
+        #expect(evenings.allSatisfy { !$0.body.contains("Read") })          // the greeting names no habit
+        #expect(nudges.allSatisfy { $0.body.contains("Read") })             // the nudge does
     }
 
     // Greetings keep coming on days when every habit is already done.
@@ -72,12 +115,16 @@ struct DailyGreetingTests {
         #expect(items.contains { $0.kind == .evening && calendar.isDate($0.date, inSameDayAs: day(8)) })
     }
 
-    // A habit reminder at exactly 9:00 or 8 PM replaces the greeting at that minute (no double).
-    @Test func noGreetingAtTheSameMinuteAsAReminder() {
-        let morningItems = plan([habit(at: 9, 0)], now: day(8))
-        #expect(morningItems.filter { $0.kind == .morning }.isEmpty)
-        let eveningItems = plan([habit(at: 20, 0)], now: day(8))
-        #expect(eveningItems.filter { $0.kind == .evening }.isEmpty)
+    // A habit reminder at the same minute as a greeting is merged into it (2026-12-18): one notification
+    // with the greeting and the reminder, never two, and the greeting is never dropped.
+    @Test func aReminderAtTheGreetingsMinuteIsMergedIntoIt() {
+        for (hour, kind) in [(9, NotificationItem.Kind.morning), (20, .evening)] {
+            let items = plan([habit(at: hour, 0)], now: day(8))
+            let greetings = items.filter { $0.kind == kind }
+            #expect(greetings.count == 7)
+            #expect(greetings.allSatisfy { $0.body.contains("Read") && $0.body.contains("\n") })
+            #expect(!items.contains { $0.kind == .reminder && clock($0.date) == String(format: "%02d:00", hour) })
+        }
     }
 
     @Test func rebuildingGivesTheSameGreetings() {

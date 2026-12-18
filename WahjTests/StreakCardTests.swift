@@ -124,6 +124,6 @@ struct StreakCardTests {
         #expect(!card.contains("habitNames"))
         #expect(!card.contains("missedHabitsTitle"))
         #expect(!card.contains("«") && !card.contains("»"))
-        #expect(card.contains("نجمتك باقية هنا"))
+        #expect(card.contains("نجمتك باقي هنا"))
     }
 }

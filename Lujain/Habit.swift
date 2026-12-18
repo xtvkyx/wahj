@@ -22,7 +22,8 @@ struct HabitsSection: View {
         VStack(alignment: .leading, spacing: 12) {
             if let title {
                 Text(title)
-                    .font(.system(size: 20, weight: .bold))
+                    // Same size by default, grows with the text size (Lamis/ScaledFont.swift).
+                    .scaledFont(size: 20, weight: .bold)
                     .foregroundStyle(AppTheme.text)
                     .padding(.horizontal, 4)
             }
@@ -64,15 +65,18 @@ struct DashboardHabitRow: View {
                 HabitCheckbox(isOn: habit.isDone, isEnabled: habit.isEditable)
 
                 Text(habit.title)
-                    .font(.system(size: 16, weight: .medium))
+                    .scaledFont(size: 16, weight: .medium)
                     .foregroundStyle(AppTheme.text.opacity(0.9))
+                    .fixedSize(horizontal: false, vertical: true)   // wraps instead of clipping
 
                 Spacer()
 
                 PointsBadge(points: habit.points, isDone: habit.isDone)
             }
             .padding(.horizontal, 18)
-            .frame(height: 64)
+            // 64 points as before; taller when larger text needs it (Dynamic Type).
+            .padding(.vertical, 10)
+            .frame(minHeight: 64)
             .background(
                 RoundedRectangle(cornerRadius: 22, style: .continuous)
                     .fill(rowColor)
@@ -131,11 +135,11 @@ struct PointsBadge: View {
         HStack(spacing: 4) {
             if isDone {
                 Image(systemName: "checkmark")
-                    .font(.system(size: 11, weight: .bold))
+                    .scaledFont(size: 11, weight: .bold)
             }
 
             Text("+\(points)")
-                .font(.system(size: 13, weight: .bold))
+                .scaledFont(size: 13, weight: .bold)
         }
         .foregroundStyle(Color(red: 0x8C / 255, green: 0x33 / 255, blue: 0x8C / 255))
         .padding(.horizontal, 14)

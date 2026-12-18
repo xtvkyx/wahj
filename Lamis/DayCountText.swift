@@ -20,15 +20,41 @@ func dayCountText(_ n: Int, arabic: Bool = appUsesArabic) -> String {
     }
 }
 
-// The streak: "يوم واحد", "يومين متتاليين", "٣ أيام متتالية", "١١ يوم متتالي"
-// (0: "٠ أيام متتالية") / "1 day in a row", "3 days in a row"
+// The streak on Home, next to the flame (Lamis, 2026-12-18: without «متتالية» / "in a row"):
+// "يوم واحد", "يومين", "٣ أيام", "١١ يوم" (0: "٠ أيام") / "1 day", "3 days"
 func streakDaysText(_ n: Int, arabic: Bool = appUsesArabic) -> String {
-    guard arabic else { return n == 1 ? "1 day in a row" : "\(n) days in a row" }
+    guard arabic else { return n == 1 ? "1 day" : "\(n) days" }
     switch n {
     case 1: return "يوم واحد"
-    case 2: return "يومين متتاليين"
-    case 0, 3...10: return "\(arabicNumber(n)) أيام متتالية"
-    default: return "\(arabicNumber(n)) يوم متتالي"
+    case 2: return "يومين"
+    case 0, 3...10: return "\(arabicNumber(n)) أيام"
+    default: return "\(arabicNumber(n)) يوم"
+    }
+}
+
+// A habit's journey on My Habits: "٣ من ٧ أيام", "٥ من ١٤ يوم", "١ من يومين", "٠ من يوم واحد" /
+// "3 of 7 days", "0 of 1 day"
+func journeyDaysText(_ done: Int, of total: Int, arabic: Bool = appUsesArabic) -> String {
+    guard arabic else { return "\(done) of \(total) \(total == 1 ? "day" : "days")" }
+    let days: String
+    switch total {
+    case ...1: days = "يوم واحد"
+    case 2: days = "يومين"
+    case 3...10: days = "\(arabicNumber(total)) أيام"
+    default: days = "\(arabicNumber(total)) يوم"
+    }
+    return "\(arabicNumber(done)) من \(days)"
+}
+
+// My Habits' count of all its habits: "لديك عادة واحدة", "لديك عادتين", "لديك ٣ عادات",
+// "لديك ١٢ عادة" / "You have 1 habit", "You have 12 habits"
+func habitsTotalText(_ n: Int, arabic: Bool = appUsesArabic) -> String {
+    guard arabic else { return "You have \(n) \(n == 1 ? "habit" : "habits")" }
+    switch n {
+    case 1: return "لديك عادة واحدة"
+    case 2: return "لديك عادتين"
+    case 3...10: return "لديك \(arabicNumber(n)) عادات"
+    default: return "لديك \(arabicNumber(n)) عادة"
     }
 }
 
@@ -58,13 +84,13 @@ func habitsLeftText(_ n: Int, arabic: Bool = appUsesArabic) -> String {
 }
 
 // My Sky's line on today's habits, with the right agreement for how many are due:
-// "أنجزت ٠ من عادة وحدة / ١ من عادتين / ٢ من ٣ عادات / ٥ من ١١ عادة اليوم" /
+// "أنجزت ٠ من عادة واحدة / ١ من عادتين / ٢ من ٣ عادات / ٥ من ١١ عادة اليوم" /
 // "You did 0 of 1 habit today", "You did 2 of 3 habits today"
 func habitsDoneText(_ done: Int, of total: Int, arabic: Bool = appUsesArabic) -> String {
     guard arabic else { return "You did \(done) of \(total) \(total == 1 ? "habit" : "habits") today" }
     let counted: String
     switch total {
-    case ...1: counted = "عادة وحدة"
+    case ...1: counted = "عادة واحدة"
     case 2: counted = "عادتين"
     case 3...10: counted = "\(arabicNumber(total)) عادات"
     default: counted = "\(arabicNumber(total)) عادة"

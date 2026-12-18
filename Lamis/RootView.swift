@@ -30,6 +30,10 @@ struct RootView: View {
     @State private var isExplainingFriendsNotifications = false
     // Joined through an invite: explain once the invite sheet has closed.
     @State private var askAfterInvite = false
+    // Once, when the app first opens after onboarding (2026-12-18): Nujaima's explanation, so the daily
+    // greetings can come even before any habit has a reminder. Offered only once per device.
+    @AppStorage("notificationExplanationOfferedAtStart", store: .standard) private var offeredAtStart = false
+    @State private var isExplainingAtStart = false
 
     var body: some View {
         ZStack {
@@ -102,6 +106,21 @@ struct RootView: View {
             }, onClose: { inviteInbox.clear() })
         }
         .notificationExplanation(.friends, isPresented: $isExplainingFriendsNotifications)
+        .notificationExplanation(.reminder, isPresented: $isExplainingAtStart) {
+            // Allowed or not, the schedule (greetings included) is rebuilt with the answer.
+            store.checkForNewDay()
+        }
+        .task {
+            // Not over the ذكر / أنثى question, and only when iOS hasn't asked and "Not now" wasn't chosen.
+            guard !offeredAtStart, !gender.isEmpty || UserGender(rawValue: genderSavedInAccount) != nil else { return }
+            try? await Task.sleep(for: .seconds(1))
+            let status = await NotificationExplanation.currentStatus()
+            offeredAtStart = true
+            if NotificationExplanation.shouldAsk(status: status, wantsNotifications: true,
+                                                 declined: NotificationExplanation.declined) {
+                isExplainingAtStart = true
+            }
+        }
         // Existing users from before the choice existed: asked once, without restarting onboarding
         // or touching any data; it closes as soon as they choose.
         .sheet(isPresented: Binding(get: { gender.isEmpty && UserGender(rawValue: genderSavedInAccount) == nil },

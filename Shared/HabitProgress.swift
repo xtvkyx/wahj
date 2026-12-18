@@ -88,27 +88,31 @@ enum HabitProgress {
             points.indices.contains(index) && points[index] >= HabitProgress.pointsPerConstellation
         }
 
-        // Open = unlocked but not full yet. Only the first is open at the start.
-        // Once it's full, two are open to choose from: finishing one keeps the
-        // other open and opens the next one in order.
+        // Open (Lamis, 2026-12-18): a new user starts with the first one only (Little Dipper, as in
+        // onboarding). Once a constellation is complete, every one that isn't full yet is open: the
+        // person chooses any of them as the next star, and only that one gets the points.
+        // Completed ones are never offered again.
         var openIndices: [Int] {
-            let limit = completedCount == 0 ? 1 : 2
-            return Array(points.indices.filter { !isComplete($0) }.prefix(limit))
+            let notFull = points.indices.filter { !isComplete($0) }
+            return completedCount == 0 ? Array(notFull.prefix(1)) : notFull
         }
 
-        // What the latest full constellation opened: both choices after the
-        // first one, then only the new one (none near the end).
-        var newlyOpened: [Int] {
-            switch completedCount {
-            case 0: return []
-            case 1: return openIndices
-            default: return openIndices.count == 2 ? [openIndices[1]] : []
-            }
+        // Before 2026-12-18 only one was open at the start, then two at a time in order (finishing
+        // one kept the other open and opened the next). Kept only to replay completions recorded
+        // before that change exactly as they were counted (see legacyRoutingEnd).
+        var legacyOpenIndices: [Int] {
+            let limit = completedCount == 0 ? 1 : 2
+            return Array(points.indices.filter { !isComplete($0) }.prefix(limit))
         }
 
         func isUnlocked(_ index: Int) -> Bool {
             guard points.indices.contains(index) else { return false }
             return isComplete(index) || openIndices.contains(index)
+        }
+
+        // Can be chosen as the star: open (Little Dipper only before the first is complete).
+        func isSelectable(_ index: Int) -> Bool {
+            openIndices.contains(index)
         }
 
         var total: Int { points.reduce(0, +) }
@@ -128,7 +132,7 @@ enum HabitProgress {
         for record in ordered {
             var remaining = pointsPerCompletion
             while remaining > 0 {
-                guard let index = target(preferred: record.constellationIndex, in: state) else {
+                guard let index = target(preferred: record.constellationIndex, recordedAt: record.recordedAt, in: state) else {
                     state.surplus += remaining
                     break
                 }
@@ -140,14 +144,22 @@ enum HabitProgress {
         return state
     }
 
-    private static func target(preferred: Int, in state: Constellations) -> Int? {
+    // Completions recorded before this moment keep the routing they were counted with (one open,
+    // then two at a time), so nobody's points move between constellations when the rules change.
+    // Builds with the new rules can't exist before it (build 18 was uploaded on 2026-12-17).
+    static let legacyRoutingEnd = Date(timeIntervalSince1970: 1_797_638_400)   // 2026-12-19 00:00 UTC
+
+    private static func target(preferred: Int, recordedAt: Date, in state: Constellations) -> Int? {
         let index = min(max(preferred, 0), constellationCount - 1)
-        let open = state.openIndices
+        // Before the change: only the "open" ones (legacyOpenIndices) could get points.
+        // Since: any constellation that isn't full, i.e. the one the person chose.
+        let open = recordedAt < legacyRoutingEnd ? state.legacyOpenIndices : state.openIndices
 
         if open.contains(index) { return index }
 
-        // The chosen one is full (or locked right now, e.g. after an undo):
-        // the points go to the next open one after it, else the first open one.
+        // The chosen one is full (the next star isn't chosen yet), or was locked under the old
+        // rules (e.g. after an undo): the points go to the next open one after it, else the
+        // first open one.
         return open.first { $0 > index } ?? open.first
     }
 

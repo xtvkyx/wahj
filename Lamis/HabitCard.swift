@@ -70,7 +70,7 @@ struct HabitCard: View {
 
             Text(habit.isFinished
                  ? String(localized: "اكتملت الرحلة")
-                 : String(localized: "\(arabicNumber(habit.completedDays)) من \(arabicNumber(habit.durationDays)) يوم"))
+                 : journeyDaysText(habit.completedDays, of: habit.durationDays))   // Lamis/DayCountText.swift
                 .font(.caption2)
                 .foregroundStyle(AppTheme.text.opacity(0.6))
                 .fixedSize()
@@ -79,7 +79,7 @@ struct HabitCard: View {
         .accessibilityLabel("الرحلة")
         .accessibilityValue(habit.isFinished
             ? String(localized: "اكتملت")
-            : String(localized: "\(arabicNumber(habit.completedDays)) من \(arabicNumber(habit.durationDays)) يوم"))
+            : journeyDaysText(habit.completedDays, of: habit.durationDays))
     }
 
     // One tap completes today, like on the home page; tapping a completed habit undoes

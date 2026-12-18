@@ -8,12 +8,23 @@ struct LamisView: View {
     @State private var isAddingHabit = false
     // Asked before deleting; past completions (and their points) stay in the log.
     @State private var deletingHabit: Habit?
+    // The one-time swipe tip (Lamis/WahjTips.swift) and whether TipKit shows it now.
+    private let swipeTip = SwipeHabitTip()
+    @State private var isSwipeTipAvailable = false
 
     // Today's habits: favorites (starred) first, then the rest;
     // inside each group, not-done habits come before done ones.
     private var todayHabits: [Habit] {
-        let today = store.habits.filter { $0.isScheduledToday && !$0.isFinished }
-        return favoritesFirst(today.filter { !$0.isDoneToday }) + favoritesFirst(today.filter(\.isDoneToday))
+        Self.todayOrder(store.habits.filter { $0.isScheduledToday && !$0.isFinished })
+    }
+
+    // What the comment above has said since 2026-11-19. The code put not-done before done first
+    // and favorites first only inside each, so a starred habit already done today stayed under
+    // every unfinished one. Now a starred habit is at the top of Today, done or not (Lamis,
+    // 2026-12-18). Priority only orders inside a section: it never moves a habit to another one.
+    static func todayOrder(_ today: [Habit]) -> [Habit] {
+        let notDoneFirst = { (habits: [Habit]) in habits.filter { !$0.isDoneToday } + habits.filter(\.isDoneToday) }
+        return notDoneFirst(today.filter(\.isFavorite)) + notDoneFirst(today.filter { !$0.isFavorite })
     }
     private var otherHabits: [Habit] {
         favoritesFirst(store.habits.filter { !$0.isScheduledToday && !$0.isFinished })
@@ -28,9 +39,19 @@ struct LamisView: View {
         NavigationStack {
             VStack(spacing: 16) {
                 HStack {
-                    Text("عاداتي")
-                        .font(.largeTitle).bold()
-                        .foregroundStyle(AppTheme.text)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("عاداتي")
+                            .font(.largeTitle).bold()
+                            .foregroundStyle(AppTheme.text)
+                        // Every habit on this page, in all its sections (like the date under
+                        // Home's greeting); follows store.habits as habits are added or deleted.
+                        if !store.habits.isEmpty {
+                            Text(habitsTotalText(store.habits.count))   // Lamis/DayCountText.swift
+                                .font(.headline)
+                                .fontWeight(.medium)
+                                .foregroundStyle(Theme.pink.opacity(0.8))
+                        }
+                    }
                     Spacer()
 
                     Button {
@@ -55,6 +76,12 @@ struct LamisView: View {
                     // native swipe actions on every supported iOS: swipe actions outside a List
                     // need iOS 27 (swipeActionsContainer), and Wahj supports iOS 17.
                     List {
+                        // Once: a habit can be swiped to edit or delete it (Lamis/WahjTips.swift).
+                        // Only while TipKit says it's available, so no empty row stays behind.
+                        if isSwipeTipAvailable {
+                            row(TipView(swipeTip).tipBackground(AppTheme.surface))
+                        }
+
                         ForEach(todayHabits) { habit in
                             row(card(for: habit))
                         }
@@ -106,6 +133,21 @@ struct LamisView: View {
             }
         }
         .environment(\.layoutDirection, appLayoutDirection)
+        // The swipe tip needs a habit card, and waits until My Habits has been left once after
+        // the Add Habit tip (Lamis/WahjTips.swift).
+        .onChange(of: store.habits.isEmpty, initial: true) { _, isEmpty in
+            SwipeHabitTip.hasHabits = !isEmpty
+        }
+        .onDisappear { WahjTips.leftMyHabits() }
+        // Editing or deleting a habit (swipe, tap, long press or VoiceOver) ends the swipe tip.
+        .onChange(of: editingHabit != nil || deletingHabit != nil) { _, started in
+            if started { WahjTips.editedOrDeletedHabit() }
+        }
+        .task {
+            for await status in swipeTip.statusUpdates {
+                withAnimation(.snappy) { isSwipeTipAvailable = status == .available }
+            }
+        }
     }
 
     private func sectionTitle(_ text: String) -> some View {

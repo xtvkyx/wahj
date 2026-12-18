@@ -2,9 +2,11 @@
 //  WahjTips.swift
 //  Wahj
 //
-//  Phase 3, Stage C: short tips after onboarding (TipKit). Two tips, never at the same time:
+//  Phase 3, Stage C: short tips after onboarding (TipKit). Three tips, never at the same time:
 //    1. on My Habits' + button (once)
-//    2. on the tab bar, about «نجمتي» and «أصدقائي», only after the Add Habit sheet has closed
+//    2. on the tab bar, about «سمائي» and «أصدقائي», only after the Add Habit sheet has closed
+//    3. in My Habits' list, that a habit can be swiped to edit or delete it (2026-12-18): once,
+//       when there's a habit, the next time My Habits opens after tip 2's moment
 //
 
 import SwiftUI
@@ -22,9 +24,24 @@ struct TabsTip: Tip {
     @Parameter static var usedAddHabit: Bool = false
 
     var title: Text { Text("نجمتك وأصدقائك") }
-    var message: Text? { Text(byGender(male: String(localized: "من نجمتي تشوف نجمتك وهي تكمل، ومن أصدقائي تبدأ عادة مع صديق"), female: String(localized: "من نجمتي تشوفين نجمتك وهي تكمل، ومن أصدقائي تبدئين عادة مع صديقة"))) }
+    var message: Text? { Text(byGender(male: String(localized: "من سمائي تشوف نجمتك وهي تكمل، ومن أصدقائي تبدأ عادة مع صديق"), female: String(localized: "من سمائي تشوفين نجمتك وهي تكمل، ومن أصدقائي تبدئين عادة مع صديقة"))) }
     var image: Image? { Image(systemName: "sparkles") }
     var rules: [Rule] { [#Rule(Self.$usedAddHabit) { $0 == true }] }
+    var options: [any TipOption] { [MaxDisplayCount(1)] }
+}
+
+struct SwipeHabitTip: Tip {
+    // My Habits was left after the Add Habit sheet closed (when the tab bar tip shows), so this
+    // one comes the next time My Habits opens, never together with the tab bar tip.
+    @Parameter static var afterAddHabit: Bool = false
+    // At least one habit card to swipe.
+    @Parameter static var hasHabits: Bool = false
+
+    var title: Text { Text(byGender(male: String(localized: "اسحب العادة لتعديلها أو حذفها"), female: String(localized: "اسحبي العادة لتعديلها أو حذفها"))) }
+    var image: Image? { Image(systemName: "hand.draw") }
+    var rules: [Rule] {
+        [#Rule(Self.$afterAddHabit) { $0 == true }, #Rule(Self.$hasHabits) { $0 == true }]
+    }
     var options: [any TipOption] { [MaxDisplayCount(1)] }
 }
 
@@ -44,5 +61,15 @@ enum WahjTips {
     static func closedAddHabit() {
         AddHabitTip().invalidate(reason: .actionPerformed)
         TabsTip.usedAddHabit = true
+    }
+
+    // My Habits closed (another tab): after the Add Habit tip, the swipe tip may show next time.
+    static func leftMyHabits() {
+        if TabsTip.usedAddHabit { SwipeHabitTip.afterAddHabit = true }
+    }
+
+    // A habit was edited or deleted (any way): the swipe tip is done for good.
+    static func editedOrDeletedHabit() {
+        SwipeHabitTip().invalidate(reason: .actionPerformed)
     }
 }

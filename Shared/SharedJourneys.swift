@@ -315,6 +315,11 @@ final class JourneyService {
     private(set) var isAccountUnknown = false
     // "journeyId|memberId" for friends the user already encouraged today.
     private(set) var cheeredToday: Set<String> = []
+    // Encouragement sent from this device ("day|journeyId|memberId"), kept in memory so a refresh that
+    // read iCloud just before the save can't make the button usable again (2026-12-18).
+    @ObservationIgnored private var sentCheers: Set<String> = []
+    // Encouragement being sent right now ("journeyId|memberId"): a second tap meanwhile does nothing.
+    @ObservationIgnored private var sendingCheers: Set<String> = []
     // journeyId -> names of the friends who encouraged the user today (shown in the journey page).
     private(set) var cheersReceivedToday: [String: [String]] = [:]
 
@@ -682,6 +687,7 @@ final class JourneyService {
         cheeredToday = Set(mine.flatMap { journeyId, zone in
             zone.cheers.filter { $0.day == today }.map { "\(journeyId)|\($0.to)" }
         })
+        cheeredToday.formUnion(sentCheers.filter { $0.hasPrefix(today + "|") }.map { String($0.dropFirst(today.count + 1)) })
         cheersReceivedToday = friends.compactMapValues { zones in
             let names = zones.values
                 .filter { zone in zone.cheers.contains { $0.to == me && $0.day == today } }
@@ -1420,7 +1426,10 @@ final class JourneyService {
     // arrives, opening the app, or every minute while it's open) and shows a notification.
     func cheer(_ memberID: String, in journeyId: String) async throws {
         guard accountID != nil else { throw JourneyError.notSignedIn }
-        guard isActiveMember(of: journeyId), !hasCheered(memberID, in: journeyId) else { return }
+        let key = "\(journeyId)|\(memberID)"
+        guard isActiveMember(of: journeyId), !hasCheered(memberID, in: journeyId),
+              sendingCheers.insert(key).inserted else { return }
+        defer { sendingCheers.remove(key) }
         let day = DayKey.key(for: .now)
         let record = CKRecord(recordType: JourneyRecords.cheerType,
                               recordID: CKRecord.ID(recordName: JourneyRecords.cheerName(to: memberID, day: day),
@@ -1428,8 +1437,14 @@ final class JourneyService {
         record["to"] = memberID
         record["day"] = day
         record["sentAt"] = Date.now
-        let result = try await privateDB.modifyRecords(saving: [record], deleting: [], savePolicy: .changedKeys)
-        if case .failure(let error)? = result.saveResults[record.recordID] { throw error }
+        // Created only once a day per friend: if today's record already exists (sent from another
+        // device, or a retry), it isn't overwritten. Overwriting it sent the friend a second push.
+        let result = try await privateDB.modifyRecords(saving: [record], deleting: [], savePolicy: .ifServerRecordUnchanged)
+        if case .failure(let error)? = result.saveResults[record.recordID],
+           (error as? CKError)?.code != .serverRecordChanged {
+            throw error
+        }
+        sentCheers.insert("\(day)|\(key)")
         mine[journeyId]?.cheers.append(Cheer(to: memberID, day: day, sentAt: .now))
         publish()
         journeyTrace("cheer sent in \(journeyId)")

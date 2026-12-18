@@ -24,9 +24,6 @@ struct StarSelectionView: View {
     private var selectedStar = -1
     
     @State private var showAddHabit = false
-    // رسالة تظهر لما المستخدم يضغط على نجمة مقفلة
-    @State private var lockedMessage: String?
-    @State private var lockedTaps = 0
 
     // نربط هذا الإجراء بصفحة إضافة العادة عند تجهيزها.
     var onAddHabit: () -> Void = {}
@@ -45,7 +42,7 @@ struct StarSelectionView: View {
 
     private var validSelection: Bool {
         (0..<HabitProgress.constellationCount).contains(selectedStar)
-            && store.isConstellationUnlocked(selectedStar)
+            && store.constellations.isSelectable(selectedStar)
     }
 
     // The large card is fixed when the screen opens. If it followed every tap, the tapped card
@@ -83,23 +80,6 @@ struct StarSelectionView: View {
                         }
                     }
                     .padding(.bottom, 8)
-                }
-
-                // رسالة النجمة المقفلة
-                if let lockedMessage {
-                    Text(lockedMessage)
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(AppTheme.text)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
-                        .frame(maxWidth: .infinity)
-                        .background(AppTheme.surface, in: RoundedRectangle(cornerRadius: 18))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 18)
-                                .stroke(pink.opacity(0.5), lineWidth: 1)
-                        }
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
 
                 if let progressStep {
@@ -154,7 +134,6 @@ struct StarSelectionView: View {
             .padding(.top, 8)
         }
         .environment(\.layoutDirection, appLayoutDirection)
-        .sensoryFeedback(.impact(weight: .light), trigger: lockedTaps)
         // Add Habit opens as a bottom sheet, the same everywhere (Lamis/LamisView.swift).
         .sheet(isPresented: $showAddHabit) {
             AddHabitView()
@@ -213,12 +192,16 @@ struct StarSelectionView: View {
         _ index: Int,
         featured: Bool
     ) -> some View {
-        let unlocked = store.isConstellationUnlocked(index)
+        // Before the first constellation is complete only Little Dipper can be chosen (as in
+        // onboarding); after that, any one not completed yet (2026-12-18). Completed ones show their
+        // checkmark and can't be chosen again.
+        let selectable = store.constellations.isSelectable(index)
+        let locked = !selectable && !store.constellations.isComplete(index)
         let progress = store.constellationPoints(index)
         let selected = selectedStar == index
 
         return Button {
-            guard unlocked else { return }
+            guard selectable else { return }
 
             withAnimation(.easeInOut(duration: 0.3)) {
                 selectedStar = index
@@ -231,7 +214,7 @@ struct StarSelectionView: View {
                     ConstellationDrawing(
                         index: index,
                         progress: Double(progress) / 100,
-                        locked: !unlocked
+                        locked: locked
                     )
                     .frame(height: featured ? 140 : 88)
                     .padding(.horizontal, featured ? 24 : 4)
@@ -247,7 +230,7 @@ struct StarSelectionView: View {
 
                         Spacer(minLength: 0)
 
-                        if !unlocked {
+                        if locked {
                             Image(systemName: "lock.fill")
                                 .font(.system(size: 11))
                                 .foregroundStyle(AppTheme.onSkyAccent)
@@ -290,54 +273,11 @@ struct StarSelectionView: View {
             .shadow(color: .black.opacity(0.3), radius: 0, y: 4)
         }
         .buttonStyle(.plain)
-        .disabled(!unlocked)
-        // المقفلة شكلها نفسه، بس الضغط عليها يقول ليش مقفلة وكيف تنفتح
-        .overlay {
-            if !unlocked {
-                Color.clear
-                    .contentShape(Rectangle())
-                    .onTapGesture { showLockedMessage(for: index) }
-            }
-        }
+        .disabled(!selectable)
         .accessibilityLabel(
             String(localized: "\(StarProgress.names[index])، ١٠٠ نقطة، ")
-            + (unlocked ? String(localized: "\(progress) من ١٠٠") : String(localized: "مقفلة"))
+            + (locked ? String(localized: "مقفلة") : String(localized: "\(progress) من ١٠٠"))
         )
-        .accessibilityHint(unlocked ? "" : lockedText(for: index))
-    }
-
-    // ليش النجمة مقفلة وش يفتحها (بالبداية وحدة مفتوحة، وبعد أول نجمة ثنتين تختار منها)
-    private func lockedText(for index: Int) -> String {
-        let name = StarProgress.names[index]
-        let constellations = store.constellations
-        let open = constellations.openIndices
-
-        if constellations.completedCount == 0, let first = open.first {
-            let left = HabitProgress.pointsPerConstellation - store.constellationPoints(first)
-            let habits = Int((Double(left) / Double(HabitProgress.pointsPerCompletion)).rounded(.up))
-            return String(localized: "\(name) مقفلة. باقي \(NotificationCopy.habitsCount(habits)) وتكتمل \(StarProgress.names[first]) وتنفتح لك نجمتين جديدة")
-        }
-
-        // أول وحدة مقفلة بالترتيب هي اللي تنفتح بعدين
-        let nextToOpen = (0..<HabitProgress.constellationCount).first { !store.isConstellationUnlocked($0) }
-        if index == nextToOpen, !open.isEmpty {
-            let openNames = open.map { "\(StarProgress.names[$0])" }
-                .joined(separator: String(localized: " أو "))
-            return byGender(male: String(localized: "\(name) تنفتح لما تكمل \(openNames)"), female: String(localized: "\(name) تنفتح لما تكملين \(openNames)"))
-        }
-        return byGender(male: String(localized: "\(name) مقفلة. كل نجمة تكملها تفتح وحدة جديدة بالترتيب"), female: String(localized: "\(name) مقفلة. كل نجمة تكمليها تفتح وحدة جديدة بالترتيب"))
-    }
-
-    private func showLockedMessage(for index: Int) {
-        let text = lockedText(for: index)
-        lockedTaps += 1
-        withAnimation(.spring(duration: 0.35)) { lockedMessage = text }
-        Task {
-            try? await Task.sleep(for: .seconds(3))
-            withAnimation(.easeOut(duration: 0.4)) {
-                if lockedMessage == text { lockedMessage = nil }
-            }
-        }
     }
 }
 

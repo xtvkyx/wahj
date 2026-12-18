@@ -4,7 +4,7 @@ struct BottomTabBar: View {
     let items: [(title: String, icon: String)] = [
         (String(localized: "الرئيسية"), "tab_home"),
         (String(localized: "عاداتي"), "tab_habits"),
-        (String(localized: "نجمتي"), "tab_stars"),
+        (String(localized: "سمائي"), "tab_stars"),   // the same name as the page it opens (MySkyView)
         (String(localized: "أصدقائي"), "tab_friends")
     ]
     @Binding var selected: Int

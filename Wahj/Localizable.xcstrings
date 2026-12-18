@@ -1,35 +1,40 @@
 {
   "sourceLanguage" : "ar",
   "strings" : {
-    "أحد أصدقائك في وهج يشجعك. كملوا نجمتكم سوا!" : {
+    " أو " : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A friend in Wahj is cheering you on. Keep lighting your star together!"
+            "value" : " or "
           }
         }
       }
     },
-    "انتهت الرحلة" : {
+    " و" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Journey ended"
+            "value" : " and "
           }
         }
       }
     },
-    "وصلك تشجيع" : {
+    " يا %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A friend cheered you on"
+            "value" : ", %@"
           }
         }
       }
+    },
+    "%@" : {
+
     },
     "%@ · %@ / ١٠٠ نقطة" : {
       "localizations" : {
@@ -47,1548 +52,12 @@
         }
       }
     },
-    "ادعي" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Invite"
-          }
-        }
-      }
-    },
-    "ادعي صديقة لهذي الرحلة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Invite a friend to this journey"
-          }
-        }
-      }
-    },
-    "ادعُ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Invite"
-          }
-        }
-      }
-    },
-    "ادعُ صديق لهذي الرحلة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Invite a friend to this journey"
-          }
-        }
-      }
-    },
-    "انتهت الرحلة · نقاطك محفوظة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This journey has ended · your points are saved"
-          }
-        }
-      }
-    },
-    "انتهت رحلتك مع %@ في %@. عادتك ونقاطك باقية، والرحلة محفوظة في رحلاتك السابقة." : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "انتهت رحلتك مع %1$@ في %2$@. عادتك ونقاطك باقية، والرحلة محفوظة في رحلاتك السابقة."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Your journey with %1$@ in %2$@ has ended. Your habit and points stay, and the journey is saved in Past journeys."
-          }
-        }
-      }
-    },
-    "بانتظار أول صديق" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Waiting for the first friend"
-          }
-        }
-      }
-    },
-    "تنتظر أول صديق" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Waiting for a first friend"
-          }
-        }
-      }
-    },
-    "رحلات سابقة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Past journeys"
-          }
-        }
-      }
-    },
-    "رحلاتك محفوظة، وبتظهر أول ما يرجع الاتصال" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your journeys are safe and will appear once we're connected"
-          }
-        }
-      }
-    },
-    "رحلاتي" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "My Journeys"
-          }
-        }
-      }
-    },
-    "رحلاتي وخيارات الرحلة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "My journeys and journey options"
-          }
-        }
-      }
-    },
-    "رحلة سابقة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "Past journey"
-          }
-        }
-      }
-    },
-    "شارك رابط الدعوة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Share the invite link"
-          }
-        }
-      }
-    },
-    "شاركي رابط الدعوة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Share the invite link"
-          }
-        }
-      }
-    },
-    "عادة ونجمة جديدة، ورحلة جديدة بينكم" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A new habit, a new star and a new journey together"
-          }
-        }
-      }
-    },
-    "مع %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "With %@"
-          }
-        }
-      }
-    },
-    "نحاول نتصل بـ iCloud" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Connecting to iCloud…"
-          }
-        }
-      }
-    },
-    "%@ تستناك الليلة، ونجيمة بعد" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ is waiting for you tonight, and so is Nujaima"
-          }
-        }
-      }
-    },
-    "لا تنسى %@ قبل تنام، نجيمة تستناك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Don't forget %@ before bed. Nujaima is waiting"
-          }
-        }
-      }
-    },
-    "لا تنسين %@ قبل تنامين، نجيمة تستناك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Don't forget %@ before bed. Nujaima is waiting"
-          }
-        }
-      }
-    },
-    "ليلتك نور" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Have a lovely evening"
-          }
-        }
-      }
-    },
-    "ليلتك نور يا %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Have a lovely evening, %@"
-          }
-        }
-      }
-    },
-    "نجيمة تستناك، وكل خطوة صغيرة تضوي سماك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nujaima is waiting, and every small step lights up your sky"
-          }
-        }
-      }
-    },
-    "نذكرك بوقت عادتك، ونرسل لك تنبيه لما أحد من أصدقائك يشجعك. تفعيلها مرة وحدة يكفي للاثنين، وتقدر تغيرها من إعدادات جوالك متى ما بغيت." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "We'll remind you at your habit's time and let you know when a friend cheers you on. Turning them on once covers both, and you can change it in your iPhone's Settings at any time."
-          }
-        }
-      }
-    },
-    "نذكرك بوقت عادتك، ونرسل لك تنبيه لما أحد من أصدقائك يشجعك. تفعيلها مرة وحدة يكفي للاثنين، وتقدرين تغيرينها من إعدادات جوالك متى ما بغيتي." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "We'll remind you at your habit's time and let you know when a friend cheers you on. Turning them on once covers both, and you can change it in your iPhone's Settings at any time."
-          }
-        }
-      }
-    },
-    "يوم جديد وفرصة جديدة، ونجيمة تستناك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A new day, a fresh start, and Nujaima is waiting"
-          }
-        }
-      }
-    },
-    "باقي فرصة تختم يومك بإنجاز صغير" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "There's still time to end your day with a small win"
-          }
-        }
-      }
-    },
-    "باقي فرصة تختمين يومك بإنجاز صغير" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "There's still time to end your day with a small win"
-          }
-        }
-      }
-    },
-    "باقي فرصة يختم يومك بإنجاز صغير" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "There's still time to end your day with a small win"
-          }
-        }
-      }
-    },
-    "متحمس تبدأ إنجازاتك اليوم؟" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ready to make today count?"
-          }
-        }
-      }
-    },
-    "متحمسة تبدئين إنجازاتك اليوم؟" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ready to make today count?"
-          }
-        }
-      }
-    },
-    "نجمتك تستناك، وكل خطوة صغيرة تضويها" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your star is waiting, and every small step lights it up"
-          }
-        }
-      }
-    },
-    "وش أهم شيء ودك تنجزه اليوم؟" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What's the one thing you'd love to get done today?"
-          }
-        }
-      }
-    },
-    "وش قدرت تنجز اليوم؟" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What did you get done today?"
-          }
-        }
-      }
-    },
-    "يوم جديد وإنجازات جديدة تنتظرك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A new day, and new wins waiting for you"
-          }
-        }
-      }
-    },
-    "يوم جديد وفرصة جديدة، وش العادة اللي بتبدأ فيها؟" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A new day, a fresh start. Which habit will you begin with?"
-          }
-        }
-      }
-    },
-    "يوم جديد وفرصة جديدة، وش العادة اللي بتبدئين فيها؟" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A new day, a fresh start. Which habit will you begin with?"
-          }
-        }
-      }
-    },
-    "يوم جديد وفرصة جديدة، ونجمتك تستناك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A new day, a fresh start, and your star is waiting"
-          }
-        }
-      }
-    },
     "%@ · %@ / ١٠٠ نقطة — اختاريها من زر المجموعات" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%1$@” · %2$@ / 100 points — choose it from the constellations button"
-          }
-        }
-      }
-    },
-    "%@ تستناك الليلة، ونجمتك بعد" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ is waiting for you tonight, and so is your star"
-          }
-        }
-      }
-    },
-    "%@ تنفتح لما تكملين %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@” opens when you complete %2$@"
-          }
-        }
-      }
-    },
-    "%@ مقفلة · كل مجموعة تكمليها تفتح وحدة جديدة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” is locked · each constellation you complete opens a new one"
-          }
-        }
-      }
-    },
-    "%@ مقفلة. كل نجمة تكمليها تفتح وحدة جديدة بالترتيب" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” is locked. Each star you complete opens the next one in order"
-          }
-        }
-      }
-    },
-    "أضيفي اسمك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add your name"
-          }
-        }
-      }
-    },
-    "أضيفي عاداتك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add your habits"
-          }
-        }
-      }
-    },
-    "أضيفي عادة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add Habit"
-          }
-        }
-      }
-    },
-    "أضيفي عادة جديدة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add a new habit"
-          }
-        }
-      }
-    },
-    "أضيفي عادتك من هنا" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add your habits here"
-          }
-        }
-      }
-    },
-    "أفكار تبدئين فيها" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ideas to start with"
-          }
-        }
-      }
-    },
-    "أنثى" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Female"
-          }
-        }
-      }
-    },
-    "إنجاز صغير يكفي يبدأ يومك، و%@ وقتها الحين" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One small win is enough to start your day, and it's time for %@"
-          }
-        }
-      }
-    },
-    "ابدئي" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Get Started"
-          }
-        }
-      }
-    },
-    "ابدئي أول عادة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start your first habit"
-          }
-        }
-      }
-    },
-    "ابدئي رحلتك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start Your Journey"
-          }
-        }
-      }
-    },
-    "ابدئي سلسلة جديدة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start a new streak"
-          }
-        }
-      }
-    },
-    "ابدئي عادة مع صديقة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start a habit with a friend"
-          }
-        }
-      }
-    },
-    "اختاروا نجمتكم" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose your star"
-          }
-        }
-      }
-    },
-    "اختاري أيامها ووقت التذكير، وتقدرين تعدلينها متى ما بغيتي" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose its days and reminder time, and change them anytime"
-          }
-        }
-      }
-    },
-    "اختاري عادة وحدة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose one habit"
-          }
-        }
-      }
-    },
-    "اختاري مجموعتك التالية" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose your next constellation"
-          }
-        }
-      }
-    },
-    "اختاري نجمتك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose your star"
-          }
-        }
-      }
-    },
-    "اختاري نجمتك الجاية" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose your next star"
-          }
-        }
-      }
-    },
-    "اختيار عدد المرات من قائمة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose how many times from a list"
-          }
-        }
-      }
-    },
-    "استخدمي فرصة الشهر" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Use this month's chance"
-          }
-        }
-      }
-    },
-    "اسمك وطريقة مخاطبتك وتسجيل الدخول وحذف الحساب" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your name, how we address you, sign-in and account deletion"
-          }
-        }
-      }
-    },
-    "اضغطي على العادة كأنك خلصتيها" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap the habit as if you've done it"
-          }
-        }
-      }
-    },
-    "اضغطي لتسجيل إنجاز اليوم أو إلغائه" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap to mark today as done or undo it"
-          }
-        }
-      }
-    },
-    "اطلعي بدون حفظ" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leave without saving"
-          }
-        }
-      }
-    },
-    "افتحي الرحلة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open the journey"
-          }
-        }
-      }
-    },
-    "اكتبي اسمك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Type your name"
-          }
-        }
-      }
-    },
-    "اكتملت! اختاري مجموعتك التالية من نجمتي" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Complete! Choose your next constellation in My Star"
-          }
-        }
-      }
-    },
-    "التغييرات اللي سويتيها ما راح تنحفظ." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your changes won't be saved."
-          }
-        }
-      }
-    },
-    "المخاطبة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How we address you"
-          }
-        }
-      }
-    },
-    "باقي %@ اليوم، وكل وحدة تضوي سماك أكثر" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ left today, and each one lights up your sky a little more"
-          }
-        }
-      }
-    },
-    "باقي %@ قبل نهاية اليوم، والستريك ينتظرك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ left before the day ends, and your streak is waiting"
-          }
-        }
-      }
-    },
-    "باقي %@، كمل اللي تقدر عليه ونجمتك معك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ left. Do what you can, your star is with you"
-          }
-        }
-      }
-    },
-    "باقي %@، كملي اللي تقدرين عليه ونجمتك معك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ left. Do what you can, your star is with you"
-          }
-        }
-      }
-    },
-    "باقي فرصة تختم يومك بإنجاز صغير: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "There's still time to end your day with a small win: %@"
-          }
-        }
-      }
-    },
-    "باقي فرصة تختمين يومك بإنجاز صغير: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "There's still time to end your day with a small win: %@"
-          }
-        }
-      }
-    },
-    "باقي فرصة يختم يومك بإنجاز صغير: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "There's still time to end your day with a small win: %@"
-          }
-        }
-      }
-    },
-    "تأكدي من الرابط أو رمز الدعوة." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Check the link or the invite code."
-          }
-        }
-      }
-    },
-    "تبين تطلعين بدون حفظ؟" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leave without saving?"
-          }
-        }
-      }
-    },
-    "تغادرين رحلة %@ فقط، وتبقى رحلاتك الثانية. تبقى إنجازاتك السابقة في الرحلة، وتبقى عادتك عندك بدون مشاركة." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You leave only the “%@” journey; your other journeys stay. Your past completions stay in the journey, and you keep the habit without sharing."
-          }
-        }
-      }
-    },
-    "تغييره متاح من الإعدادات متى ما احتجت" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can change this in Settings anytime"
-          }
-        }
-      }
-    },
-    "تقدرين تبدئين عادة ثانية مع صديقة ثانية.\nكل رحلة لها عادتها وأيامها ونقاطها." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can start another habit with another friend.\nEach journey has its own habit, days and points."
-          }
-        }
-      }
-    },
-    "تقدرين ترجّعين الستريك مرة وحدة في الشهر." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "You can restore your streak once a month."
-          }
-        }
-      }
-    },
-    "تقدرين تعدلين إنجاز اليوم بس" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Only today’s completion can be changed"
-          }
-        }
-      }
-    },
-    "تقدرين تغيرينه من الإعدادات متى ما بغيتي." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can change it in Settings anytime."
-          }
-        }
-      }
-    },
-    "جربي تضوين أول نجمة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Light up your first star"
-          }
-        }
-      }
-    },
-    "خطوة وحدة الليلة: %@، وتضوي نجوم %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One step tonight: %1$@, and %2$@'s stars light up"
-          }
-        }
-      }
-    },
-    "خلي نجيمة تذكرك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Let Nujaima remind you"
-          }
-        }
-      }
-    },
-    "ذكر" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Male"
-          }
-        }
-      }
-    },
-    "سجلي دخولك في iCloud من إعدادات الجوال عشان تستخدمين الأصدقاء." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign in to iCloud in your iPhone Settings to use Friends."
-          }
-        }
-      }
-    },
-    "سجّلي دخولك بـ Apple" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign in with Apple"
-          }
-        }
-      }
-    },
-    "سياسة الخصوصية" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privacy Policy"
-          }
-        }
-      }
-    },
-    "شوفي التعريف مرة ثانية" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "See the intro again"
-          }
-        }
-      }
-    },
-    "شوفي نجمتك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "See your star"
-          }
-        }
-      }
-    },
-    "صار لك %@ تضوين، خليها %@ الليلة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ of shining, make it %2$@ tonight"
-          }
-        }
-      }
-    },
-    "صار لك %@ وأنت مستمر بالإنجاز، والليلة يزيد يوم" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You've kept going for %1$@, and tonight adds another day"
-          }
-        }
-      }
-    },
-    "صباح الخير يا %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Good morning, %@"
-          }
-        }
-      }
-    },
-    "صباحك بإنجاز صغير؟ ابدأ بـ%@ ونجمتك تضوي" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start your morning with a small win: %@, and your star lights up"
-          }
-        }
-      }
-    },
-    "صباحك بإنجاز صغير؟ ابدئي بـ%@ ونجمتك تضوي" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start your morning with a small win: %@, and your star lights up"
-          }
-        }
-      }
-    },
-    "صباحك نور" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Morning!"
-          }
-        }
-      }
-    },
-    "صباحك نور يا %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Morning, %@!"
-          }
-        }
-      }
-    },
-    "عاداتك محفوظة على هذا الجهاز. سجّلي دخولك إلى iCloud من إعدادات الجوال لتتزامن مع أجهزتك." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your habits are saved on this device. Sign in to iCloud in your iPhone Settings to sync them across your devices."
-          }
-        }
-      }
-    },
-    "عاداتك ونقاطك تبقى محفوظة في حسابك، وترجع لما تدخلين بنفس Apple ID. حساب iCloud في جوالك ما يتأثر." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your habits and points stay saved in your account and come back when you sign in with the same Apple ID. The iCloud account on your iPhone isn't affected."
-          }
-        }
-      }
-    },
-    "عدد المرات: %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Times a day: %@"
-          }
-        }
-      }
-    },
-    "عشان نجيمة تكلمك بالصيغة الصح" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "So Nujaima uses the right Arabic wording for you"
-          }
-        }
-      }
-    },
-    "فاتح أو داكن، أو حسب جوالك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Light, dark, or match your iPhone"
-          }
-        }
-      }
-    },
-    "فاتك يوم، وكل يوم جديد فرصة تضوي فيها." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "You missed a day. Every new day is another chance to shine."
-          }
-        }
-      }
-    },
-    "فاتك يوم، وكل يوم جديد فرصة تضوين فيها." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "You missed a day. Every new day is another chance to shine."
-          }
-        }
-      }
-    },
-    "كملي" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Keep editing"
-          }
-        }
-      }
-    },
-    "كمّلي عاداتك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finish your habits"
-          }
-        }
-      }
-    },
-    "كيف كان يومك يا %@؟" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How was your day, %@?"
-          }
-        }
-      }
-    },
-    "كيف كان يومك؟" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How was your day?"
-          }
-        }
-      }
-    },
-    "كيف نخاطبك؟" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "How should we address you?"
-          }
-        }
-      }
-    },
-    "لا تخلينه ينطفي! كملي %@ قبل نهاية اليوم" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Don't let it go out! Finish %@ before the day ends"
-          }
-        }
-      }
-    },
-    "لا تنسى %@ قبل تنام، نجمتك تستناك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Don't forget %@ before bed. Your star is waiting"
-          }
-        }
-      }
-    },
-    "لا تنسين %@ قبل تنامين، نجمتك تستناك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Don't forget %@ before bed. Your star is waiting"
-          }
-        }
-      }
-    },
-    "لا، ابدئي من جديد" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No, start fresh"
-          }
-        }
-      }
-    },
-    "لقينا عادات محفوظة على هذا الجهاز من قبل ما تسجلين دخولك. تبين تضيفينها لحسابك؟ تبقى محفوظة على الجهاز في الحالتين." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "We found habits saved on this device before you signed in. Add them to your account? They stay on the device either way."
-          }
-        }
-      }
-    },
-    "ما تقدرين تنجزين عادات يوم ما جاء" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can’t complete habits for a day that hasn’t come yet"
-          }
-        }
-      }
-    },
-    "ما فيه اتصال بالإنترنت. تأكدي من الاتصال وحاولي مرة ثانية." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No internet connection. Check your connection and try again."
-          }
-        }
-      }
-    },
-    "ما فيه تطبيق بريد جاهز على هذا الجوال، بس نقدر ننسخ لك عنوان بريدنا." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "There's no mail app set up on this iPhone, but we can copy our email address for you."
-          }
-        }
-      }
-    },
-    "ما قدرنا نحذف بيانات الأصدقاء من iCloud. تأكدي من الاتصال وحاولي مرة ثانية. ما انحذف شي من بياناتك الشخصية." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "We couldn't delete your Friends data from iCloud. Check your connection and try again. None of your personal data was deleted."
-          }
-        }
-      }
-    },
-    "ما قدرنا نفتح البريد" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't open Mail"
-          }
-        }
-      }
-    },
-    "ما قدرنا نوقف تسجيل الدخول بـ Apple لوهج، فما انحذف شي. تأكدي من الاتصال وحاولي مرة ثانية." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "We couldn't stop Sign in with Apple for Wahj, so nothing was deleted. Check your connection and try again."
-          }
-        }
-      }
-    },
-    "متحمس تبدأ إنجازاتك اليوم؟ %@ أول خطوة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ready to get going today? %@ is your first step"
-          }
-        }
-      }
-    },
-    "متحمسة تبدئين إنجازاتك اليوم؟ %@ أول خطوة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ready to get going today? %@ is your first step"
-          }
-        }
-      }
-    },
-    "مساء الخير يا %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Good evening, %@"
-          }
-        }
-      }
-    },
-    "من نجمتي تشوفين نجمتك وهي تكمل، ومن أصدقائي تبدئين عادة مع صديقة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In “My Star” you watch your star come together, and in “Friends” you start a habit with a friend"
-          }
-        }
-      }
-    },
-    "نجيمة تسأل عنك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nujaima's checking in"
-          }
-        }
-      }
-    },
-    "نجيمة تسأل عنك يا %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nujaima's checking in, %@"
-          }
-        }
-      }
-    },
-    "نجيمة تنتظرك في السماء، ونجوم %@ مشتاقة لك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nujaima is waiting for you in the sky, and %@'s stars miss you"
-          }
-        }
-      }
-    },
-    "نجيمة تنتظرك في السماء، ونجوم %@ مشتاقة لك، ارجعي ضويها" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nujaima is waiting for you in the sky, and the stars of “%@” miss you. Come back and light them"
-          }
-        }
-      }
-    },
-    "نجيمة صحت قبلك، و%@ على موعدها" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nujaima is up already, and it's time for %@"
-          }
-        }
-      }
-    },
-    "نذكرك بوقت عادتك، ونرسل لك تنبيه بالليل لو باقي شي ما سويتيه. تقدرين تغيرينها من إعدادات جوالك متى ما بغيتي." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "We'll remind you when it's time for your habit, and in the evening if something's still left. You can change this anytime in your iPhone's Settings."
-          }
-        }
-      }
-    },
-    "نرسل لك تنبيه لما أحد من أصدقائك يشجعك في رحلتكم، ونذكرك بعاداتك. تقدرين تغيرينها من إعدادات جوالك متى ما بغيتي." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "We'll let you know when a friend cheers you on in your journey, and remind you of your habits. You can change this anytime in your iPhone's Settings."
-          }
-        }
-      }
-    },
-    "نسخ البريد" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copy Email Address"
-          }
-        }
-      }
-    },
-    "هذا الجهاز مو متصل بـ iCloud: عاداتك محفوظة عليه، وتتزامن لما تسجلين دخولك إلى iCloud من الإعدادات." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iCloud isn't connected on this device: your habits are saved here and will sync once you sign in to iCloud in Settings."
-          }
-        }
-      }
-    },
-    "هلا فريق وهج،\n\nعندي اقتراح أو ملاحظة أو سؤال:\n\n" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hi Wahj team,\n\nI have a suggestion, some feedback or a question:\n\n"
-          }
-        }
-      }
-    },
-    "وش أهم شيء ودك تنجزه اليوم؟ %@ بداية حلوة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What matters most to you today? %@ is a lovely start"
-          }
-        }
-      }
-    },
-    "وش حابة نناديك؟" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What should we call you?"
-          }
-        }
-      }
-    },
-    "وش قدرت تنجز اليوم؟ باقي %@ وتختم يومك بنور" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What did you get done today? %@ left to end your day shining"
-          }
-        }
-      }
-    },
-    "وش قدرت تنجز اليوم؟ باقي %@ ويكتمل يومك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What did you get done today? Just %@ left to complete your day"
-          }
-        }
-      }
-    },
-    "ينحذف نهائيًا من هذا الجهاز ومن iCloud: عاداتك وإنجازاتك ونقاطك ونجومك وإعداداتك، ورحلاتك مع الأصدقاء ودعواتك وتشجيعك، وتطلعين من رحلات أصدقائك. ما ينحذف شي من بيانات أصدقائك. ما تقدرين تتراجعين عن هذا." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permanently deleted from this device and iCloud: your habits, completions, points, stars and settings, your journeys with friends, your invites and encouragement, and you leave your friends' journeys. None of your friends' own data is deleted. This can't be undone."
-          }
-        }
-      }
-    },
-    "يوم جديد" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A new day"
-          }
-        }
-      }
-    },
-    "يوم جديد وإنجازات جديدة، %@ أول خطوة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A new day, new wins. %@ is your first step"
-          }
-        }
-      }
-    },
-    "يوم جديد وفرصة جديدة، %@ تنتظرك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A new day and a fresh chance. %@ is waiting for you"
-          }
-        }
-      }
-    },
-    "يوم جديد يا %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A new day, %@"
-          }
-        }
-      }
-    },
-    " أو " : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " or "
-          }
-        }
-      }
-    },
-    " و" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " and "
-          }
-        }
-      }
-    },
-    " يا %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : ", %@"
           }
         }
       }
@@ -1609,128 +78,15 @@
         }
       }
     },
-    "%@ تستناك الليلة، خل نجوم %@ تلمع" : {
+    "%@ · %@ من ١٠٠" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ تستناك الليلة، خلّ نجوم %2$@ تلمع"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@” is waiting for you tonight, let the stars of “%2$@” shine"
+            "value" : "%1$@ · %2$@ من ١٠٠"
           }
         }
       }
-    },
-    "%@ تنفتح لما تكمل %@" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ تنفتح لما تكمل %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@” opens when you complete %2$@"
-          }
-        }
-      }
-    },
-    "%@ صارت في عاداتك، وكل ما سويتها تضوي جزء من نجمتك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” is now in your habits, and each time you do it, part of your star lights up"
-          }
-        }
-      }
-    },
-    "%@ مقفلة · كل مجموعة تكملها تفتح وحدة جديدة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” is locked · each constellation you complete opens a new one"
-          }
-        }
-      }
-    },
-    "%@ مقفلة. باقي %@ وتكتمل %@ وتنفتح لك نجمتين جديدة" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ مقفلة. باقي %2$@ وتكتمل %3$@ وتنفتح لك نجمتين جديدة"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@” is locked. %2$@ more to complete “%3$@” and open two new stars"
-          }
-        }
-      }
-    },
-    "%@ مقفلة. كل نجمة تكملها تفتح وحدة جديدة بالترتيب" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” is locked. Each star you complete opens the next one in order"
-          }
-        }
-      }
-    },
-    "%@ مكتملة · ١٠٠ نقطة" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” complete · 100 points"
-          }
-        }
-      }
-    },
-    "%@ وقتها الحين، نجمتك متحمسة تشوفك" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "It's time for “%@”, your star can't wait to see you"
-          }
-        }
-      }
-    },
-    "حسب الجهاز يتبدل تلقائياً مع إعدادات جوالك" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "“Match Device” switches automatically with your phone’s settings"
-          }
-        }
-      }
-    },
-    "حسب الجهاز يتبدّل تلقائيًا مع إعدادات جوالك" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“Device” follows your iPhone's settings automatically"
-          }
-        }
-      }
-    },
-    "%@" : {
-
     },
     "%@ · أنت فقط" : {
       "localizations" : {
@@ -1804,6 +160,9 @@
         }
       }
     },
+    "%@ / ١٠٠" : {
+
+    },
     "%@ / ١٠٠ نقطة" : {
       "localizations" : {
         "en" : {
@@ -1825,11 +184,88 @@
       }
     },
     "%@ أيام متتالية" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "%@ days in a row"
+          }
+        }
+      }
+    },
+    "%@ تستناك الليلة، خل نجوم %@ تلمع" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ تستناك الليلة، خلّ نجوم %2$@ تلمع"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” is waiting for you tonight, let the stars of “%2$@” shine"
+          }
+        }
+      }
+    },
+    "%@ تستناك الليلة، ونجمتك بعد" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is waiting for you tonight, and so is your star"
+          }
+        }
+      }
+    },
+    "%@ تستناك الليلة، ونجيمة بعد" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is waiting for you tonight, and so is Nujaima"
+          }
+        }
+      }
+    },
+    "%@ تنفتح لما تكمل %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ تنفتح لما تكمل %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” opens when you complete %2$@"
+          }
+        }
+      }
+    },
+    "%@ تنفتح لما تكملين %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” opens when you complete %2$@"
+          }
+        }
+      }
+    },
+    "%@ صارت في عاداتك، وكل ما سويتها تضوي جزء من نجمتك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is now in your habits, and each time you do it, part of your star lights up"
           }
         }
       }
@@ -1840,6 +276,87 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "%@×"
+          }
+        }
+      }
+    },
+    "%@ مقفلة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%@ is locked"
+          }
+        }
+      }
+    },
+    "%@ مقفلة · كل مجموعة تكملها تفتح وحدة جديدة" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is locked · each constellation you complete opens a new one"
+          }
+        }
+      }
+    },
+    "%@ مقفلة · كل مجموعة تكمليها تفتح وحدة جديدة" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is locked · each constellation you complete opens a new one"
+          }
+        }
+      }
+    },
+    "%@ مقفلة. باقي %@ وتكتمل %@ وتنفتح لك نجمتين جديدة" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ مقفلة. باقي %2$@ وتكتمل %3$@ وتنفتح لك نجمتين جديدة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” is locked. %2$@ more to complete “%3$@” and open two new stars"
+          }
+        }
+      }
+    },
+    "%@ مقفلة. كل نجمة تكملها تفتح وحدة جديدة بالترتيب" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is locked. Each star you complete opens the next one in order"
+          }
+        }
+      }
+    },
+    "%@ مقفلة. كل نجمة تكمليها تفتح وحدة جديدة بالترتيب" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is locked. Each star you complete opens the next one in order"
+          }
+        }
+      }
+    },
+    "%@ مكتملة · ١٠٠ نقطة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” complete · 100 points"
           }
         }
       }
@@ -1878,6 +395,7 @@
       }
     },
     "%@ من %@ يوم" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1903,18 +421,12 @@
         }
       }
     },
-    "صار لك %@ تضوي، خلها %@ الليلة" : {
+    "%@ وقتها الحين، نجمتك متحمسة تشوفك" : {
       "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ أيام وأنت تضوي، خلّها %2$@ الليلة"
-          }
-        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ of shining, make it %2$@ tonight"
+            "value" : "It's time for “%@”, your star can't wait to see you"
           }
         }
       }
@@ -2019,6 +531,7 @@
       }
     },
     "%lld أيام متتالية" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -2153,6 +666,16 @@
     "XXXXX-XXXXX-XXXXX-XXXXX" : {
 
     },
+    "أحد أصدقائك في وهج يشجعك. كملوا نجمتكم سوا!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A friend in Wahj is cheering you on. Keep lighting your star together!"
+          }
+        }
+      }
+    },
     "أصدقاؤك" : {
       "localizations" : {
         "en" : {
@@ -2243,6 +766,56 @@
         }
       }
     },
+    "أضيفي اسمك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your name"
+          }
+        }
+      }
+    },
+    "أضيفي عاداتك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your habits"
+          }
+        }
+      }
+    },
+    "أضيفي عادة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Habit"
+          }
+        }
+      }
+    },
+    "أضيفي عادة جديدة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a new habit"
+          }
+        }
+      }
+    },
+    "أضيفي عادتك من هنا" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your habits here"
+          }
+        }
+      }
+    },
     "أعد كتابة كلمة المرور" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2255,6 +828,16 @@
       }
     },
     "أفكار تبدأ فيها" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ideas to start with"
+          }
+        }
+      }
+    },
+    "أفكار تبدئين فيها" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2294,6 +877,19 @@
         }
       }
     },
+    "أنثى" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Female"
+          }
+        }
+      }
+    },
+    "أنجز اليوم" : {
+
+    },
     "أنجز عادة اليوم" : {
       "localizations" : {
         "en" : {
@@ -2305,6 +901,7 @@
       }
     },
     "أنجزت %@ من %@ عادات اليوم" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -2422,12 +1019,12 @@
         }
       }
     },
-    "خلص %@ وتضوي جزء جديد من نجمتك" : {
+    "إنجاز صغير يكفي يبدأ يومك، و%@ وقتها الحين" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Finish “%@” and light a new part of your star"
+            "value" : "One small win is enough to start your day, and it's time for %@"
           }
         }
       }
@@ -2444,6 +1041,7 @@
       }
     },
     "إنقاص عدد المرات" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2525,6 +1123,60 @@
         }
       }
     },
+    "ابدئي" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get Started"
+          }
+        }
+      }
+    },
+    "ابدئي أول عادة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start your first habit"
+          }
+        }
+      }
+    },
+    "ابدئي رحلتك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Your Journey"
+          }
+        }
+      }
+    },
+    "ابدئي سلسلة جديدة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a new streak"
+          }
+        }
+      }
+    },
+    "ابدئي عادة جديدة مع صديقة" : {
+
+    },
+    "ابدئي عادة مع صديقة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a habit with a friend"
+          }
+        }
+      }
+    },
     "اختار أيامها ووقت التذكير، وتقدر تعدلها متى ما بغيت" : {
       "localizations" : {
         "en" : {
@@ -2554,6 +1206,9 @@
           }
         }
       }
+    },
+    "اختار عادة ونجمة جديدة، وادعُ صديق تبدون رحلتها سوا" : {
+
     },
     "اختار لون وهج" : {
       "extractionState" : "stale",
@@ -2606,6 +1261,66 @@
         }
       }
     },
+    "اختاروا نجمتكم" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your star"
+          }
+        }
+      }
+    },
+    "اختاري أيامها ووقت التذكير، وتقدرين تعدلينها متى ما بغيتي" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose its days and reminder time, and change them anytime"
+          }
+        }
+      }
+    },
+    "اختاري عادة وحدة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose one habit"
+          }
+        }
+      }
+    },
+    "اختاري مجموعتك التالية" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your next constellation"
+          }
+        }
+      }
+    },
+    "اختاري نجمتك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your star"
+          }
+        }
+      }
+    },
+    "اختاري نجمتك الجاية" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your next star"
+          }
+        }
+      }
+    },
     "اختيار المجموعة" : {
       "localizations" : {
         "en" : {
@@ -2626,12 +1341,65 @@
         }
       }
     },
+    "اختيار عدد المرات من قائمة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose how many times from a list"
+          }
+        }
+      }
+    },
     "اختيار وقت التذكير" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Choose reminder time"
+          }
+        }
+      }
+    },
+    "ادعُ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite"
+          }
+        }
+      }
+    },
+    "ادعُ أحد يكملها معك، أو افتحها وكمّلها" : {
+
+    },
+    "ادعُ صديق لهذي الرحلة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite a friend to this journey"
+          }
+        }
+      }
+    },
+    "ادعي" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite"
+          }
+        }
+      }
+    },
+    "ادعي صديقة لهذي الرحلة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite a friend to this journey"
           }
         }
       }
@@ -2652,6 +1420,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You have used this month's chance. It comes back at the start of next month."
+          }
+        }
+      }
+    },
+    "استخدمي فرصة الشهر" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this month's chance"
+          }
+        }
+      }
+    },
+    "اسحب العادة لتعديلها أو حذفها" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Swipe a habit to edit or delete it"
+          }
+        }
+      }
+    },
+    "اسحبي العادة لتعديلها أو حذفها" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Swipe a habit to edit or delete it"
           }
         }
       }
@@ -2677,11 +1475,22 @@
       }
     },
     "اسمك وتسجيل الدخول وحذف الحساب" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your name, sign-in and deleting your account"
+          }
+        }
+      }
+    },
+    "اسمك وطريقة مخاطبتك وتسجيل الدخول وحذف الحساب" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your name, how we address you, sign-in and account deletion"
           }
         }
       }
@@ -2726,6 +1535,27 @@
         }
       }
     },
+    "اضغطي على العادة كأنك خلصتيها" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the habit as if you've done it"
+          }
+        }
+      }
+    },
+    "اضغطي لتسجيل إنجاز اليوم أو إلغائه" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to mark today as done or undo it"
+          }
+        }
+      }
+    },
     "اطلب من صديقك دعوة جديدة." : {
       "localizations" : {
         "en" : {
@@ -2737,6 +1567,16 @@
       }
     },
     "اطلع بدون حفظ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave without saving"
+          }
+        }
+      }
+    },
+    "اطلعي بدون حفظ" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2776,6 +1616,16 @@
         }
       }
     },
+    "افتحي الرحلة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the journey"
+          }
+        }
+      }
+    },
     "اكتب اسمك" : {
       "localizations" : {
         "en" : {
@@ -2804,6 +1654,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Use a password with at least 6 characters."
+          }
+        }
+      }
+    },
+    "اكتبي اسمك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type your name"
           }
         }
       }
@@ -2868,11 +1728,43 @@
         }
       }
     },
-    "اكتملت! اختار مجموعتك التالية من نجمتي" : {
+    "اكتملت! اختار مجموعتك التالية من سمائي" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "Complete! Choose your next constellation in My Sky"
+          }
+        }
+      }
+    },
+    "اكتملت! اختار مجموعتك التالية من نجمتي" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Complete! Choose your next constellation in My Star"
+          }
+        }
+      }
+    },
+    "اكتملت! اختاري مجموعتك التالية من سمائي" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Complete! Choose your next constellation in My Sky"
+          }
+        }
+      }
+    },
+    "اكتملت! اختاري مجموعتك التالية من نجمتي" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "Complete! Choose your next constellation in My Star"
           }
         }
@@ -3021,6 +1913,16 @@
       }
     },
     "التغييرات اللي سويتها ما راح تنحفظ." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your changes won't be saved."
+          }
+        }
+      }
+    },
+    "التغييرات اللي سويتيها ما راح تنحفظ." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3247,6 +2149,7 @@
       }
     },
     "الستريك %@ أيام" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3256,7 +2159,18 @@
         }
       }
     },
+    "الستريك: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Streak: %@"
+          }
+        }
+      }
+    },
     "السماء بانتظارك الليلة، كمل %@ وخل نجوم %@ تلمع" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -3431,6 +2345,16 @@
         }
       }
     },
+    "المخاطبة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How we address you"
+          }
+        }
+      }
+    },
     "المدة" : {
       "localizations" : {
         "en" : {
@@ -3528,6 +2452,59 @@
         }
       }
     },
+    "انتهت الرحلة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journey ended"
+          }
+        }
+      }
+    },
+    "انتهت الرحلة · نقاطك محفوظة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This journey has ended · your points are saved"
+          }
+        }
+      }
+    },
+    "انتهت رحلتك مع %@ في %@. عادتك ونقاطك باقية، والرحلة محفوظة في «رحلات سابقة»." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "انتهت رحلتك مع %1$@ في %2$@. عادتك ونقاطك باقية، والرحلة محفوظة في «رحلات سابقة»."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your journey with %1$@ in %2$@ has ended. Your habit and points stay, and the journey is saved in Past journeys."
+          }
+        }
+      }
+    },
+    "انتهت رحلتك مع %@ في %@. عادتك ونقاطك باقية، والرحلة محفوظة في رحلاتك السابقة." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "انتهت رحلتك مع %1$@ في %2$@. عادتك ونقاطك باقية، والرحلة محفوظة في رحلاتك السابقة."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Your journey with %1$@ in %2$@ has ended. Your habit and points stay, and the journey is saved in Past journeys."
+          }
+        }
+      }
+    },
     "انتهت صلاحية الدعوة" : {
       "localizations" : {
         "en" : {
@@ -3579,6 +2556,7 @@
       }
     },
     "باقي %@ اليوم وتضوي نجمتك" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3588,12 +2566,33 @@
         }
       }
     },
+    "باقي %@ اليوم، وكل وحدة تضوي سماك أكثر" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ left today, and each one lights up your sky a little more"
+          }
+        }
+      }
+    },
     "باقي %@ اليوم… كل وحدة تضوي سماك أكثر" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ left today… each one lights your sky more"
+          }
+        }
+      }
+    },
+    "باقي %@ قبل نهاية اليوم، والستريك ينتظرك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ left before the day ends, and your streak is waiting"
           }
         }
       }
@@ -3624,6 +2623,26 @@
         }
       }
     },
+    "باقي %@، كمل اللي تقدر عليه ونجمتك معك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ left. Do what you can, your star is with you"
+          }
+        }
+      }
+    },
+    "باقي %@، كملي اللي تقدرين عليه ونجمتك معك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ left. Do what you can, your star is with you"
+          }
+        }
+      }
+    },
     "باقي ٦ نجوم وتكتمل الدب الأكبر" : {
       "localizations" : {
         "en" : {
@@ -3634,12 +2653,82 @@
         }
       }
     },
+    "باقي فرصة تختم يومك بإنجاز صغير" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's still time to end your day with a small win"
+          }
+        }
+      }
+    },
+    "باقي فرصة تختم يومك بإنجاز صغير: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's still time to end your day with a small win: %@"
+          }
+        }
+      }
+    },
+    "باقي فرصة تختمين يومك بإنجاز صغير" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's still time to end your day with a small win"
+          }
+        }
+      }
+    },
+    "باقي فرصة تختمين يومك بإنجاز صغير: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's still time to end your day with a small win: %@"
+          }
+        }
+      }
+    },
+    "باقي فرصة يختم يومك بإنجاز صغير" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's still time to end your day with a small win"
+          }
+        }
+      }
+    },
+    "باقي فرصة يختم يومك بإنجاز صغير: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's still time to end your day with a small win: %@"
+          }
+        }
+      }
+    },
     "بالمتابعة توافق على الشروط والخصوصية" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "By continuing, you agree to the Terms and Privacy Policy"
+          }
+        }
+      }
+    },
+    "بانتظار أول صديق" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for the first friend"
           }
         }
       }
@@ -3685,6 +2774,16 @@
         }
       }
     },
+    "تأكدي من الرابط أو رمز الدعوة." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the link or the invite code."
+          }
+        }
+      }
+    },
     "تأكيد كلمة المرور" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -3708,6 +2807,16 @@
       }
     },
     "تبي تطلع بدون حفظ؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leave without saving?"
+          }
+        }
+      }
+    },
+    "تبين تطلعين بدون حفظ؟" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3916,7 +3025,27 @@
         }
       }
     },
+    "تعريف التطبيق والتواصل معنا" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About the app, and how to reach us"
+          }
+        }
+      }
+    },
     "تغادر رحلة %@ فقط، وتبقى رحلاتك الثانية. تبقى إنجازاتك السابقة في الرحلة، وتبقى عادتك عندك بدون مشاركة." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You leave only the “%@” journey; your other journeys stay. Your past completions stay in the journey, and you keep the habit without sharing."
+          }
+        }
+      }
+    },
+    "تغادرين رحلة %@ فقط، وتبقى رحلاتك الثانية. تبقى إنجازاتك السابقة في الرحلة، وتبقى عادتك عندك بدون مشاركة." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3932,6 +3061,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Change name"
+          }
+        }
+      }
+    },
+    "تغييره متاح من الإعدادات متى ما احتجت" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can change this in Settings anytime"
           }
         }
       }
@@ -4007,6 +3146,47 @@
         }
       }
     },
+    "تقدرين تبدئين عادة ثانية مع صديقة ثانية.\nكل رحلة لها عادتها وأيامها ونقاطها." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can start another habit with another friend.\nEach journey has its own habit, days and points."
+          }
+        }
+      }
+    },
+    "تقدرين ترجّعين الستريك مرة وحدة في الشهر." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "You can restore your streak once a month."
+          }
+        }
+      }
+    },
+    "تقدرين تعدلين إنجاز اليوم بس" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only today’s completion can be changed"
+          }
+        }
+      }
+    },
+    "تقدرين تغيرينه من الإعدادات متى ما بغيتي." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can change it in Settings anytime."
+          }
+        }
+      }
+    },
     "تقدم اليوم: %lld من %lld نقطة. النجمة %lld: %lld من ١٠٠ نقطة" : {
       "localizations" : {
         "ar" : {
@@ -4034,6 +3214,7 @@
       }
     },
     "تقليل المدة يومًا" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4136,6 +3317,16 @@
         }
       }
     },
+    "تنتظر أول صديق" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for a first friend"
+          }
+        }
+      }
+    },
     "تنتهي %@" : {
       "localizations" : {
         "en" : {
@@ -4166,16 +3357,6 @@
         }
       }
     },
-    "تعريف التطبيق والتواصل معنا" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "About the app, and how to reach us"
-          }
-        }
-      }
-    },
     "ث" : {
       "localizations" : {
         "en" : {
@@ -4197,6 +3378,17 @@
       }
     },
     "جرب تضوي أول نجمة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light up your first star"
+          }
+        }
+      }
+    },
+    "جربي تضوين أول نجمة" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4342,6 +3534,28 @@
         }
       }
     },
+    "حسب الجهاز يتبدل تلقائياً مع إعدادات جوالك" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "“Match Device” switches automatically with your phone’s settings"
+          }
+        }
+      }
+    },
+    "حسب الجهاز يتبدّل تلقائيًا مع إعدادات جوالك" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Device” follows your iPhone's settings automatically"
+          }
+        }
+      }
+    },
     "حفظ" : {
       "localizations" : {
         "en" : {
@@ -4402,12 +3616,33 @@
         }
       }
     },
+    "خطوة وحدة الليلة: %@، وتضوي نجوم %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One step tonight: %1$@, and %2$@'s stars light up"
+          }
+        }
+      }
+    },
     "خل نجيمة تذكرك" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Let Nujaima remind you"
+          }
+        }
+      }
+    },
+    "خلص %@ وتضوي جزء جديد من نجمتك" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish “%@” and light a new part of your star"
           }
         }
       }
@@ -4422,7 +3657,18 @@
         }
       }
     },
+    "خلي نجيمة تذكرك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let Nujaima remind you"
+          }
+        }
+      }
+    },
     "خيارات الرحلة" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4433,6 +3679,7 @@
       }
     },
     "خيارات العادة" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4472,6 +3719,12 @@
         }
       }
     },
+    "دعوة" : {
+
+    },
+    "دعوة صديق لهذي الرحلة" : {
+
+    },
     "دعوة من %@ لرحلة مشتركة" : {
       "localizations" : {
         "en" : {
@@ -4508,6 +3761,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Cassiopeia"
+          }
+        }
+      }
+    },
+    "ذكر" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Male"
           }
         }
       }
@@ -4552,12 +3815,77 @@
         }
       }
     },
+    "رحلات تنتظر صديق" : {
+
+    },
+    "رحلات سابقة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past journeys"
+          }
+        }
+      }
+    },
     "رحلاتك الثانية" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your other journeys"
+          }
+        }
+      }
+    },
+    "رحلاتك اللي تنتظر صديق ينضم لها" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your journeys waiting for a friend to join"
+          }
+        }
+      }
+    },
+    "رحلاتك محفوظة، وبتظهر أول ما يرجع الاتصال" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your journeys are safe and will appear once we're connected"
+          }
+        }
+      }
+    },
+    "رحلاتي" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My Journeys"
+          }
+        }
+      }
+    },
+    "رحلاتي وخيارات الرحلة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My journeys and journey options"
+          }
+        }
+      }
+    },
+    "رحلة سابقة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Past journey"
           }
         }
       }
@@ -4613,6 +3941,7 @@
       }
     },
     "زيادة المدة يومًا" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4623,6 +3952,7 @@
       }
     },
     "زيادة عدد المرات" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4651,6 +3981,9 @@
           }
         }
       }
+    },
+    "ساهم بـ %@ نقطة" : {
+
     },
     "ستريكك %@" : {
       "localizations" : {
@@ -4693,6 +4026,26 @@
         }
       }
     },
+    "سجّلي دخولك بـ Apple" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with Apple"
+          }
+        }
+      }
+    },
+    "سجلي دخولك في iCloud من إعدادات الجوال عشان تستخدمين الأصدقاء." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in to iCloud in your iPhone Settings to use Friends."
+          }
+        }
+      }
+    },
     "سمائي" : {
       "localizations" : {
         "en" : {
@@ -4704,6 +4057,7 @@
       }
     },
     "سماك تنتظرك" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4729,6 +4083,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "I did a habit"
+          }
+        }
+      }
+    },
+    "سياسة الخصوصية" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        }
+      }
+    },
+    "شارك رابط الدعوة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share the invite link"
+          }
+        }
+      }
+    },
+    "شاركي رابط الدعوة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share the invite link"
           }
         }
       }
@@ -4805,7 +4189,6 @@
       }
     },
     "شوف التعريف مرة ثانية" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4816,6 +4199,26 @@
       }
     },
     "شوف نجمتك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See your star"
+          }
+        }
+      }
+    },
+    "شوفي التعريف مرة ثانية" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the intro again"
+          }
+        }
+      }
+    },
+    "شوفي نجمتك" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4886,6 +4289,42 @@
         }
       }
     },
+    "صار لك %@ تضوي، خلها %@ الليلة" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ أيام وأنت تضوي، خلّها %2$@ الليلة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of shining, make it %2$@ tonight"
+          }
+        }
+      }
+    },
+    "صار لك %@ تضوين، خليها %@ الليلة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of shining, make it %2$@ tonight"
+          }
+        }
+      }
+    },
+    "صار لك %@ وأنت مستمر بالإنجاز، والليلة يزيد يوم" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You've kept going for %1$@, and tonight adds another day"
+          }
+        }
+      }
+    },
     "صباح الخير" : {
       "localizations" : {
         "en" : {
@@ -4896,12 +4335,84 @@
         }
       }
     },
+    "صباح الخير يا %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good morning, %@"
+          }
+        }
+      }
+    },
+    "صباحك بإنجاز صغير؟ ابدأ بـ%@ ونجمتك تضوي" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start your morning with a small win: %@, and your star lights up"
+          }
+        }
+      }
+    },
+    "صباحك بإنجاز صغير؟ ابدئي بـ%@ ونجمتك تضوي" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start your morning with a small win: %@, and your star lights up"
+          }
+        }
+      }
+    },
+    "صباحك نور" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morning!"
+          }
+        }
+      }
+    },
+    "صباحك نور يا %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morning, %@!"
+          }
+        }
+      }
+    },
     "صديق" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Friend"
+          }
+        }
+      }
+    },
+    "صديقتك غادرت الرحلة، ورحلتك ونقاطها باقية مثل ما هي. تقدرين تدعين صديقة جديدة تكملها معك." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your friend left this journey. Your journey and its points are still here, and you can invite a new friend to finish it with you."
+          }
+        }
+      }
+    },
+    "صديقك غادر الرحلة، ورحلتك ونقاطها باقية مثل ما هي. تقدر تدعو صديق جديد يكملها معك." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your friend left this journey. Your journey and its points are still here, and you can invite a new friend to finish it with you."
           }
         }
       }
@@ -5015,6 +4526,17 @@
         }
       }
     },
+    "عاداتك محفوظة على هذا الجهاز. سجّلي دخولك إلى iCloud من إعدادات الجوال لتتزامن مع أجهزتك." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your habits are saved on this device. Sign in to iCloud in your iPhone Settings to sync them across your devices."
+          }
+        }
+      }
+    },
     "عاداتك ونقاطك تبقى محفوظة" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5037,6 +4559,16 @@
       }
     },
     "عاداتك ونقاطك تبقى محفوظة في حسابك، وترجع لما تدخل بنفس Apple ID. حساب iCloud في جوالك ما يتأثر." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your habits and points stay saved in your account and come back when you sign in with the same Apple ID. The iCloud account on your iPhone isn't affected."
+          }
+        }
+      }
+    },
+    "عاداتك ونقاطك تبقى محفوظة في حسابك، وترجع لما تدخلين بنفس Apple ID. حساب iCloud في جوالك ما يتأثر." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5078,12 +4610,25 @@
         }
       }
     },
+    "عادة جديدة مع صديق" : {
+
+    },
     "عادة واحدة، أنت وصديقك، ونجمة تطوّرونها سوا." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "One habit, you and your friend, and a star you grow together."
+          }
+        }
+      }
+    },
+    "عادة ونجمة جديدة، ورحلة جديدة بينكم" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new habit, a new star and a new journey together"
           }
         }
       }
@@ -5115,6 +4660,26 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Times per Day"
+          }
+        }
+      }
+    },
+    "عدد المرات: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Times a day: %@"
+          }
+        }
+      }
+    },
+    "عشان نجيمة تكلمك بالصيغة الصح" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So Nujaima uses the right Arabic wording for you"
           }
         }
       }
@@ -5151,6 +4716,7 @@
       }
     },
     "غادر الرحلة" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5159,6 +4725,9 @@
           }
         }
       }
+    },
+    "غادرت الرحلة · نقاطها باقية فيها" : {
+
     },
     "غير متصل بـ iCloud" : {
       "extractionState" : "stale",
@@ -5191,6 +4760,36 @@
         }
       }
     },
+    "فاتح أو داكن، أو حسب جوالك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light, dark, or match your iPhone"
+          }
+        }
+      }
+    },
+    "فاتك يوم، وكل يوم جديد فرصة تضوي فيها." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "You missed a day. Every new day is another chance to shine."
+          }
+        }
+      }
+    },
+    "فاتك يوم، وكل يوم جديد فرصة تضوين فيها." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "You missed a day. Every new day is another chance to shine."
+          }
+        }
+      }
+    },
     "فعّل Email/Password من إعدادات Authentication في Firebase." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5201,6 +4800,9 @@
           }
         }
       }
+    },
+    "في هذي الرحلة" : {
+
     },
     "قبل ما نبدأ" : {
       "localizations" : {
@@ -5364,6 +4966,7 @@
       }
     },
     "كل نجومها مضيئة، وانفتحت %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5452,12 +5055,72 @@
         }
       }
     },
+    "كملي" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep editing"
+          }
+        }
+      }
+    },
+    "كمّلي عاداتك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish your habits"
+          }
+        }
+      }
+    },
     "كوكبات مكتملة: %lld" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Completed constellations: %lld"
+          }
+        }
+      }
+    },
+    "كيف كان يومك يا %@؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How was your day, %@?"
+          }
+        }
+      }
+    },
+    "كيف كان يومك؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How was your day?"
+          }
+        }
+      }
+    },
+    "كيف نخاطبك؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How should we address you?"
+          }
+        }
+      }
+    },
+    "لا تخلينه ينطفي! كملي %@ قبل نهاية اليوم" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't let it go out! Finish %@ before the day ends"
           }
         }
       }
@@ -5472,6 +5135,48 @@
         }
       }
     },
+    "لا تنسى %@ قبل تنام، نجمتك تستناك" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't forget %@ before bed. Your star is waiting"
+          }
+        }
+      }
+    },
+    "لا تنسى %@ قبل تنام، نجيمة تستناك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't forget %@ before bed. Nujaima is waiting"
+          }
+        }
+      }
+    },
+    "لا تنسين %@ قبل تنامين، نجمتك تستناك" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't forget %@ before bed. Your star is waiting"
+          }
+        }
+      }
+    },
+    "لا تنسين %@ قبل تنامين، نجيمة تستناك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't forget %@ before bed. Nujaima is waiting"
+          }
+        }
+      }
+    },
     "لا، ابدأ من جديد" : {
       "localizations" : {
         "en" : {
@@ -5482,7 +5187,27 @@
         }
       }
     },
+    "لا، ابدئي من جديد" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No, start fresh"
+          }
+        }
+      }
+    },
     "لقينا عادات محفوظة على هذا الجهاز من قبل ما تسجل دخولك. تبي تضيفها لحسابك؟ تبقى محفوظة على الجهاز في الحالتين." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We found habits saved on this device before you signed in. Add them to your account? They stay on the device either way."
+          }
+        }
+      }
+    },
+    "لقينا عادات محفوظة على هذا الجهاز من قبل ما تسجلين دخولك. تبين تضيفينها لحسابك؟ تبقى محفوظة على الجهاز في الحالتين." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5522,6 +5247,26 @@
         }
       }
     },
+    "ليلتك نور" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have a lovely evening"
+          }
+        }
+      }
+    },
+    "ليلتك نور يا %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have a lovely evening, %@"
+          }
+        }
+      }
+    },
     "ليلي" : {
       "localizations" : {
         "en" : {
@@ -5541,6 +5286,9 @@
           }
         }
       }
+    },
+    "ما أنجز اليوم بعد" : {
+
     },
     "ما أنجز عادة اليوم بعد" : {
       "localizations" : {
@@ -5562,6 +5310,39 @@
         }
       }
     },
+    "ما انضم أحد بعد. رحلتك ونقاطها محفوظة، وتقدر تدعو صديق يكملها معك." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No one has joined yet. Your journey and its points are saved, and you can invite a friend to finish it with you."
+          }
+        }
+      }
+    },
+    "ما انضم أحد بعد. رحلتك ونقاطها محفوظة، وتقدرين تدعين صديقة تكملها معك." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No one has joined yet. Your journey and its points are saved, and you can invite a friend to finish it with you."
+          }
+        }
+      }
+    },
+    "ما بقى أحد في رحلتك المشتركة فانتهت. عادتك ونقاطك باقية، والرحلة محفوظة في «رحلات سابقة»." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No one is left in your shared journey, so it has ended. Your habit and points stay, and the journey is saved in Past journeys."
+          }
+        }
+      }
+    },
     "ما بقى أحد في رحلتك المشتركة فانتهت. عادتك ونقاطك باقية، والرحلة محفوظة في رحلاتك السابقة." : {
       "localizations" : {
         "en" : {
@@ -5577,6 +5358,16 @@
         "en" : {
           "stringUnit" : {
             "state" : "machine_translated",
+            "value" : "You can’t complete habits for a day that hasn’t come yet"
+          }
+        }
+      }
+    },
+    "ما تقدرين تنجزين عادات يوم ما جاء" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
             "value" : "You can’t complete habits for a day that hasn’t come yet"
           }
         }
@@ -5643,6 +5434,16 @@
         }
       }
     },
+    "ما فيه اتصال بالإنترنت. تأكدي من الاتصال وحاولي مرة ثانية." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No internet connection. Check your connection and try again."
+          }
+        }
+      }
+    },
     "ما فيه بيانات" : {
       "localizations" : {
         "en" : {
@@ -5653,7 +5454,27 @@
         }
       }
     },
+    "ما فيه تطبيق بريد جاهز على هذا الجوال، بس نقدر ننسخ لك عنوان بريدنا." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's no mail app set up on this iPhone, but we can copy our email address for you."
+          }
+        }
+      }
+    },
     "ما قدرنا نحذف بيانات الأصدقاء من iCloud. تأكد من الاتصال وحاول مرة ثانية. ما انحذف شي من بياناتك الشخصية." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We couldn't delete your Friends data from iCloud. Check your connection and try again. None of your personal data was deleted."
+          }
+        }
+      }
+    },
+    "ما قدرنا نحذف بيانات الأصدقاء من iCloud. تأكدي من الاتصال وحاولي مرة ثانية. ما انحذف شي من بياناتك الشخصية." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5704,6 +5525,16 @@
         }
       }
     },
+    "ما قدرنا نفتح البريد" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't open Mail"
+          }
+        }
+      }
+    },
     "ما قدرنا نفتح الدعوة" : {
       "localizations" : {
         "en" : {
@@ -5715,6 +5546,16 @@
       }
     },
     "ما قدرنا نوقف تسجيل الدخول بـ Apple لوهج، فما انحذف شي. تأكد من الاتصال وحاول مرة ثانية." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We couldn't stop Sign in with Apple for Wahj, so nothing was deleted. Check your connection and try again."
+          }
+        }
+      }
+    },
+    "ما قدرنا نوقف تسجيل الدخول بـ Apple لوهج، فما انحذف شي. تأكدي من الاتصال وحاولي مرة ثانية." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5750,6 +5591,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continue"
+          }
+        }
+      }
+    },
+    "متحمس تبدأ إنجازاتك اليوم؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready to make today count?"
+          }
+        }
+      }
+    },
+    "متحمس تبدأ إنجازاتك اليوم؟ %@ أول خطوة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready to get going today? %@ is your first step"
+          }
+        }
+      }
+    },
+    "متحمسة تبدئين إنجازاتك اليوم؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready to make today count?"
+          }
+        }
+      }
+    },
+    "متحمسة تبدئين إنجازاتك اليوم؟ %@ أول خطوة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready to get going today? %@ is your first step"
           }
         }
       }
@@ -5795,6 +5676,16 @@
         }
       }
     },
+    "مساء الخير يا %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good evening, %@"
+          }
+        }
+      }
+    },
     "مساء الخير، مها" : {
       "localizations" : {
         "en" : {
@@ -5806,6 +5697,7 @@
       }
     },
     "مساء الخير%@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5865,6 +5757,16 @@
         }
       }
     },
+    "مع %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With %@"
+          }
+        }
+      }
+    },
     "مع بعض، العادة أحلى" : {
       "localizations" : {
         "en" : {
@@ -5915,12 +5817,22 @@
         }
       }
     },
-    "من نجمتي تشوف نجمتك وهي تكمل، ومن أصدقائي تبدأ عادة مع صديق" : {
+    "من سمائي تشوف نجمتك وهي تكمل، ومن أصدقائي تبدأ عادة مع صديق" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "In “My Star” you watch your star come together, and in “Friends” you start a habit with a friend"
+            "state" : "machine_translated",
+            "value" : "In “My Sky” you watch your star come together, and in “Friends” you start a habit with a friend"
+          }
+        }
+      }
+    },
+    "من سمائي تشوفين نجمتك وهي تكمل، ومن أصدقائي تبدئين عادة مع صديقة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "In “My Sky” you watch your star come together, and in “Friends” you start a habit with a friend"
           }
         }
       }
@@ -5931,6 +5843,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "From your habits · "
+          }
+        }
+      }
+    },
+    "من نجمتي تشوف نجمتك وهي تكمل، ومن أصدقائي تبدأ عادة مع صديق" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In “My Star” you watch your star come together, and in “Friends” you start a habit with a friend"
+          }
+        }
+      }
+    },
+    "من نجمتي تشوفين نجمتك وهي تكمل، ومن أصدقائي تبدئين عادة مع صديقة" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In “My Star” you watch your star come together, and in “Friends” you start a habit with a friend"
           }
         }
       }
@@ -5995,12 +5929,34 @@
         }
       }
     },
-    "نجمتك باقية هنا" : {
+    "نجمتك باقي هنا" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Your star is still here."
+          }
+        }
+      }
+    },
+    "نجمتك باقية هنا" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Your star is still here."
+          }
+        }
+      }
+    },
+    "نجمتك تستناك، وكل خطوة صغيرة تضويها" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your star is waiting, and every small step lights it up"
           }
         }
       }
@@ -6015,7 +5971,11 @@
         }
       }
     },
+    "نجمتكم: %@" : {
+
+    },
     "نجمتنا سوا · %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6101,12 +6061,45 @@
         }
       }
     },
+    "نجيمة تسأل عنك" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nujaima's checking in"
+          }
+        }
+      }
+    },
+    "نجيمة تسأل عنك يا %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nujaima's checking in, %@"
+          }
+        }
+      }
+    },
     "نجيمة تسأل عنك%@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nujaima is asking about you%@"
+          }
+        }
+      }
+    },
+    "نجيمة تستناك، وكل خطوة صغيرة تضوي سماك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nujaima is waiting, and every small step lights up your sky"
           }
         }
       }
@@ -6121,7 +6114,27 @@
         }
       }
     },
+    "نجيمة تنتظرك في السماء، ونجوم %@ مشتاقة لك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nujaima is waiting for you in the sky, and %@'s stars miss you"
+          }
+        }
+      }
+    },
     "نجيمة تنتظرك في السماء، ونجوم %@ مشتاقة لك، ارجع ضويها" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nujaima is waiting for you in the sky, and the stars of “%@” miss you. Come back and light them"
+          }
+        }
+      }
+    },
+    "نجيمة تنتظرك في السماء، ونجوم %@ مشتاقة لك، ارجعي ضويها" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6151,6 +6164,16 @@
         }
       }
     },
+    "نجيمة صحت قبلك، و%@ على موعدها" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nujaima is up already, and it's time for %@"
+          }
+        }
+      }
+    },
     "نجيمة هنا" : {
       "localizations" : {
         "en" : {
@@ -6161,12 +6184,54 @@
         }
       }
     },
+    "نحاول نتصل بـ iCloud" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting to iCloud…"
+          }
+        }
+      }
+    },
     "نذكرك بوقت عادتك، ونرسل لك تنبيه بالليل لو باقي شي ما سويته. تقدر تغيرها من إعدادات جوالك متى ما بغيت." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "We'll remind you when it's time for your habit, and in the evening if something's still left. You can change this anytime in your iPhone's Settings."
+          }
+        }
+      }
+    },
+    "نذكرك بوقت عادتك، ونرسل لك تنبيه بالليل لو باقي شي ما سويتيه. تقدرين تغيرينها من إعدادات جوالك متى ما بغيتي." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We'll remind you when it's time for your habit, and in the evening if something's still left. You can change this anytime in your iPhone's Settings."
+          }
+        }
+      }
+    },
+    "نذكرك بوقت عادتك، ونرسل لك تنبيه لما أحد من أصدقائك يشجعك. تفعيلها مرة وحدة يكفي للاثنين، وتقدر تغيرها من إعدادات جوالك متى ما بغيت." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We'll remind you at your habit's time and let you know when a friend cheers you on. Turning them on once covers both, and you can change it in your iPhone's Settings at any time."
+          }
+        }
+      }
+    },
+    "نذكرك بوقت عادتك، ونرسل لك تنبيه لما أحد من أصدقائك يشجعك. تفعيلها مرة وحدة يكفي للاثنين، وتقدرين تغيرينها من إعدادات جوالك متى ما بغيتي." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We'll remind you at your habit's time and let you know when a friend cheers you on. Turning them on once covers both, and you can change it in your iPhone's Settings at any time."
           }
         }
       }
@@ -6183,11 +6248,33 @@
       }
     },
     "نرسل لك تنبيه لما أحد من أصدقائك يشجعك في رحلتكم، ونذكرك بعاداتك. تقدر تغيرها من إعدادات جوالك متى ما بغيت." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "We'll let you know when a friend cheers you on in your journey, and remind you of your habits. You can change this anytime in your iPhone's Settings."
+          }
+        }
+      }
+    },
+    "نرسل لك تنبيه لما أحد من أصدقائك يشجعك في رحلتكم، ونذكرك بعاداتك. تقدرين تغيرينها من إعدادات جوالك متى ما بغيتي." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We'll let you know when a friend cheers you on in your journey, and remind you of your habits. You can change this anytime in your iPhone's Settings."
+          }
+        }
+      }
+    },
+    "نسخ البريد" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Email Address"
           }
         }
       }
@@ -6284,6 +6371,16 @@
         }
       }
     },
+    "هذا الجهاز مو متصل بـ iCloud: عاداتك محفوظة عليه، وتتزامن لما تسجلين دخولك إلى iCloud من الإعدادات." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud isn't connected on this device: your habits are saved here and will sync once you sign in to iCloud in Settings."
+          }
+        }
+      }
+    },
     "هذا الحساب موقوف. تواصل مع مسؤول التطبيق." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6325,12 +6422,42 @@
         }
       }
     },
+    "هلا فريق وهج،\n\nعندي اقتراح أو ملاحظة أو سؤال:\n\n" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hi Wahj team,\n\nI have a suggestion, some feedback or a question:\n\n"
+          }
+        }
+      }
+    },
     "هلا! أنا نُجيمة" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hi! I'm Nujaima"
+          }
+        }
+      }
+    },
+    "وش أهم شيء ودك تنجزه اليوم؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's the one thing you'd love to get done today?"
+          }
+        }
+      }
+    },
+    "وش أهم شيء ودك تنجزه اليوم؟ %@ بداية حلوة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What matters most to you today? %@ is a lovely start"
           }
         }
       }
@@ -6355,12 +6482,62 @@
         }
       }
     },
+    "وش حابة نناديك؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What should we call you?"
+          }
+        }
+      }
+    },
+    "وش قدرت تنجز اليوم؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What did you get done today?"
+          }
+        }
+      }
+    },
+    "وش قدرت تنجز اليوم؟ باقي %@ وتختم يومك بنور" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What did you get done today? %@ left to end your day shining"
+          }
+        }
+      }
+    },
+    "وش قدرت تنجز اليوم؟ باقي %@ ويكتمل يومك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What did you get done today? Just %@ left to complete your day"
+          }
+        }
+      }
+    },
     "وش يريح عينك؟" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "What's easy on your eyes?"
+          }
+        }
+      }
+    },
+    "وصلك تشجيع" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A friend cheered you on"
           }
         }
       }
@@ -6406,6 +6583,7 @@
       }
     },
     "وهج فاتح أو داكن" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -6522,6 +6700,107 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Permanently deleted from this device and iCloud: your habits, completions, points, stars and settings, your journeys with friends, your invites and encouragement, and you leave your friends' journeys. None of your friends' own data is deleted. This can't be undone."
+          }
+        }
+      }
+    },
+    "ينحذف نهائيًا من هذا الجهاز ومن iCloud: عاداتك وإنجازاتك ونقاطك ونجومك وإعداداتك، ورحلاتك مع الأصدقاء ودعواتك وتشجيعك، وتطلعين من رحلات أصدقائك. ما ينحذف شي من بيانات أصدقائك. ما تقدرين تتراجعين عن هذا." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permanently deleted from this device and iCloud: your habits, completions, points, stars and settings, your journeys with friends, your invites and encouragement, and you leave your friends' journeys. None of your friends' own data is deleted. This can't be undone."
+          }
+        }
+      }
+    },
+    "يوم جديد" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new day"
+          }
+        }
+      }
+    },
+    "يوم جديد وإنجازات جديدة تنتظرك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new day, and new wins waiting for you"
+          }
+        }
+      }
+    },
+    "يوم جديد وإنجازات جديدة، %@ أول خطوة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new day, new wins. %@ is your first step"
+          }
+        }
+      }
+    },
+    "يوم جديد وفرصة جديدة، %@ تنتظرك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new day and a fresh chance. %@ is waiting for you"
+          }
+        }
+      }
+    },
+    "يوم جديد وفرصة جديدة، وش العادة اللي بتبدأ فيها؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new day, a fresh start. Which habit will you begin with?"
+          }
+        }
+      }
+    },
+    "يوم جديد وفرصة جديدة، وش العادة اللي بتبدئين فيها؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new day, a fresh start. Which habit will you begin with?"
+          }
+        }
+      }
+    },
+    "يوم جديد وفرصة جديدة، ونجمتك تستناك" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new day, a fresh start, and your star is waiting"
+          }
+        }
+      }
+    },
+    "يوم جديد وفرصة جديدة، ونجيمة تستناك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new day, a fresh start, and Nujaima is waiting"
+          }
+        }
+      }
+    },
+    "يوم جديد يا %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new day, %@"
           }
         }
       }

@@ -19,7 +19,8 @@ struct BottomTabBarAccessibilityTests {
 
     @Test func everyTabHasATitleInArabicAndEnglish() throws {
         let english = try #require(english)
-        let arabicTitles = ["الرئيسية", "عاداتي", "نجمتي", "أصدقائي"]
+        // «سمائي»: the same name as the page the tab opens (Lamis, 2026-12-18).
+        let arabicTitles = ["الرئيسية", "عاداتي", "سمائي", "أصدقائي"]
         let tabs = BottomTabBar(selected: .constant(0)).items
         #expect(tabs.count == arabicTitles.count)
         for (tab, arabic) in zip(tabs, arabicTitles) {
@@ -29,6 +30,7 @@ struct BottomTabBarAccessibilityTests {
         }
         #expect(english.localizedString(forKey: "الرئيسية", value: nil, table: nil) == "Home")
         #expect(english.localizedString(forKey: "أصدقائي", value: nil, table: nil) == "Friends")
+        #expect(english.localizedString(forKey: "سمائي", value: nil, table: nil) == "My Sky")
     }
 
     @Test func positionIsReadInTheAppsLanguage() throws {

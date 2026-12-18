@@ -29,7 +29,8 @@ struct StarProgressionTests {
         var completed: [Int] = []
         for _ in 0..<HabitProgress.constellationCount {
             let state = HabitProgress.constellations(from: records, includeDemo: true)
-            guard let chosen = state.openIndices.last else { break }
+            // Records dated 1970: counted with the rules of that time (two open at a time).
+            guard let chosen = state.legacyOpenIndices.last else { break }
             let before = state.points[chosen]
             for n in 0..<(HabitProgress.pointsPerConstellation / HabitProgress.pointsPerCompletion) {
                 let target = HabitStore.completionConstellation(selected: chosen, habitConstellation: 0)

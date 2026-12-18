@@ -110,12 +110,9 @@ struct MySkyView: View {
             if celebrating {
                 CelebrationOverlay(
                     name: name,
-                    // اللي انفتح: الثنتين بعد أول مجموعة، وبعدها وحدة جديدة
-                    nextName: store.constellations.newlyOpened.isEmpty
-                        ? nil
-                        : store.constellations.newlyOpened
-                            .map { "\(StarProgress.names[$0])" }
-                            .joined(separator: String(localized: " و")),
+                    // Any constellation not completed yet can be chosen next (2026-12-18): nothing
+                    // "opens" by itself any more, so only whether one is left matters.
+                    canChooseNext: !store.constellations.openIndices.isEmpty,
                     reduceMotion: reduceMotion,
                     onChooseNext: { celebrating = false; isChoosingStar = true },
                     onClose: { celebrating = false }
@@ -413,11 +410,13 @@ struct MySkyView: View {
             .accessibilityAddTraits(.isButton)
     }
 
+    // Locked only before the first constellation is complete (Little Dipper first); after that
+    // every one not completed can be chosen next (2026-12-18).
     private enum SlotState { case complete, inProgress, locked }
 
     private func slotState(_ i: Int) -> SlotState {
         if store.constellations.isComplete(i) { return .complete }
-        return store.isConstellationUnlocked(i) ? .inProgress : .locked
+        return store.constellations.isSelectable(i) ? .inProgress : .locked
     }
 
     private func backgroundInfo(_ i: Int) -> String {
@@ -428,8 +427,7 @@ struct MySkyView: View {
         case .inProgress:
             return byGender(male: String(localized: "\(starName) · \(arabicNumber(store.constellationPoints(i))) / ١٠٠ نقطة — اخترها من زر المجموعات"), female: String(localized: "\(starName) · \(arabicNumber(store.constellationPoints(i))) / ١٠٠ نقطة — اختاريها من زر المجموعات"))
         case .locked:
-            // كل مجموعة تكتمل تفتح وحدة جديدة بالترتيب
-            return byGender(male: String(localized: "\(starName) مقفلة · كل مجموعة تكملها تفتح وحدة جديدة"), female: String(localized: "\(starName) مقفلة · كل مجموعة تكمليها تفتح وحدة جديدة"))
+            return String(localized: "\(starName) مقفلة")
         }
     }
 
@@ -481,7 +479,8 @@ struct MySkyView: View {
                 Label("\(arabicNumber(store.appStreak))", systemImage: "flame.fill")
                     .font(.footnote.bold())
                     .foregroundStyle(AppTheme.gold)
-                    .accessibilityLabel("الستريك \(arabicNumber(store.appStreak)) أيام")
+                    // «الستريك: يومين» / "Streak: 1 day" (Lamis/DayCountText.swift)
+                    .accessibilityLabel(String(localized: "الستريك: \(dayCountText(store.appStreak))"))
             }
 
             if complete && !store.constellations.openIndices.isEmpty {
@@ -719,7 +718,7 @@ private struct CelebrationOverlay: View {
     // Redraws when the color theme changes (drawn colors follow the theme).
     @Environment(\.wahjColorTheme) private var colorTheme
     let name: String
-    let nextName: String?
+    let canChooseNext: Bool
     let reduceMotion: Bool
     var onChooseNext: () -> Void
     var onClose: () -> Void
@@ -760,10 +759,10 @@ private struct CelebrationOverlay: View {
                 Text("اكتملت \(name)!")
                     .font(.title2.bold())
                     .foregroundStyle(AppTheme.text)
-                Text(nextName.map { String(localized: "كل نجومها مضيئة، وانفتحت \($0)") } ?? String(localized: "كل نجومها مضيئة"))
+                Text("كل نجومها مضيئة")
                     .foregroundStyle(AppTheme.textSecondary)
                     .multilineTextAlignment(.center)
-                if nextName != nil {
+                if canChooseNext {
                     Button(action: onChooseNext) {
                         Text(byGender(male: String(localized: "اختار مجموعتك التالية"), female: String(localized: "اختاري مجموعتك التالية"))).bold()
                             .foregroundStyle(AppTheme.onAccent)

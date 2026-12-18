@@ -234,7 +234,7 @@ enum AppTab: CaseIterable {
         switch self {
         case .home: return String(localized: "الرئيسية")
         case .habits: return String(localized: "عاداتي")
-        case .stars: return String(localized: "نجمتي")
+        case .stars: return String(localized: "سمائي")
         case .friends: return String(localized: "أصدقائي")
         }
     }

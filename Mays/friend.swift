@@ -335,7 +335,7 @@ struct FriendsListView: View {
             if !isPast {
             // الستريك الحقيقي من سجل إنجازاتها
             Label {
-                Text("\(arabicNumber(member.streak)) يوم")
+                Text(dayCountText(member.streak))   // يومين، ٥ أيام / 1 day (Lamis/DayCountText.swift)
             } icon: {
                 Image(systemName: "flame.fill")
             }

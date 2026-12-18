@@ -9,8 +9,8 @@
 //    • reminder  — at the time the user chose for a habit, once per time a day
 //                  (spread through the day, see Lamis/ReminderTimes.swift)
 //    • morning   — 9:00 AM every day: a good-morning greeting, with or without habits
-//    • evening   — 8:00 PM every day: a good-evening greeting, or the nudge for due habits
-//                  that have no reminder time (one evening notification per day either way)
+//    • evening   — 8:00 PM every day: a general good-evening greeting, with or without habits
+//    • nudge     — 8:30 PM: the due habits that have no reminder time (a habit reminder of its own)
 //    • streak    — 9:30 PM today, only if today isn't complete and there is a streak to keep
 //    • miss you  — 7 days after the last time the app was opened
 //  Nothing is sent for a habit that is already done, finished or not due that day.
@@ -23,7 +23,7 @@ import UserNotifications
 // MARK: - Plan
 
 struct NotificationItem: Equatable {
-    enum Kind: String { case reminder, morning, evening, streak, missYou }
+    enum Kind: String { case reminder, morning, evening, nudge, streak, missYou }
 
     let id: String
     let kind: Kind
@@ -35,7 +35,7 @@ struct NotificationItem: Equatable {
     var imageName: String {
         switch kind {
         case .reminder, .morning: return "starWink"
-        case .evening, .streak: return "starCharacter"
+        case .evening, .nudge, .streak: return "starCharacter"
         case .missYou: return "starSleeping"
         }
     }
@@ -45,9 +45,14 @@ enum NotificationPlanner {
     static let idPrefix = "wahj.nujaima."
     static let morningTime = (hour: 9, minute: 0)
     static let eveningTime = (hour: 20, minute: 0)
+    // The evening nudge for due habits without a reminder time (2026-12-18: its own notification,
+    // after the general evening greeting instead of replacing it).
+    static let nudgeTime = (hour: 20, minute: 30)
     static let streakTime = (hour: 21, minute: 30)
     static let missYouAfterDays = 7
     static let maxPending = 60   // iOS keeps at most 64 pending notifications per app
+    // The good-morning greetings within this time from now always get a place (today's and tomorrow's).
+    static let guaranteedMorningHorizon: TimeInterval = 48 * 60 * 60
 
     struct Snapshot {
         var habits: [Habit]
@@ -94,27 +99,36 @@ enum NotificationPlanner {
                 }
             }
 
-            // 2. Daily greetings (2026-12-13), with or without habits: good morning at 9:00 and
-            //    good evening at 8 PM. One id per day each, so rebuilding never duplicates them, and
-            //    the greeting is skipped when a habit reminder already fires at that same minute.
-            //    The evening one carries the nudge for due habits without a reminder time.
-            let reminderDates = Set(items.filter { $0.kind == .reminder }.map(\.date))
-            if let fire = at(day, morningTime.hour, morningTime.minute), fire > soon, !reminderDates.contains(fire) {
-                let text = NotificationCopy.morningGreeting(name: s.name, seed: seed(dayKey, "morning"))
-                greetings.append(NotificationItem(id: "\(idPrefix)morning.\(dayKey)", kind: .morning,
-                                              date: fire, title: text.title, body: text.body))
+            // 2. Daily greetings, general and independent of habits (Lamis, 2026-12-18): good morning at
+            //    9:00 and good evening at 8 PM, every day, with or without habits; never replaced or
+            //    skipped because of a habit. One id per day each, so rebuilding never duplicates them.
+            //    A habit reminder at that same minute is merged into the greeting (one notification:
+            //    the greeting's title and line, then each reminder's line); the merged one keeps the
+            //    reminder's priority within iOS's limit.
+            func addGreeting(_ greeting: NotificationItem) {
+                let same = items.filter { $0.kind == .reminder && $0.date == greeting.date }
+                guard !same.isEmpty else { greetings.append(greeting); return }
+                items.removeAll { $0.kind == .reminder && $0.date == greeting.date }
+                items.append(NotificationItem(id: greeting.id, kind: greeting.kind, date: greeting.date, title: greeting.title,
+                                              body: ([greeting.body] + same.map(\.body)).joined(separator: "\n")))
             }
+            if let fire = at(day, morningTime.hour, morningTime.minute), fire > soon {
+                let text = NotificationCopy.morningGreeting(name: s.name, seed: seed(dayKey, "morning"))
+                addGreeting(NotificationItem(id: "\(idPrefix)morning.\(dayKey)", kind: .morning,
+                                             date: fire, title: text.title, body: text.body))
+            }
+            if let fire = at(day, eveningTime.hour, eveningTime.minute), fire > soon {
+                let text = NotificationCopy.eveningGreeting(name: s.name, seed: seed(dayKey, "evening"))
+                addGreeting(NotificationItem(id: "\(idPrefix)evening.\(dayKey)", kind: .evening,
+                                             date: fire, title: text.title, body: text.body))
+            }
+            // 2b. A habit reminder of its own at 8:30 PM: the due habits that have no reminder time.
             let quiet = due.filter { !$0.reminderEnabled }
-            if let fire = at(day, eveningTime.hour, eveningTime.minute), fire > soon,
-               !quiet.isEmpty || !reminderDates.contains(fire) {
-                let text = quiet.isEmpty
-                    ? NotificationCopy.eveningGreeting(name: s.name, seed: seed(dayKey, "evening"))
-                    : NotificationCopy.evening(habits: quiet.map(\.name), star: s.constellationName,
-                                               name: s.name, seed: seed(dayKey, "evening"))
-                let item = NotificationItem(id: "\(idPrefix)evening.\(dayKey)", kind: .evening,
-                                            date: fire, title: text.title, body: text.body)
-                // The nudge for quiet habits counts as a reminder; a plain greeting only fills free room.
-                if quiet.isEmpty { greetings.append(item) } else { items.append(item) }
+            if !quiet.isEmpty, let fire = at(day, nudgeTime.hour, nudgeTime.minute), fire > soon {
+                let text = NotificationCopy.evening(habits: quiet.map(\.name), star: s.constellationName,
+                                                    name: s.name, seed: seed(dayKey, "evening"))
+                items.append(NotificationItem(id: "\(idPrefix)nudge.\(dayKey)", kind: .nudge,
+                                              date: fire, title: text.title, body: text.body))
             }
             guard !due.isEmpty else { continue }
 
@@ -127,12 +141,22 @@ enum NotificationPlanner {
             }
         }
 
-        // The nearest ones first, within iOS's limit. The user's reminders, evening nudges and
-        // streak alert come first; the daily greetings only use the room that's left (nearest
-        // first), so they never push out a reminder the person set.
-        var plan = Array(items.sorted { $0.date < $1.date }.prefix(maxPending - 1))
-        let room = max(maxPending - 1 - plan.count, 0)
-        plan += greetings.sorted { $0.date < $1.date }.prefix(room)
+        // The nearest ones first, within iOS's limit. The good-morning greetings of the next two
+        // days always have their place (2026-12-18): with nine or more reminders a day the week's
+        // reminders filled every place, so no good morning was sent at all, not even today's.
+        // Then the user's reminders, evening nudges and streak alert, nearest first; the other
+        // greetings use the room that's left. Only the furthest reminders (about six days ahead)
+        // can wait; the plan is rebuilt whenever Wahj opens or a habit changes, so they're
+        // scheduled then.
+        // Both greetings of the next two days always have their place (2026-12-18: evening too).
+        let soonMornings = greetings
+            .filter { $0.date < now.addingTimeInterval(Self.guaranteedMorningHorizon) }
+            .sorted { $0.date < $1.date }
+        let reminderRoom = maxPending - 1 - soonMornings.count
+        var plan = Array(items.sorted { $0.date < $1.date }.prefix(reminderRoom))
+        let room = max(reminderRoom - plan.count, 0)
+        let otherGreetings = greetings.filter { greeting in !soonMornings.contains { $0.id == greeting.id } }
+        plan += soonMornings + otherGreetings.sorted { $0.date < $1.date }.prefix(room)
         plan.sort { $0.date < $1.date }
 
         // 4. If the app isn't opened for a week, Nujaima says she misses you. Always kept

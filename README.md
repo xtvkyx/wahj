@@ -15,7 +15,7 @@ A habit-tracking app for iPhone and iPad with a purple space theme, in Arabic an
 Miss a day and your star waits for you instead of going out.
 
 <p align="center">
-  <img src="https://img.shields.io/badge/✦_TESTFLIGHT_1.0_(15)-39FF14?style=for-the-badge&labelColor=101014" />
+  <img src="https://img.shields.io/badge/✦_TESTFLIGHT_1.0_(19)-39FF14?style=for-the-badge&labelColor=101014" />
 </p>
 
 [wahj.link](https://wahj.link) · [Privacy Policy](https://wahj.link/privacy) · [Support](mailto:wahj.support@gmail.com)
@@ -42,7 +42,7 @@ An item counts only when it is implemented **and** verified (tested, and checked
 | Constellations and My Sky | 10 | 10 | Done, all ten constellations covered by automated tests |
 | Account and data: Sign in with Apple, iCloud sync, restore, deletion and revocation | 20 | 20 | Done and checked on a device |
 | Friends: create a journey and invite | 5 | 5 | Done |
-| Friends: join, shared progress, encouragement (two Apple Accounts) | 10 | 8 | Joining and shared progress checked with two accounts; the three-person limit and the encouragement notifications (1.0 (17) and later) still need device checks (see [Known Issues](#known-issues)) |
+| Friends: join, shared progress, encouragement (two Apple Accounts) | 10 | 8 | Joining, shared progress and the three-person limit checked with real accounts on 1.0 (18). A duplicate encouragement found on 1.0 (18) is fixed in 1.0 (19), not yet checked on a device |
 | Arabic (right to left) | 5 | 5 | Done |
 | English (left to right) | 3 | 0 | Implemented; a full English pass on a device is still to do |
 | Missed-day streak card | 2 | 0 | Implemented and unit-tested in 1.0 (17) and 1.0 (18); device check still to do |
@@ -58,7 +58,7 @@ An item counts only when it is implemented **and** verified (tested, and checked
 
 | Item | Weight | Done | Status |
 |---|---:|---:|---|
-| Release build uploads to App Store Connect | 10 | 10 | Done (1.0 (15) is in TestFlight; 1.0 (16), 1.0 (17) and 1.0 (18) uploaded, processing not confirmed from the Mac) |
+| Release build uploads to App Store Connect | 10 | 10 | Done: 1.0 (18) installed and tested from TestFlight; 1.0 (19) uploaded on 18 December 2026, processing not confirmed from the Mac |
 | CloudKit Production schema | 10 | 8 | Checked; re-check before submitting if record types change |
 | Account deletion with Sign in with Apple revocation | 10 | 10 | Done |
 | Revocation backend | 5 | 5 | Done |
@@ -66,7 +66,7 @@ An item counts only when it is implemented **and** verified (tested, and checked
 | Privacy manifest (`PrivacyInfo.xcprivacy`) | 5 | 5 | Done |
 | App Privacy answers | 5 | 5 | Done in App Store Connect |
 | Store listing (Arabic and English) | 10 | 10 | Done |
-| Screenshots (iPhone and iPad) | 10 | 10 | Uploaded |
+| Screenshots (iPhone and iPad) | 10 | 10 | Uploaded. Corrected iPhone copies (tab «سمائي» / My Sky, constellation wording, no padlocks) are ready but not uploaded yet |
 | Export compliance | 2 | 2 | Done (`ITSAppUsesNonExemptEncryption` = NO) |
 | Final device regression on the release build | 10 | 3 | Partly done; a full pass on the build that is submitted is still to do |
 | Friends with two Apple Accounts | 5 | 5 | Checked |
@@ -77,7 +77,9 @@ An item counts only when it is implemented **and** verified (tested, and checked
 
 ### Known Issues
 
-Low priority; none of them blocks the release.
+- **BLOCKED (cause unconfirmed): one crash when opening Wahj from an encouragement notification on 1.0 (18).** It happened once on a team iPhone; iOS showed the crash prompt. No code was changed for it, because the cause can't be confirmed without the crash report (iPhone › Settings › Privacy & Security › Analytics & Improvements › Analytics Data, the "Wahj" file from 18 December 2026 around 18:59). It may still happen on 1.0 (19).
+
+Low priority; none of the issues below blocks the release.
 
 - **Encouragement shows in general first when Wahj can't run.** Since 1.0 (16) iOS shows a general encouragement notification at once; Wahj replaces it with the detailed one (who, which habit) when iOS lets it run. When Wahj was swiped away, Background App Refresh is off or Low Power Mode is on, the detailed one appears only when Wahj is opened. Each friend can be encouraged once a day.
 - **In a journey of three, the third person briefly gets the general encouragement notification** when one friend encourages the other. Wahj removes it at its next refresh; only a notification service extension could stop iOS showing it (not planned for 1.0).
@@ -86,7 +88,7 @@ Low priority; none of them blocks the release.
 - **Past journeys can be out of reach.** When every journey someone has has ended, Friends shows its introduction, which has no ⋯ menu, so the past journeys can't be opened there. Nothing is lost.
 - **A friend who deleted their account looks like they never joined.** If that happens before the other person opens Wahj, the journey shows as waiting for its first friend instead of ended.
 
-**For testers of 1.0 (18):** everyone testing Friends should be on 1.0 (18) (or at least 1.0 (17), the first build with the three-person limit and the encouragement notification changes). Journeys end when a friend had joined and no friend is still in it (since 1.0 (15)).
+**For testers of 1.0 (19):** everyone testing Friends should be on 1.0 (19), which also stops a second encouragement to the same friend on the same day. 1.0 (17) is the first build with the three-person limit; journeys end when a friend had joined and no friend is still in it (since 1.0 (15)). A full-screen "you missed N habits" list means an older build (1.0 (16) or earlier); since 1.0 (17) a small card is shown instead.
 
 ---
 
@@ -97,12 +99,30 @@ Low priority; none of them blocks the release.
 | | |
 |---|---|
 | **Version** | 1.0 |
-| **Latest build confirmed in TestFlight** | **1.0 (15)**, built from the same code as commit `ac75e16` (installed from TestFlight on a team iPhone on 17 December 2026) |
+| **Latest build confirmed in TestFlight** | **1.0 (18)**, from commit `f1f55fc` (installed and tested from TestFlight on team iPhones on 18 December 2026) |
+| **Latest upload** | **1.0 (19)**, uploaded on 18 December 2026 from commit `735ea47` and accepted by Apple ("Upload succeeded"; Production iCloud and push, Apple Distribution, verified before upload). Processing not confirmed from the Mac. Not submitted for App Review |
 | **App Store Connect** | Version 1.0 is fully set up: listing in Arabic and English, iPhone and 13-inch iPad screenshots, age rating 4+, App Privacy, content rights, Apple's standard licence agreement, review notes, encryption (exempt) |
 | **1.0 (16)** | Uploaded on 17 December 2026 from commit `0b3b35b` and accepted by Apple; processing not confirmed from the Mac |
 | **1.0 (17)** | Uploaded on 17 December 2026 from commit `307d226` and accepted by Apple ("Upload succeeded", Production iCloud and push, Apple Distribution); processing not confirmed from the Mac. Contents under [In Progress](#in-progress) |
 | **1.0 (18)** | Uploaded on 17 December 2026 from commit `f1f55fc` and accepted by Apple ("Upload succeeded", Production iCloud and push, Apple Distribution); processing not confirmed from the Mac. 1.0 (17) plus one streak-card fix (see [In Progress](#in-progress)) |
 | **Website** | [wahj.link](https://wahj.link): landing page, privacy policy and invite pages |
+
+### Release Checklist (1.0)
+
+| Status | Item | Who |
+|---|---|---|
+| DONE | 1.0 (19) committed (`735ea47`), pushed to `app-store`, uploaded to TestFlight | Lamis (approval), assistant |
+| DONE | Automated tests: 306 of 306 passed on a simulator before the last notification and encouragement edits | — |
+| DONE | Sign in with Apple, re-login, account deletion and revocation (tested on devices several times) | Lamis |
+| DONE | Friends three-person limit (tested with real accounts on 1.0 (18)) | Lamis, Ghaida |
+| PENDING | Tests for the last edits: the encouragement fix and the greeting changes are compile-checked only; their updated tests weren't run | assistant (needs a simulator run) |
+| PENDING | Device checks on 1.0 (19): one encouragement a day; 9 AM and 8 PM greetings, also merged with a reminder at the same minute; the 8:30 PM habit nudge; the notification offer after a fresh onboarding; next-constellation choice; swipe tip; priority star; streak card | Lamis, testers |
+| BLOCKED | The notification-tap crash on 1.0 (18): needs the crash report to find the cause | Lamis (send the report) |
+| PENDING | Upload the corrected iPhone screenshots (`final-1206-tabfix`) after review | Lamis |
+| PENDING | Final device regression on the build that is submitted, then submit for App Review | Lamis |
+| POSTPONED | App Store screen-recording video (three Arabic takes kept, not edited further) | — |
+| POSTPONED | Animated introduction before the login screen (post-launch) | — |
+| POSTPONED | The deleted-habit report (needs details), past journeys when all have ended | — |
 
 ---
 
@@ -179,12 +199,12 @@ App Store screenshots for version 1.0, from real app captures, in Arabic and Eng
 ### Features
 
 - **Habits your way:** choose the days, an icon, how many times a day, how long the journey lasts, and reminder times. Habit ideas help you start.
-- **Stars and constellations:** every completed habit earns 5 points; 100 points complete a constellation. Ten constellations (Little Dipper, Big Dipper, Cassiopeia, Orion, Scorpius, Draco, Suhail, Al-Thurayya, Al-Mirzam and Al-Simak) open one after another, and points always go to the constellation you have chosen.
+- **Stars and constellations:** every completed habit earns 5 points; 100 points complete a constellation. Ten constellations (Little Dipper, Big Dipper, Cassiopeia, Orion, Scorpius, Draco, Suhail, Al-Thurayya, Al-Mirzam and Al-Simak): everyone starts with Little Dipper, and after it you choose any constellation you haven't completed; only the one you choose gets the points.
 - **Home and My Sky:** today's habits, a week row with a star for each day, your streak, and your sky lighting up as you go.
 - **Streaks with kindness:** missed a day? A small card says your star is still here. Once a calendar month you can restore the missed day and keep your streak, from the card or, for a few days after, from your streak on Home (it asks first).
-- **My Habits:** swipe a habit to edit or delete it; star the ones that matter most.
-- **Friends:** start a habit with up to two friends using an invite link (wahj.link) or code. You share only that habit and its progress, follow a shared star together and encourage each other once a day.
-- **Nujaima's notifications:** reminders at your habit's times, a good-morning and good-evening greeting, and a nudge to keep your streak. Nujaima explains notifications before iOS asks.
+- **My Habits:** every habit, with a count under the title («لديك ٣ عادات» / "You have 3 habits"); swipe a habit to edit or delete it (a one-time tip shows how); a starred habit goes to the top of its section.
+- **Friends:** start a habit with up to two friends using an invite link (wahj.link) or code. A journey holds three people at most, including its owner. You share only that habit and its progress, follow a shared star together and encourage each friend once a day (a second encouragement the same day isn't sent).
+- **Nujaima's notifications:** a general good-morning greeting at 9:00 and good-evening greeting at 8 PM, every day, with or without habits (a habit reminder set for that same minute is merged into the greeting, so it's one notification); reminders at your habits' times; at 8:30 PM a nudge for due habits that have no reminder time; at 9:30 PM a nudge to keep your streak. Nujaima explains notifications before iOS asks: once after onboarding, and when a reminder is turned on or a journey is started or joined.
 - **Personal:** Arabic or English inside the app, masculine or feminine Arabic forms of address, light, dark or matching the iPhone.
 - **Your account:** Sign in with Apple or use Wahj without an account; delete your account at any time from Settings.
 
@@ -236,6 +256,15 @@ Implemented and covered by automated tests, waiting for the team's device checks
 - **Home:** each habit card moves as one piece when a completed habit slides down; the section title says today's habits only on today and the day's name on other days.
 - **My Sky:** correct Arabic and English counts of today's habits; the button to finish habits is hidden once they're all done.
 - **Past journey page:** titled as one past journey, without the button to start a new journey.
+
+**New in 1.0 (19)** (uploaded; device checks pending; the last notification and encouragement edits are compile-checked only):
+
+- **Greetings:** 9 AM and 8 PM greetings are general and independent of habits, never replaced or skipped; a reminder at the same minute is merged into the greeting; due habits without a reminder time get their own nudge at 8:30 PM; the next two days' greetings always fit within iOS's 60-notification limit (with nine or more reminders a day no morning greeting was scheduled before).
+- **Notification permission:** offered once after onboarding, so greetings can arrive before any habit has a reminder.
+- **Encouragement:** once per friend per day, even with quick repeated taps, a refresh during sending, or another device (no second record, so no second push).
+- **Next constellation:** chosen by the person after Little Dipper; earlier completions keep the routing they were counted with, so no one's points move.
+- **My Habits:** habit count under the title, swipe tip, priority star at the top of its section, correct day counts.
+- **Wording and accessibility:** tab «سمائي» / My Sky; Home streak without «متتالية»; Home rows follow the text size; corrected counts on My Sky, Friends and VoiceOver; streak card «نجمتك باقي هنا» with Nujaima.
 
 **New in 1.0 (18):**
 

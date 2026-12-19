@@ -85,6 +85,11 @@ final class HabitStore {
     // (habit after recompute, day key, done). Set by JourneyService.
     @ObservationIgnored var completionObserver: ((Habit, String, Bool) -> Void)?
 
+    // Told when a shared habit is deleted, so JourneyService can leave its journey:
+    // deleting the habit here alone never touches CloudKit, which otherwise keeps the
+    // person an active member forever (still shared on, still cheered). Set by JourneyService.
+    @ObservationIgnored var sharedHabitDeletionObserver: ((Habit) -> Void)?
+
     // The name chosen during onboarding, for this account.
     // Empty once signed out, so the previous account's name never shows.
     var displayName: String { canPersist ? defaults.string(forKey: "displayName") ?? "" : "" }
@@ -675,6 +680,9 @@ final class HabitStore {
     func delete(_ habit: Habit) {
         habits.removeAll { $0.id == habit.id }
         sync?.deleteHabit(id: habit.id)   // saving alone never deletes (see PersonalStore)
+        // A shared habit's own journey membership lives in CloudKit, not here: leave it too,
+        // or the person stays an active member forever and keeps being cheered.
+        if habit.sharedJourneyID != nil { sharedHabitDeletionObserver?(habit) }
         recompute()
     }
 
@@ -986,24 +994,46 @@ final class HabitStore {
 final class ReminderPresenter: NSObject, UNUserNotificationCenterDelegate {
     static let shared = ReminderPresenter()
 
-    nonisolated func userNotificationCenter(
+    // Isolated to the main actor (Lamis, 2026-12-19): UNUserNotificationCenterDelegate's async
+    // requirements are declared nonisolated by Apple, so without this a tap or a foreground
+    // presentation decision could run on a background cooperative-pool thread. On a cold launch
+    // from a notification tap that raced with UIKit's own main-thread-only scene state-restoration
+    // work and aborted the process (confirmed from a symbolicated device crash report: build 18,
+    // Wahj-2026-12-18-185951.ips, crashing frame inside this delegate's async thunk while a
+    // UIApplication snapshot/state-restoration update was in flight). Swift inserts the actor hop
+    // automatically for async protocol requirements, so conformance and delivery are unaffected.
+
+    // What willPresent decides, pulled out so it's testable without a real UNNotification or
+    // CloudKit's own (private, undocumented) push payload format.
+    static func presentationOptions(isCheersPush: Bool) -> UNNotificationPresentationOptions {
+        // Encouragement's general visible push while Wahj is open: Wahj fetches it now and shows
+        // the detailed notification (who, which habit) instead, so it isn't shown twice.
+        isCheersPush ? [] : [.banner, .sound, .list]
+    }
+
+    // What didReceive does, pulled out the same way. Only noted for the general encouragement
+    // push, so the detailed one that follows arrives quietly (Lamis/CheerAlert.swift); opening
+    // Wahj works as before.
+    @MainActor
+    static func noteIfCheersPush(_ isCheersPush: Bool) {
+        guard isCheersPush else { return }
+        JourneyService.cheersPushOpenedAt = .now
+    }
+
+    @MainActor
+    func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
-        // Encouragement's general visible push while Wahj is open: Wahj fetches it now and shows
-        // the detailed notification (who, which habit) instead, so it isn't shown twice.
-        if JourneyService.isCheersPush(notification.request.content.userInfo) { return [] }
-        return [.banner, .sound, .list]
+        Self.presentationOptions(isCheersPush: JourneyService.isCheersPush(notification.request.content.userInfo))
     }
 
-    // A notification was tapped. Only noted for the general encouragement push, so the detailed one
-    // that follows arrives quietly (Lamis/CheerAlert.swift); opening Wahj works as before.
-    nonisolated func userNotificationCenter(
+    @MainActor
+    func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse
     ) async {
-        guard JourneyService.isCheersPush(response.notification.request.content.userInfo) else { return }
-        await MainActor.run { JourneyService.cheersPushOpenedAt = .now }
+        Self.noteIfCheersPush(JourneyService.isCheersPush(response.notification.request.content.userInfo))
     }
 }
 

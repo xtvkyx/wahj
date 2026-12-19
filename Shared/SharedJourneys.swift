@@ -361,6 +361,22 @@ final class JourneyService {
     @ObservationIgnored private var linkRetryAfter: [String: Date] = [:]
     // Journeys created or joined on this device just now (journeyId -> when), see load().
     @ObservationIgnored private var justSaved: [String: Date] = [:]
+    // An active membership with no linked habit on this device, and since when (journeyId -> when
+    // first seen missing), see load(). A second device can take a little while to sync the habit
+    // that links it to the journey, so this isn't treated as orphaned until the gap has lasted.
+    @ObservationIgnored private var missingHabitSince: [String: Date] = [:]
+    // How long an active membership may go without a linked local habit before it's treated as
+    // orphaned (the habit was deleted directly, bypassing Leave) and left automatically, so the
+    // person stops being an active member — and stops being cheered — for a journey Friends shows
+    // nothing of.
+    static let orphanedMembershipGrace: TimeInterval = 10 * 60
+
+    // Pure so it's unit-testable without CloudKit: true once a membership has been missing its
+    // local habit for longer than the grace period (nil: not missing, or just linked again).
+    static func isOrphanedMembership(missingHabitSince: Date?, now: Date = .now) -> Bool {
+        guard let missingHabitSince else { return false }
+        return now.timeIntervalSince(missingHabitSince) > orphanedMembershipGrace
+    }
     // Which push subscriptions iCloud confirmed saving in this app session, and when a failed one
     // is tried again (see subscribeToFriendsChanges and FriendsSubscriptionSaves).
     @ObservationIgnored private var subscriptionSaves = FriendsSubscriptionSaves()
@@ -384,12 +400,17 @@ final class JourneyService {
         accountID = recordName
         self.store = store
         store.completionObserver = nil
+        store.sharedHabitDeletionObserver = nil
         guard recordName != nil else { return }
         earlyCompletions = early
         Self.active = self
 
         store.completionObserver = { [weak self] habit, day, done in
             self?.syncCompletion(of: habit, day: day, done: done)
+        }
+        store.sharedHabitDeletionObserver = { [weak self] habit in
+            guard let journeyId = habit.sharedJourneyID else { return }
+            Task { try? await self?.leave(journeyId) }
         }
         // The first fetch starts right away; the silent-push subscription is set up alongside it
         // (it only affects later pushes, not this fetch), so the journey shows sooner.
@@ -550,9 +571,36 @@ final class JourneyService {
                     justSaved[journeyId] = nil
                 }
             }
-            let joined = mineNow.filter { $0.value.member?.active == true }.map(\.key)
+            let activeJoined = mineNow.filter { $0.value.member?.active == true }.map(\.key)
             // My ended journeys (I'm no longer active): their friends' records are read for «رحلات سابقة».
             let ended = mineNow.filter { $0.value.member?.active == false }.map(\.key)
+
+            // Still an active member in iCloud, but no habit here links to it: deleting a shared
+            // habit directly (instead of Leave) used to leave CloudKit membership behind, so the
+            // person stayed active and kept being cheered for a journey Friends showed nothing of
+            // (see HabitStore.delete). Leave it once the gap has lasted (not on a freshly signed-in
+            // second device still catching up on its own habit sync).
+            var joined: [String] = []
+            for journeyId in activeJoined {
+                guard store?.habit(forJourney: journeyId) == nil, justSaved[journeyId] == nil else {
+                    missingHabitSince[journeyId] = nil
+                    joined.append(journeyId)
+                    continue
+                }
+                guard missingHabitSince[journeyId] != nil else {
+                    missingHabitSince[journeyId] = .now
+                    joined.append(journeyId)
+                    continue
+                }
+                guard Self.isOrphanedMembership(missingHabitSince: missingHabitSince[journeyId]) else {
+                    joined.append(journeyId)
+                    continue
+                }
+                missingHabitSince[journeyId] = nil
+                journeyTrace("leaving \(journeyId): active with no linked habit")
+                try? await leave(journeyId)
+                mineNow[journeyId]?.member?.active = false   // reflected now, not after another refresh
+            }
 
             // Members who joined since last time: open their read-only zones.
             for journeyId in joined { await acceptNewMembers(of: journeyId) }

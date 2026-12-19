@@ -77,7 +77,10 @@ An item counts only when it is implemented **and** verified (tested, and checked
 
 ### Known Issues
 
-- **BLOCKED (cause unconfirmed): one crash when opening Wahj from an encouragement notification on 1.0 (18).** It happened once on a team iPhone; iOS showed the crash prompt. No code was changed for it, because the cause can't be confirmed without the crash report (iPhone › Settings › Privacy & Security › Analytics & Improvements › Analytics Data, the "Wahj" file from 18 December 2026 around 18:59). It may still happen on 1.0 (19).
+- **PARTIALLY ADDRESSED, device verification pending: the notification-tap crash from 1.0 (18).** A family member's device later produced the actual crash report (`Wahj-2026-12-18-185951.ips`, 1.0 (18)); symbolicated against that build's dSYM, the crashing thread sits inside `ReminderPresenter`'s `UNUserNotificationCenterDelegate` async thunk (`Lamis/HabitStore.swift`) while UIKit was doing a main-thread-only scene snapshot/state-restoration update on a cold launch. The delegate methods were `nonisolated async`, so the system could run them on a background cooperative-pool thread instead of the main actor — in 1.0 (20) they're `@MainActor`, removing that race; the decision logic each one makes is now also unit-tested (`WahjTests/ReminderPresenterIsolationTests.swift`). `UNNotification`/`UNNotificationResponse` have no public initializer, so the real delegate call can't be driven in a test; the fix still needs a real-device cold-launch check (ideally with Main Thread Checker) before this is called closed.
+- **FIXED, needs device regression: an account with no friends could still receive and be re-cheered by a journey it looked unrelated to.** Deleting a shared habit directly (My Habits swipe-delete) removed it locally but never left its CloudKit journey, so the person stayed an active member — and kept being cheered — for a journey Friends showed nothing of. `HabitStore.delete(_:)` now tells `JourneyService` to leave the journey when a shared habit is deleted; a refresh also leaves any active membership that's gone 10+ minutes without a linked local habit, to heal an account already stuck in this state (`Lamis/HabitStore.swift`, `Shared/SharedJourneys.swift`, `WahjTests/SharedHabitDeletionTests.swift`). This is one confirmed cause, not necessarily the only possible one.
+- **Duplicate-cheer prevention re-verified, no code change needed.** `JourneyService.cheer(_:in:)`'s existing per-day deterministic record name and `.ifServerRecordUnchanged` save policy were re-checked against a new dedicated regression suite (`WahjTests/EncourageDeduplicationTests.swift`): two near-simultaneous taps, a retry, and an uncoordinated second device all still collapse onto the same CloudKit record, so no second push is sent.
+- **Three pre-existing `ReminderSchedulingTests` failures, unrelated to the above.** Found while regression-testing the fixes above; both stem from the 1.0 (19) "merge a reminder into the greeting at the same minute" change, not from this round's changes: `eightRemindersEveryDayWithDistinctIdentifiers` gets 55 reminders instead of 56, because the plan's room-reservation step counts both morning *and* evening greetings due within 48 hours (not just mornings, despite its `soonMornings` name), reserving one more slot than intended for an 8×/day habit; `editingReplacesTheSchedule` gets 14 reminders instead of 21 because the edited schedule's third reminder lands at exactly 20:00, the fixed evening-greeting time, and is correctly merged into it by design — the test wasn't updated for that interaction. Confirmed pre-existing by running them against the code before this round's fixes (identical failures, same lines). Not fixed here, per scope.
 
 Low priority; none of the issues below blocks the release.
 
@@ -88,7 +91,7 @@ Low priority; none of the issues below blocks the release.
 - **Past journeys can be out of reach.** When every journey someone has has ended, Friends shows its introduction, which has no ⋯ menu, so the past journeys can't be opened there. Nothing is lost.
 - **A friend who deleted their account looks like they never joined.** If that happens before the other person opens Wahj, the journey shows as waiting for its first friend instead of ended.
 
-**For testers of 1.0 (19):** everyone testing Friends should be on 1.0 (19), which also stops a second encouragement to the same friend on the same day. 1.0 (17) is the first build with the three-person limit; journeys end when a friend had joined and no friend is still in it (since 1.0 (15)). A full-screen "you missed N habits" list means an older build (1.0 (16) or earlier); since 1.0 (17) a small card is shown instead.
+**For testers of 1.0 (20):** everyone testing Friends should be on 1.0 (20). It carries the two fixes above; please specifically try a cold launch (force-quit, then tap an encouragement notification) and report whether the crash still happens. 1.0 (19) stops a second encouragement to the same friend on the same day. 1.0 (17) is the first build with the three-person limit; journeys end when a friend had joined and no friend is still in it (since 1.0 (15)). A full-screen "you missed N habits" list means an older build (1.0 (16) or earlier); since 1.0 (17) a small card is shown instead.
 
 ---
 
@@ -101,6 +104,7 @@ Low priority; none of the issues below blocks the release.
 | **Version** | 1.0 |
 | **Latest build confirmed in TestFlight** | **1.0 (18)**, from commit `f1f55fc` (installed and tested from TestFlight on team iPhones on 18 December 2026) |
 | **Latest upload** | **1.0 (19)**, uploaded on 18 December 2026 from commit `735ea47` and accepted by Apple ("Upload succeeded"; Production iCloud and push, Apple Distribution, verified before upload). Processing not confirmed from the Mac. Not submitted for App Review |
+| **Archive prepared, not uploaded** | **1.0 (20)**, archived from this commit on 19 December 2026 (see [In Progress](#in-progress) for contents). Archive and signing validated locally; upload to App Store Connect and TestFlight distribution need Lamis's separate approval |
 | **App Store Connect** | Version 1.0 is fully set up: listing in Arabic and English, iPhone and 13-inch iPad screenshots, age rating 4+, App Privacy, content rights, Apple's standard licence agreement, review notes, encryption (exempt) |
 | **1.0 (16)** | Uploaded on 17 December 2026 from commit `0b3b35b` and accepted by Apple; processing not confirmed from the Mac |
 | **1.0 (17)** | Uploaded on 17 December 2026 from commit `307d226` and accepted by Apple ("Upload succeeded", Production iCloud and push, Apple Distribution); processing not confirmed from the Mac. Contents under [In Progress](#in-progress) |
@@ -115,9 +119,11 @@ Low priority; none of the issues below blocks the release.
 | DONE | Automated tests: 306 of 306 passed on a simulator before the last notification and encouragement edits | — |
 | DONE | Sign in with Apple, re-login, account deletion and revocation (tested on devices several times) | Lamis |
 | DONE | Friends three-person limit (tested with real accounts on 1.0 (18)) | Lamis, Ghaida |
-| PENDING | Tests for the last edits: the encouragement fix and the greeting changes are compile-checked only; their updated tests weren't run | assistant (needs a simulator run) |
-| PENDING | Device checks on 1.0 (19): one encouragement a day; 9 AM and 8 PM greetings, also merged with a reminder at the same minute; the 8:30 PM habit nudge; the notification offer after a fresh onboarding; next-constellation choice; swipe tip; priority star; streak card | Lamis, testers |
-| BLOCKED | The notification-tap crash on 1.0 (18): needs the crash report to find the cause | Lamis (send the report) |
+| DONE | 1.0 (20): shared-habit/orphaned-membership fix, `ReminderPresenter` main-actor isolation, duplicate-cheer regression suite — committed, pushed to `app-store`, archived and validated locally | Lamis (approval), assistant |
+| PENDING | Real-device cold-launch check of the notification-tap crash fix (ideally with Main Thread Checker) | Lamis |
+| PENDING | Device regression of the shared-habit/orphaned-membership fix (delete a shared habit, confirm the journey is left; an already-affected account self-heals) | Lamis, testers |
+| BLOCKED | The three pre-existing `ReminderSchedulingTests` failures (1.0 (19) greeting/reminder merge interactions) — root cause identified, not fixed, out of this round's scope | Lamis (decide priority) |
+| PENDING | Device checks on 1.0 (19)/(20): one encouragement a day; 9 AM and 8 PM greetings, also merged with a reminder at the same minute; the 8:30 PM habit nudge; the notification offer after a fresh onboarding; next-constellation choice; swipe tip; priority star; streak card | Lamis, testers |
 | PENDING | Upload the corrected iPhone screenshots (`final-1206-tabfix`) after review | Lamis |
 | PENDING | Final device regression on the build that is submitted, then submit for App Review | Lamis |
 | POSTPONED | App Store screen-recording video (three Arabic takes kept, not edited further) | — |
@@ -237,6 +243,13 @@ Full policy: [wahj.link/privacy](https://wahj.link/privacy) (also inside the app
 ### In Progress
 
 Implemented and covered by automated tests, waiting for the team's device checks. For 1.0 (17) all 281 tests passed on a simulator; 1.0 (18) adds one streak-card test, and the streak-card, missed-day and restore suites (16 tests) pass.
+
+**New in 1.0 (20)** (three new test files, all passing on a simulator; see [Known Issues](#known-issues) for full detail on each):
+
+- **Shared-habit deletion no longer orphans a journey membership.** Deleting a shared habit directly now leaves its journey in CloudKit too; a refresh also leaves any membership that's gone 10+ minutes without a linked local habit, healing an account already affected. `Lamis/HabitStore.swift`, `Shared/SharedJourneys.swift`, `WahjTests/SharedHabitDeletionTests.swift` (5 tests).
+- **`ReminderPresenter`'s notification delegate is now `@MainActor`**, closing the race with UIKit's state-restoration work identified from a symbolicated crash report; its decision logic is unit-tested. `Lamis/HabitStore.swift`, `WahjTests/ReminderPresenterIsolationTests.swift` (6 tests). Still needs a real-device cold-launch check before this is considered closed.
+- **Duplicate-cheer prevention re-verified** with a dedicated regression suite covering near-simultaneous taps, a retry and a second-device-equivalent attempt; no production change was needed. `WahjTests/EncourageDeduplicationTests.swift` (6 tests).
+- **Three pre-existing `ReminderSchedulingTests` failures found and root-caused** while regression-testing the above; not fixed (out of this round's scope — see [Known Issues](#known-issues)).
 
 **In 1.0 (15) and 1.0 (16):**
 

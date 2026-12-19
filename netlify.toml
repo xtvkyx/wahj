@@ -1,0 +1,8 @@
+# Netlify is used only for the visit-counter function (netlify/functions/visits.mjs).
+# The website itself is hosted on GitHub Pages; publish/ holds a placeholder page.
+[build]
+  publish = "netlify/public"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"

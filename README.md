@@ -10,108 +10,237 @@
 ![SwiftUI](https://img.shields.io/badge/SwiftUI-0A84FF?logo=swift&logoColor=white)
 ![iOS](https://img.shields.io/badge/iOS_17+-000000?logo=apple&logoColor=white)
 ![Language](https://img.shields.io/badge/Arabic_·_English-9B6BC0)
+[![Download on the App Store](https://img.shields.io/badge/App_Store-1.0.1_(21)-744793?logo=apple&logoColor=white)](https://apps.apple.com/us/app/wahj-%D9%88%D9%87%D8%AC/id6841988351)
 
-A habit-tracking app for iPhone and iPad with a purple space theme, in Arabic and English, light and dark.
+An Arabic-first habit-tracking app for iPhone and iPad, with an English interface, light and dark modes, and a purple space theme.
 Miss a day and your star waits for you instead of going out.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/✦_TESTFLIGHT_1.0_(19)-39FF14?style=for-the-badge&labelColor=101014" />
-</p>
-
-[wahj.link](https://wahj.link) · [Privacy Policy](https://wahj.link/privacy) · [Support](mailto:wahj.support@gmail.com)
+[App Store](https://apps.apple.com/us/app/wahj-%D9%88%D9%87%D8%AC/id6841988351) · [wahj.link](https://wahj.link) · [Privacy Policy](https://wahj.link/privacy) · [Support](mailto:wahj.support@gmail.com)
 
 </div>
 
 ---
 
-## Progress
+## Contents
 
-| Measure | Progress | |
-|---|---|---|
-| **Development** | `█████████████████░░░` | **87%** |
-| **App Store readiness** | `█████████████████░░░` | **86%** |
+| Part | Sections |
+|---|---|
+| **1. [The app](#overview)** | [Overview](#overview) · [Screenshots](#screenshots) · [Features](#features) · [Privacy](#privacy) · [Technology and architecture](#technology-and-architecture) |
+| **2. [Project status](#project-status)** | [Release](#release) · [Development progress](#development-progress) · [Open verification and known issues](#open-verification-and-known-issues) · [Recent changes](#recent-changes) |
+| **3. [Roadmap](#roadmap)** | [Planned](#planned-improvements) · [Ideas](#ideas-under-consideration) · [Deferred](#deferred) |
+| **4. [Release history and records](#release-history-and-records)** | [Build history](#build-history) · [Release checklist](#release-checklist-10) · [Readiness checklist](#app-store-readiness-checklist) · [Known issues](#known-issues-as-recorded) · [Completed work](#completed-work) · [Per-build changes](#what-each-build-added) |
+| **5. [Building Wahj](#building-wahj)** | [Getting started](#getting-started) · [Project structure](#project-structure) · [Design](#design) · [Release process](#release-process) |
+| **6. [Team](#team)** | [Original team](#original-team) · [Current development](#current-development) |
 
-An item counts only when it is implemented **and** verified (tested, and checked on a device where that matters). Changes that are implemented but not yet in a TestFlight build, or not yet checked, count as 0.
+---
 
-<details>
-<summary><b>Development checklist</b> (87 of 100)</summary>
+## Overview
 
-| Area | Weight | Done | Status |
-|---|---:|---:|---|
-| Habits: create, edit, complete, points, streaks, monthly restore, reminders | 20 | 18 | Done and used daily; the rule for spreading several reminders a day is still provisional |
-| Constellations and My Sky | 10 | 10 | Done, all ten constellations covered by automated tests |
-| Account and data: Sign in with Apple, iCloud sync, restore, deletion and revocation | 20 | 20 | Done and checked on a device |
-| Friends: create a journey and invite | 5 | 5 | Done |
-| Friends: join, shared progress, encouragement (two Apple Accounts) | 10 | 8 | Joining, shared progress and the three-person limit checked with real accounts on 1.0 (18). A duplicate encouragement found on 1.0 (18) is fixed in 1.0 (19), not yet checked on a device |
-| Arabic (right to left) | 5 | 5 | Done |
-| English (left to right) | 3 | 0 | Implemented; a full English pass on a device is still to do |
-| Missed-day streak card | 2 | 0 | Implemented and unit-tested in 1.0 (17) and 1.0 (18); device check still to do |
-| Purple theme, light and dark | 5 | 4 | Dark checked on a device; a light-mode pass is still to do |
-| Onboarding and first use | 10 | 10 | Checked on a device |
-| Settings | 5 | 2 | Implemented; a full device pass is still to do |
-| Invite links | 5 | 5 | wahj.link invites checked on a device |
+Wahj turns daily habits into a small game for young adults and busy people. Every completed habit lights a star, and stars add up to complete constellations. Nujaima (نجيمة), Wahj's little star, keeps you company with greetings and reminders.
 
-</details>
+**What makes it different**
 
-<details>
-<summary><b>App Store readiness checklist</b> (86 of 100)</summary>
+- **Arabic first.** Arabic (right to left) is the source language, with masculine and feminine forms of address, and natural Arabic notification copy. English is fully supported.
+- **A sky with Arabic names.** Ten constellations, including four named from the Arab sky tradition: Suhail, Al-Thurayya, Al-Mirzam and Al-Simak.
+- **Kind to missed days.** A missed day shows a gentle card, and once a month you can restore it and keep your streak.
+- **Habits with friends.** Start a habit with up to two friends and share only that habit and its progress.
+- **Private by design.** No ads, no tracking, no analytics.
 
-| Item | Weight | Done | Status |
-|---|---:|---:|---|
-| Release build uploads to App Store Connect | 10 | 10 | Done: 1.0 (18) installed and tested from TestFlight; 1.0 (19) uploaded on 18 December 2026, processing not confirmed from the Mac |
-| CloudKit Production schema | 10 | 8 | Checked; re-check before submitting if record types change |
-| Account deletion with Sign in with Apple revocation | 10 | 10 | Done |
-| Revocation backend | 5 | 5 | Done |
-| Privacy policy: URL and in-app pages | 10 | 5 | Live at wahj.link/privacy; in-app pages still to be checked on a release build |
-| Privacy manifest (`PrivacyInfo.xcprivacy`) | 5 | 5 | Done |
-| App Privacy answers | 5 | 5 | Done in App Store Connect |
-| Store listing (Arabic and English) | 10 | 10 | Done |
-| Screenshots (iPhone and iPad) | 10 | 10 | Uploaded. Corrected iPhone copies (tab «سمائي» / My Sky, constellation wording, no padlocks) are ready but not uploaded yet |
-| Export compliance | 2 | 2 | Done (`ITSAppUsesNonExemptEncryption` = NO) |
-| Final device regression on the release build | 10 | 3 | Partly done; a full pass on the build that is submitted is still to do |
-| Friends with two Apple Accounts | 5 | 5 | Checked |
-| Universal Links on the release domain | 5 | 5 | Checked on wahj.link |
-| Notes for App Review | 3 | 3 | Done |
+**Status:** Wahj 1.0.1 (21) is published on the [App Store](https://apps.apple.com/us/app/wahj-%D9%88%D9%87%D8%AC/id6841988351). It is maintained by Lamis Al-Jabli.
 
-</details>
+---
 
-### Known Issues
+## Screenshots
 
-- **PARTIALLY ADDRESSED, device verification pending: the notification-tap crash from 1.0 (18).** A family member's device later produced the actual crash report (`Wahj-2026-12-18-185951.ips`, 1.0 (18)); symbolicated against that build's dSYM, the crashing thread sits inside `ReminderPresenter`'s `UNUserNotificationCenterDelegate` async thunk (`Lamis/HabitStore.swift`) while UIKit was doing a main-thread-only scene snapshot/state-restoration update on a cold launch. The delegate methods were `nonisolated async`, so the system could run them on a background cooperative-pool thread instead of the main actor — in 1.0 (20) they're `@MainActor`, removing that race; the decision logic each one makes is now also unit-tested (`WahjTests/ReminderPresenterIsolationTests.swift`). `UNNotification`/`UNNotificationResponse` have no public initializer, so the real delegate call can't be driven in a test; the fix still needs a real-device cold-launch check (ideally with Main Thread Checker) before this is called closed.
-- **FIXED, needs device regression: an account with no friends could still receive and be re-cheered by a journey it looked unrelated to.** Deleting a shared habit directly (My Habits swipe-delete) removed it locally but never left its CloudKit journey, so the person stayed an active member — and kept being cheered — for a journey Friends showed nothing of. `HabitStore.delete(_:)` now tells `JourneyService` to leave the journey when a shared habit is deleted; a refresh also leaves any active membership that's gone 10+ minutes without a linked local habit, to heal an account already stuck in this state (`Lamis/HabitStore.swift`, `Shared/SharedJourneys.swift`, `WahjTests/SharedHabitDeletionTests.swift`). This is one confirmed cause, not necessarily the only possible one.
-- **Duplicate-cheer prevention re-verified, no code change needed.** `JourneyService.cheer(_:in:)`'s existing per-day deterministic record name and `.ifServerRecordUnchanged` save policy were re-checked against a new dedicated regression suite (`WahjTests/EncourageDeduplicationTests.swift`): two near-simultaneous taps, a retry, and an uncoordinated second device all still collapse onto the same CloudKit record, so no second push is sent.
-- **Three pre-existing `ReminderSchedulingTests` failures, unrelated to the above.** Found while regression-testing the fixes above; both stem from the 1.0 (19) "merge a reminder into the greeting at the same minute" change, not from this round's changes: `eightRemindersEveryDayWithDistinctIdentifiers` gets 55 reminders instead of 56, because the plan's room-reservation step counts both morning *and* evening greetings due within 48 hours (not just mornings, despite its `soonMornings` name), reserving one more slot than intended for an 8×/day habit; `editingReplacesTheSchedule` gets 14 reminders instead of 21 because the edited schedule's third reminder lands at exactly 20:00, the fixed evening-greeting time, and is correctly merged into it by design — the test wasn't updated for that interaction. Confirmed pre-existing by running them against the code before this round's fixes (identical failures, same lines). Not fixed here, per scope.
+App Store screenshots from real app captures, in Arabic (top) and English (bottom):
 
-Low priority; none of the issues below blocks the release.
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/app-store/01-home-ar.jpg" width="170"></td>
+    <td align="center"><img src="docs/screenshots/app-store/02-mysky-ar.jpg" width="170"></td>
+    <td align="center"><img src="docs/screenshots/app-store/03-friends-ar.jpg" width="170"></td>
+    <td align="center"><img src="docs/screenshots/app-store/04-allstars-ar.jpg" width="170"></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/app-store/01-home-en.jpg" width="170"></td>
+    <td align="center"><img src="docs/screenshots/app-store/02-mysky-en.jpg" width="170"></td>
+    <td align="center"><img src="docs/screenshots/app-store/03-friends-en.jpg" width="170"></td>
+    <td align="center"><img src="docs/screenshots/app-store/04-allstars-en.jpg" width="170"></td>
+  </tr>
+</table>
 
-- **Encouragement shows in general first when Wahj can't run.** Since 1.0 (16) iOS shows a general encouragement notification at once; Wahj replaces it with the detailed one (who, which habit) when iOS lets it run. When Wahj was swiped away, Background App Refresh is off or Low Power Mode is on, the detailed one appears only when Wahj is opened. Each friend can be encouraged once a day.
-- **In a journey of three, the third person briefly gets the general encouragement notification** when one friend encourages the other. Wahj removes it at its next refresh; only a notification service extension could stop iOS showing it (not planned for 1.0).
-- **The three-person limit is enforced by the app, not a server.** Builds before 1.0 (17) don't have it, so a tester on an older build can still join a full journey.
-- **A deleted habit reappeared on one device (Ghaida's).** It could not be reproduced on another device. The likely cause is an older copy of the data coming back from iCloud (for example from a second device). More details are needed before changing the code.
-- **Past journeys can be out of reach.** When every journey someone has has ended, Friends shows its introduction, which has no ⋯ menu, so the past journeys can't be opened there. Nothing is lost.
-- **A friend who deleted their account looks like they never joined.** If that happens before the other person opens Wahj, the journey shows as waiting for its first friend instead of ended.
+---
 
-**For testers of 1.0 (20):** everyone testing Friends should be on 1.0 (20). It carries the two fixes above; please specifically try a cold launch (force-quit, then tap an encouragement notification) and report whether the crash still happens. 1.0 (19) stops a second encouragement to the same friend on the same day. 1.0 (17) is the first build with the three-person limit; journeys end when a friend had joined and no friend is still in it (since 1.0 (15)). A full-screen "you missed N habits" list means an older build (1.0 (16) or earlier); since 1.0 (17) a small card is shown instead.
+## Features
+
+- **Habits your way:** choose the days, an icon, how many times a day, how long the journey lasts, and reminder times. Habit ideas help you start.
+- **Stars and constellations:** every completed habit earns 5 points; 100 points complete a constellation. Ten constellations (Little Dipper, Big Dipper, Cassiopeia, Orion, Scorpius, Draco, Suhail, Al-Thurayya, Al-Mirzam and Al-Simak): everyone starts with Little Dipper, and after it you choose any constellation you haven't completed; only the one you choose gets the points.
+- **Home and My Sky:** today's habits, a week row with a star for each day, your streak, and your sky lighting up as you go.
+- **Streaks with kindness:** missed a day? A small card says your star is still here. Once a calendar month you can restore the missed day and keep your streak, from the card or, for a few days after, from your streak on Home (it asks first).
+- **My Habits:** every habit, with a count under the title («لديك ٣ عادات» / "You have 3 habits"); swipe a habit to edit or delete it (a one-time tip shows how); a starred habit goes to the top of its section.
+- **Friends:** start a habit with up to two friends using an invite link (wahj.link) or code. A journey holds three people at most, including its owner. You share only that habit and its progress, follow a shared star together and encourage each friend once a day (a second encouragement the same day isn't sent).
+- **Nujaima's notifications:** a general good-morning greeting at 9:00 and good-evening greeting at 8 PM, every day, with or without habits (a habit reminder set for that same minute is merged into the greeting, so it's one notification); reminders at your habits' times; at 8:30 PM a nudge for due habits that have no reminder time; at 9:30 PM a nudge to keep your streak. Nujaima explains notifications before iOS asks: once after onboarding, and when a reminder is turned on or a journey is started or joined.
+- **Personal:** Arabic or English inside the app, masculine or feminine Arabic forms of address, light, dark or matching the iPhone.
+- **Your account:** Sign in with Apple or use Wahj without an account; delete your account at any time from Settings.
+
+## Privacy
+
+- No ads, no tracking and no analytics. Wahj never sells data.
+- Habits, progress and settings are stored on the device and in the user's own private iCloud database; the Wahj team cannot see them.
+- Friends see only the shared habit, its progress, streak and encouragement. Invite details are kept in Wahj's public iCloud database while an invite is active.
+- Reminders are scheduled on the device. Encouragement from friends arrives through iCloud.
+- Account deletion removes the user's data from the device and iCloud and revokes Sign in with Apple.
+
+Full policy: [wahj.link/privacy](https://wahj.link/privacy), also inside the app under Settings → About Wahj.
+
+---
+
+## Technology and Architecture
+
+| Area | Technology |
+|---|---|
+| App and interface | **Swift** and **SwiftUI**, iOS 17+, right-to-left and left-to-right layouts |
+| Personal data | **SwiftData**, synced through the user's private iCloud database (CloudKit) |
+| Friends | **CloudKit**: each shared journey has its own zone with CloudKit sharing, invites live in the public database, and change notifications keep members in sync |
+| Account | **Sign in with Apple**, or no account at all; deletion revokes the Apple token through a small server function |
+| Notifications | **UserNotifications**: greetings, reminders and encouragement |
+| Invite links | **Universal Links** on wahj.link that open Wahj directly |
+| Tips | **TipKit**: short tips after onboarding |
+| Tests | **Swift Testing** (`WahjTests`) |
+| Backend | One **Netlify** serverless function (`netlify/`, Node.js) that revokes Sign in with Apple tokens when an account is deleted |
+
+**How it fits together**
+
+- Points, stars and streaks are always computed from the completion log (`Shared/HabitProgress.swift`), so they can never drift out of sync.
+- Wahj has no server database. Personal data stays in the user's iCloud; the only server code is the token-revocation function, plus the static invite pages.
+- All text lives in one String Catalog (`Wahj/Localizable.xcstrings`), with Arabic as the source language.
 
 ---
 
 ## Project Status
 
-### Current Release
+### Release
+
+| | |
+|---|---|
+| **Published version** | **1.0.1 (21)** on the [App Store](https://apps.apple.com/us/app/wahj-%D9%88%D9%87%D8%AC/id6841988351). 1.0.1 has the same code as 1.0 (20); only the marketing version changed |
+| **Platforms** | iPhone and iPad, iOS 17 or later |
+| **Price and category** | Free, Productivity |
+| **Languages** | Arabic and English |
+| **Website** | [wahj.link](https://wahj.link): landing page, privacy policy and invite pages |
+
+### Development progress
+
+`███████████████████░` **96%**
+
+The score is a weighted checklist of the app's areas: 96 of 100 points. An area earns its points when it is implemented and verified, either by automated tests or by the maintainer testing it on a device. The maintainer has device-tested the English interface, light mode, Settings and the missed-day card, so they are credited in full. Only checks that are still open (listed below) hold back points, and each one names the evidence it needs.
+
+| Area | Weight | Done | Status and evidence needed |
+|---|---:|---:|---|
+| Habits: create, edit, complete, points, streaks, monthly restore, reminders | 20 | 18 | Done and used daily. The last 2 points are the open device check of the notification-tap fix (cold launch) |
+| Constellations and My Sky | 10 | 10 | Done; all ten constellations covered by automated tests |
+| Account and data: Sign in with Apple, iCloud sync, restore, deletion and revocation | 20 | 20 | Done and checked on devices |
+| Friends: create a journey and invite | 5 | 5 | Done |
+| Friends: join, shared progress, encouragement | 10 | 8 | Joining, shared progress and the three-person limit checked with real Apple Accounts. The last 2 points wait on a device check of one encouragement a day and of the shared-habit deletion fix |
+| Arabic interface | 5 | 5 | Done |
+| English interface | 3 | 3 | Done; tested on a device by the maintainer |
+| Missed-day streak card | 2 | 2 | Done; unit-tested and tested on a device by the maintainer |
+| Purple theme, light and dark | 5 | 5 | Done; dark and light mode tested on a device by the maintainer |
+| Onboarding and first use | 10 | 10 | Done and checked on a device |
+| Settings | 5 | 5 | Done; tested on a device by the maintainer |
+| Invite links | 5 | 5 | Done; wahj.link invites checked on a device |
+
+### Open verification and known issues
+
+**Open device checks** (the fixes are in the published build and covered by automated tests; they still need a real-device check):
+
+- **Notification-tap crash fix.** A crash report from 1.0 (18) showed the notification delegate running off the main thread during a cold launch. In 1.0 (20) and later it is `@MainActor`. It still needs a cold-launch check on a device (force-quit, then tap a notification).
+- **Shared-habit deletion fix and one encouragement a day.** Deleting a shared habit now also leaves its journey in CloudKit, and a refresh heals accounts affected earlier. One encouragement per friend per day is covered by a regression suite. Both still need a real-device check with two Apple Accounts.
+
+**Known test failures.** Three `ReminderSchedulingTests` fail. They date from the 1.0 (19) change that merges a reminder into the greeting at the same minute. Two have a documented cause: one test expects a count that the merge deliberately changes, and another reserves one reminder slot too many for a habit that reminds eight times a day. The third has not been written up and needs a fresh look. None of them is fixed yet.
+
+**Known limitations** (low priority, none blocks use):
+
+- A shared star earns 5 points per completion by any member, up to 100. The rule that removes 5 points for a missed due day is implemented and unit-tested but switched off (`SharedStarScore.deductionsEnabled = false`), so it has no effect in the published app.
+- When Wahj can't run (swiped away, Background App Refresh off, Low Power Mode), a friend's encouragement shows as a general notification first, and the detailed one appears when Wahj is opened.
+- In a journey of three, the third person briefly sees the general encouragement notification until Wahj refreshes.
+- The three-person limit is enforced by the app, not a server, and builds before 1.0 (17) don't have it.
+- When every journey someone has has ended, Friends shows its introduction, so past journeys can't be opened there. Nothing is lost.
+- A friend who deletes their account before the other person opens Wahj looks like they never joined.
+- A deleted habit reappeared once on one device. It could not be reproduced, and more details are needed before changing code.
+
+### Recent changes
+
+- **1.0.1 (21):** version bump only; same code as 1.0 (20).
+- **1.0 (20):** fixes for shared-habit deletion and the notification delegate, plus a regression suite proving duplicate encouragement stays prevented.
+- **1.0 (19):** general 9 AM and 8 PM greetings, one encouragement per friend per day, choice of the next constellation, My Habits polish and accessibility fixes.
+- **1.0 (15) to (18):** lighter Friends journey page, journeys that end when no friend is left, a three-person limit per journey, a small streak card instead of a full-screen page, and native swipe actions in My Habits.
+
+---
+
+## Roadmap
+
+Only the first list is planned work. The rest is ideas or deferred, with no commitment and no release date.
+
+### Planned improvements
+
+- Complete the two open device checks above.
+- Check the new Friends checkmark and shared progress across two devices once it is released.
+- Fix the three failing `ReminderSchedulingTests` (priority still to be decided).
+- Look into the smaller known limitations when there is enough detail to act on them, starting with the deleted-habit report.
+- Correct the "Choose Your Star" progression: finishing a constellation earns one choice of the next star, only the chosen star unlocks and the others stay locked. A fix is prepared and not yet released.
+- Add a completion checkmark for a shared habit on the Friends page, using the same completion as Home so nothing is counted twice.
+- Show finished constellations larger and brighter in My Sky, and a small spacing refinement at the top of Add Habit.
+- Replace the custom drawings of المرزم (Al-Mirzam) and السماك (Al-Simak) with their real astronomical star positions and patterns. الثريا already uses real Hipparcos positions.
+
+### Ideas under consideration
+
+Not approved and not scheduled.
+
+<table>
+  <tr>
+    <td width="44" align="center"><img src="docs/icons/companion.svg" width="28" alt=""></td>
+    <td><b>Nujaima AI Companion</b><br><sub>A conversational companion that helps reflect on habits, offers encouragement, plans routines and explains progress.</sub></td>
+  </tr>
+  <tr>
+    <td width="44" align="center"><img src="docs/icons/sky.svg" width="28" alt=""></td>
+    <td><b>My Sky, Further Exploration</b><br><sub>A more immersive sky with richer star and constellation interactions and smoother exploration and navigation.</sub></td>
+  </tr>
+</table>
+
+
+### Deferred
+
+- **Google sign-in.** Deliberately deferred; Wahj supports Sign in with Apple or no account.
+- **Animated introduction before the login screen.** Postponed until after launch.
+
+---
+
+## Release history and records
+
+These records are kept from the earlier version of this README, written during the 1.0 development. Their statuses are **as recorded on 19 December 2026 (build 1.0 (20))**. Wahj 1.0.1 (21) has since been published on the App Store (see [Project Status](#project-status) for the current state), so statuses such as "pending" or "TestFlight" below describe that moment, not today.
+
+### Build history
+<details>
+<summary><b>Builds, commits and App Store Connect setup</b></summary>
 
 | | |
 |---|---|
 | **Version** | 1.0 |
 | **Latest build confirmed in TestFlight** | **1.0 (18)**, from commit `f1f55fc` (installed and tested from TestFlight on team iPhones on 18 December 2026) |
 | **Latest upload** | **1.0 (19)**, uploaded on 18 December 2026 from commit `735ea47` and accepted by Apple ("Upload succeeded"; Production iCloud and push, Apple Distribution, verified before upload). Processing not confirmed from the Mac. Not submitted for App Review |
-| **Archive prepared, not uploaded** | **1.0 (20)**, archived from this commit on 19 December 2026 (see [In Progress](#in-progress) for contents). Archive and signing validated locally; upload to App Store Connect and TestFlight distribution need Lamis's separate approval |
+| **Archive prepared, not uploaded** | **1.0 (20)**, archived from this commit on 19 December 2026 (see [In Progress](#what-each-build-added) for contents). Archive and signing validated locally; upload to App Store Connect and TestFlight distribution need Lamis's separate approval |
 | **App Store Connect** | Version 1.0 is fully set up: listing in Arabic and English, iPhone and 13-inch iPad screenshots, age rating 4+, App Privacy, content rights, Apple's standard licence agreement, review notes, encryption (exempt) |
 | **1.0 (16)** | Uploaded on 17 December 2026 from commit `0b3b35b` and accepted by Apple; processing not confirmed from the Mac |
-| **1.0 (17)** | Uploaded on 17 December 2026 from commit `307d226` and accepted by Apple ("Upload succeeded", Production iCloud and push, Apple Distribution); processing not confirmed from the Mac. Contents under [In Progress](#in-progress) |
-| **1.0 (18)** | Uploaded on 17 December 2026 from commit `f1f55fc` and accepted by Apple ("Upload succeeded", Production iCloud and push, Apple Distribution); processing not confirmed from the Mac. 1.0 (17) plus one streak-card fix (see [In Progress](#in-progress)) |
+| **1.0 (17)** | Uploaded on 17 December 2026 from commit `307d226` and accepted by Apple ("Upload succeeded", Production iCloud and push, Apple Distribution); processing not confirmed from the Mac. Contents under [In Progress](#what-each-build-added) |
+| **1.0 (18)** | Uploaded on 17 December 2026 from commit `f1f55fc` and accepted by Apple ("Upload succeeded", Production iCloud and push, Apple Distribution); processing not confirmed from the Mac. 1.0 (17) plus one streak-card fix (see [In Progress](#what-each-build-added)) |
 | **Website** | [wahj.link](https://wahj.link): landing page, privacy policy and invite pages |
 
-### Release Checklist (1.0)
+</details>
+
+### Release checklist (1.0)
+<details>
+<summary><b>Checklist as recorded on 19 December 2026</b></summary>
 
 | Status | Item | Who |
 |---|---|---|
@@ -132,103 +261,58 @@ Low priority; none of the issues below blocks the release.
 
 ---
 
-## Contents
-
-| Part | Sections |
-|---|---|
-| **1. [The App](#the-app)** | [About](#about) · [Screenshots](#screenshots) · [Features](#features) · [Privacy](#privacy) |
-| **2. [Project Status](#project-status)** | [Current Release](#current-release) · [Progress](#progress) · [Known Issues](#known-issues) |
-| **3. [Roadmap](#roadmap)** | [Completed](#completed) · [In Progress](#in-progress) · [Future Ideas](#future-ideas) |
-| **4. [Building Wahj](#building-wahj)** | [Getting Started](#getting-started) · [Tech Stack](#tech-stack) · [Project Structure](#project-structure) · [Design and Colors](#design-and-colors) · [Release Process](#release-process) |
-| **5. [Team](#team)** | [Original Team](#original-team) · [Current Development](#current-development) |
-
----
-
-## The App
-
-### About
-
-**Challenge:** Help people who struggle with daily routines stay motivated and complete their daily tasks consistently.
-
-**Our answer:** Wahj turns daily habits into a game for young adults and busy people. Other habit apps only track habits. Wahj adds stars, constellations, streaks and friends, so doing your habits feels rewarding, not like a chore. Nujaima (نجيمة), Wahj's little star, keeps you company along the way.
-
-### Screenshots
-
-App Store screenshots for version 1.0, from real app captures, in Arabic and English:
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/screenshots/app-store/01-home-ar.jpg" width="170"></td>
-    <td align="center"><img src="docs/screenshots/app-store/02-mysky-ar.jpg" width="170"></td>
-    <td align="center"><img src="docs/screenshots/app-store/03-friends-ar.jpg" width="170"></td>
-    <td align="center"><img src="docs/screenshots/app-store/04-allstars-ar.jpg" width="170"></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/app-store/01-home-en.jpg" width="170"></td>
-    <td align="center"><img src="docs/screenshots/app-store/02-mysky-en.jpg" width="170"></td>
-    <td align="center"><img src="docs/screenshots/app-store/03-friends-en.jpg" width="170"></td>
-    <td align="center"><img src="docs/screenshots/app-store/04-allstars-en.jpg" width="170"></td>
-  </tr>
-</table>
-
-<details>
-<summary><b>Earlier screens by each team member</b> (November 2026, before the final palette)</summary>
-<br>
-<table>
-  <tr>
-    <td align="center"><img src="docs/screenshots/welcome.png" width="160"><br><sub><b>Welcome</b><br>Ghala</sub></td>
-    <td align="center"><img src="docs/screenshots/appearance.png" width="160"><br><sub><b>Appearance</b><br>Ghala</sub></td>
-    <td align="center"><img src="docs/screenshots/star-selection.png" width="160"><br><sub><b>Choose Your Star</b><br>Ghaida</sub></td>
-    <td align="center"><img src="docs/screenshots/habit-intro.png" width="160"><br><sub><b>How Stars Work</b><br>Ghaida</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/lujain-home.png" width="160"><br><sub><b>Home</b><br>Lujain</sub></td>
-    <td align="center"><img src="docs/screenshots/lujain-my-sky.png" width="160"><br><sub><b>My Sky</b><br>Lujain</sub></td>
-    <td align="center"><img src="docs/screenshots/lujain-star-complete.png" width="160"><br><sub><b>Star Complete</b><br>Lujain</sub></td>
-    <td align="center"><img src="docs/screenshots/lujain-constellation.png" width="160"><br><sub><b>Constellation</b><br>Lujain</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/My-Habits.png" width="160"><br><sub><b>My Habits</b><br>Lamis</sub></td>
-    <td align="center"><img src="docs/screenshots/Add-habits.png" width="160"><br><sub><b>Add Habit</b><br>Ghaida & Lamis</sub></td>
-    <td align="center"><img src="docs/screenshots/Missed-habit.png" width="160"><br><sub><b>Missed Habit</b><br>Lamis</sub></td>
-    <td align="center"><img src="docs/screenshots/settings.png" width="160"><br><sub><b>Settings</b><br>Lamis</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/mays-friends.png" width="160"><br><sub><b>Friends</b><br>Mays</sub></td>
-    <td align="center"><img src="docs/screenshots/mays-choose-constellation.png" width="160"><br><sub><b>Choose a Star</b><br>Mays</sub></td>
-    <td align="center"><img src="docs/screenshots/zaha-friends.png" width="160"><br><sub><b>Friends Home</b><br>Zaha</sub></td>
-    <td align="center"><img src="docs/screenshots/zaha-start-together.png" width="160"><br><sub><b>Start a Habit Together</b><br>Zaha</sub></td>
-  </tr>
-</table>
 </details>
 
-### Features
+### App Store readiness checklist
+<details>
+<summary><b>Readiness checklist (86 of 100 before submission)</b></summary>
 
-- **Habits your way:** choose the days, an icon, how many times a day, how long the journey lasts, and reminder times. Habit ideas help you start.
-- **Stars and constellations:** every completed habit earns 5 points; 100 points complete a constellation. Ten constellations (Little Dipper, Big Dipper, Cassiopeia, Orion, Scorpius, Draco, Suhail, Al-Thurayya, Al-Mirzam and Al-Simak): everyone starts with Little Dipper, and after it you choose any constellation you haven't completed; only the one you choose gets the points.
-- **Home and My Sky:** today's habits, a week row with a star for each day, your streak, and your sky lighting up as you go.
-- **Streaks with kindness:** missed a day? A small card says your star is still here. Once a calendar month you can restore the missed day and keep your streak, from the card or, for a few days after, from your streak on Home (it asks first).
-- **My Habits:** every habit, with a count under the title («لديك ٣ عادات» / "You have 3 habits"); swipe a habit to edit or delete it (a one-time tip shows how); a starred habit goes to the top of its section.
-- **Friends:** start a habit with up to two friends using an invite link (wahj.link) or code. A journey holds three people at most, including its owner. You share only that habit and its progress, follow a shared star together and encourage each friend once a day (a second encouragement the same day isn't sent).
-- **Nujaima's notifications:** a general good-morning greeting at 9:00 and good-evening greeting at 8 PM, every day, with or without habits (a habit reminder set for that same minute is merged into the greeting, so it's one notification); reminders at your habits' times; at 8:30 PM a nudge for due habits that have no reminder time; at 9:30 PM a nudge to keep your streak. Nujaima explains notifications before iOS asks: once after onboarding, and when a reminder is turned on or a journey is started or joined.
-- **Personal:** Arabic or English inside the app, masculine or feminine Arabic forms of address, light, dark or matching the iPhone.
-- **Your account:** Sign in with Apple or use Wahj without an account; delete your account at any time from Settings.
+| Item | Weight | Done | Status |
+|---|---:|---:|---|
+| Release build uploads to App Store Connect | 10 | 10 | Done: 1.0 (18) installed and tested from TestFlight; 1.0 (19) uploaded on 18 December 2026, processing not confirmed from the Mac |
+| CloudKit Production schema | 10 | 8 | Checked; re-check before submitting if record types change |
+| Account deletion with Sign in with Apple revocation | 10 | 10 | Done |
+| Revocation backend | 5 | 5 | Done |
+| Privacy policy: URL and in-app pages | 10 | 5 | Live at wahj.link/privacy; in-app pages still to be checked on a release build |
+| Privacy manifest (`PrivacyInfo.xcprivacy`) | 5 | 5 | Done |
+| App Privacy answers | 5 | 5 | Done in App Store Connect |
+| Store listing (Arabic and English) | 10 | 10 | Done |
+| Screenshots (iPhone and iPad) | 10 | 10 | Uploaded. Corrected iPhone copies (tab «سمائي» / My Sky, constellation wording, no padlocks) are ready but not uploaded yet |
+| Export compliance | 2 | 2 | Done (`ITSAppUsesNonExemptEncryption` = NO) |
+| Final device regression on the release build | 10 | 3 | Partly done; a full pass on the build that is submitted is still to do |
+| Friends with two Apple Accounts | 5 | 5 | Checked |
+| Universal Links on the release domain | 5 | 5 | Checked on wahj.link |
+| Notes for App Review | 3 | 3 | Done |
 
-### Privacy
+</details>
 
-- No ads, no tracking and no analytics. Wahj never sells data.
-- Habits, progress and settings are stored on the device and in the user's own private iCloud database; the Wahj team cannot see them.
-- Friends see only the shared habit, its progress, streak and encouragement. Invite details are kept in Wahj's public iCloud database while an invite is active.
-- Reminders are scheduled on the device. Encouragement from friends arrives through iCloud.
-- Account deletion removes the user's data from the device and iCloud and revokes Sign in with Apple.
+### Known issues as recorded
+<details>
+<summary><b>Full descriptions, including the notification-tap crash analysis</b></summary>
 
-Full policy: [wahj.link/privacy](https://wahj.link/privacy) (also inside the app, in Arabic and English, under Settings → About Wahj).
+- **PARTIALLY ADDRESSED, device verification pending: the notification-tap crash from 1.0 (18).** A family member's device later produced the actual crash report (`Wahj-2026-12-18-185951.ips`, 1.0 (18)); symbolicated against that build's dSYM, the crashing thread sits inside `ReminderPresenter`'s `UNUserNotificationCenterDelegate` async thunk (`Lamis/HabitStore.swift`) while UIKit was doing a main-thread-only scene snapshot/state-restoration update on a cold launch. The delegate methods were `nonisolated async`, so the system could run them on a background cooperative-pool thread instead of the main actor — in 1.0 (20) they're `@MainActor`, removing that race; the decision logic each one makes is now also unit-tested (`WahjTests/ReminderPresenterIsolationTests.swift`). `UNNotification`/`UNNotificationResponse` have no public initializer, so the real delegate call can't be driven in a test; the fix still needs a real-device cold-launch check (ideally with Main Thread Checker) before this is called closed.
+- **FIXED, needs device regression: an account with no friends could still receive and be re-cheered by a journey it looked unrelated to.** Deleting a shared habit directly (My Habits swipe-delete) removed it locally but never left its CloudKit journey, so the person stayed an active member — and kept being cheered — for a journey Friends showed nothing of. `HabitStore.delete(_:)` now tells `JourneyService` to leave the journey when a shared habit is deleted; a refresh also leaves any active membership that's gone 10+ minutes without a linked local habit, to heal an account already stuck in this state (`Lamis/HabitStore.swift`, `Shared/SharedJourneys.swift`, `WahjTests/SharedHabitDeletionTests.swift`). This is one confirmed cause, not necessarily the only possible one.
+- **Duplicate-cheer prevention re-verified, no code change needed.** `JourneyService.cheer(_:in:)`'s existing per-day deterministic record name and `.ifServerRecordUnchanged` save policy were re-checked against a new dedicated regression suite (`WahjTests/EncourageDeduplicationTests.swift`): two near-simultaneous taps, a retry, and an uncoordinated second device all still collapse onto the same CloudKit record, so no second push is sent.
+- **Three pre-existing `ReminderSchedulingTests` failures, unrelated to the above.** Found while regression-testing the fixes above; both stem from the 1.0 (19) "merge a reminder into the greeting at the same minute" change, not from this round's changes: `eightRemindersEveryDayWithDistinctIdentifiers` gets 55 reminders instead of 56, because the plan's room-reservation step counts both morning *and* evening greetings due within 48 hours (not just mornings, despite its `soonMornings` name), reserving one more slot than intended for an 8×/day habit; `editingReplacesTheSchedule` gets 14 reminders instead of 21 because the edited schedule's third reminder lands at exactly 20:00, the fixed evening-greeting time, and is correctly merged into it by design — the test wasn't updated for that interaction. Confirmed pre-existing by running them against the code before this round's fixes (identical failures, same lines). Not fixed here, per scope.
+
+Low priority; none of the issues below blocks the release.
+
+- **Encouragement shows in general first when Wahj can't run.** Since 1.0 (16) iOS shows a general encouragement notification at once; Wahj replaces it with the detailed one (who, which habit) when iOS lets it run. When Wahj was swiped away, Background App Refresh is off or Low Power Mode is on, the detailed one appears only when Wahj is opened. Each friend can be encouraged once a day.
+- **In a journey of three, the third person briefly gets the general encouragement notification** when one friend encourages the other. Wahj removes it at its next refresh; only a notification service extension could stop iOS showing it (not planned for 1.0).
+- **The three-person limit is enforced by the app, not a server.** Builds before 1.0 (17) don't have it, so a tester on an older build can still join a full journey.
+- **A deleted habit reappeared on one device (Ghaida's).** It could not be reproduced on another device. The likely cause is an older copy of the data coming back from iCloud (for example from a second device). More details are needed before changing the code.
+- **Past journeys can be out of reach.** When every journey someone has has ended, Friends shows its introduction, which has no ⋯ menu, so the past journeys can't be opened there. Nothing is lost.
+- **A friend who deleted their account looks like they never joined.** If that happens before the other person opens Wahj, the journey shows as waiting for its first friend instead of ended.
+
+**For testers of 1.0 (20):** everyone testing Friends should be on 1.0 (20). It carries the two fixes above; please specifically try a cold launch (force-quit, then tap an encouragement notification) and report whether the crash still happens. 1.0 (19) stops a second encouragement to the same friend on the same day. 1.0 (17) is the first build with the three-person limit; journeys end when a friend had joined and no friend is still in it (since 1.0 (15)). A full-screen "you missed N habits" list means an older build (1.0 (16) or earlier); since 1.0 (17) a small card is shown instead.
 
 ---
 
-## Roadmap
+</details>
 
-### Completed
+### Completed work
+<details>
+<summary><b>Roadmap items finished before 1.0</b></summary>
 
 - **Migration to Apple:** SwiftData with private iCloud sync, Sign in with Apple, Friends on CloudKit; Firebase removed.
 - **Backend and account:** account deletion with Sign in with Apple revocation (a small server function), restoring an account on a new device.
@@ -240,16 +324,20 @@ Full policy: [wahj.link/privacy](https://wahj.link/privacy) (also inside the app
 - **Legal and support:** in-app Privacy Policy and Terms of Use (Arabic and English), Contact Us.
 - **Release:** App Store Connect set up for version 1.0, App Store screenshots, TestFlight builds up to 1.0 (15); 1.0 (16), 1.0 (17) and 1.0 (18) uploaded.
 
-### In Progress
+</details>
+
+### What each build added
+<details>
+<summary><b>Per-build changes from 1.0 (15) to 1.0 (20)</b></summary>
 
 Implemented and covered by automated tests, waiting for the team's device checks. For 1.0 (17) all 281 tests passed on a simulator; 1.0 (18) adds one streak-card test, and the streak-card, missed-day and restore suites (16 tests) pass.
 
-**New in 1.0 (20)** (three new test files, all passing on a simulator; see [Known Issues](#known-issues) for full detail on each):
+**New in 1.0 (20)** (three new test files, all passing on a simulator; see [Known Issues](#known-issues-as-recorded) for full detail on each):
 
 - **Shared-habit deletion no longer orphans a journey membership.** Deleting a shared habit directly now leaves its journey in CloudKit too; a refresh also leaves any membership that's gone 10+ minutes without a linked local habit, healing an account already affected. `Lamis/HabitStore.swift`, `Shared/SharedJourneys.swift`, `WahjTests/SharedHabitDeletionTests.swift` (5 tests).
 - **`ReminderPresenter`'s notification delegate is now `@MainActor`**, closing the race with UIKit's state-restoration work identified from a symbolicated crash report; its decision logic is unit-tested. `Lamis/HabitStore.swift`, `WahjTests/ReminderPresenterIsolationTests.swift` (6 tests). Still needs a real-device cold-launch check before this is considered closed.
 - **Duplicate-cheer prevention re-verified** with a dedicated regression suite covering near-simultaneous taps, a retry and a second-device-equivalent attempt; no production change was needed. `WahjTests/EncourageDeduplicationTests.swift` (6 tests).
-- **Three pre-existing `ReminderSchedulingTests` failures found and root-caused** while regression-testing the above; not fixed (out of this round's scope — see [Known Issues](#known-issues)).
+- **Three pre-existing `ReminderSchedulingTests` failures found and root-caused** while regression-testing the above; not fixed (out of this round's scope — see [Known Issues](#known-issues-as-recorded)).
 
 **In 1.0 (15) and 1.0 (16):**
 
@@ -283,30 +371,15 @@ Implemented and covered by automated tests, waiting for the team's device checks
 
 - **Streak card from Home:** after Continue, the streak on Home reopens the same card for 7 days after the missed day, also when this month's restore was already used (the card then says so, without the restore).
 
-### Future Ideas
-
-Not built or approved.
-
-<table>
-  <tr>
-    <td width="44" align="center"><img src="docs/icons/companion.svg" width="28" alt=""></td>
-    <td><b>Nujaima AI Companion</b><br><sub>A conversational companion that helps reflect on habits, offers encouragement, plans routines and explains progress.</sub></td>
-    <td align="right" width="120"><img src="docs/icons/future-idea.svg" width="104" alt="Future idea"></td>
-  </tr>
-  <tr>
-    <td width="44" align="center"><img src="docs/icons/sky.svg" width="28" alt=""></td>
-    <td><b>My Sky, Further Exploration</b><br><sub>A more immersive sky with richer star and constellation interactions and smoother exploration and navigation.</sub></td>
-    <td align="right" width="120"><img src="docs/icons/future-idea.svg" width="104" alt="Future idea"></td>
-  </tr>
-</table>
+</details>
 
 ---
 
 ## Building Wahj
 
-### Getting Started
+### Getting started
 
-**Requirements:** Xcode 27 or later and an iPhone, iPad or simulator running iOS 17.0 or later. iCloud sync and Friends need a device (or simulator) signed in to iCloud. Signing needs an Apple Developer team with the iCloud, Sign in with Apple and Associated Domains capabilities.
+**Requirements:** a current version of Xcode and an iPhone, iPad or simulator running iOS 17.0 or later. iCloud sync and Friends need a device (or simulator) signed in to iCloud. Signing needs an Apple Developer team with the iCloud, Sign in with Apple and Associated Domains capabilities.
 
 ```bash
 git clone https://github.com/xtvkyx/wahj.git
@@ -314,20 +387,11 @@ cd wahj
 git checkout app-store
 ```
 
-Open `Wahj.xcodeproj` in Xcode, select a simulator or connected device, and press **Cmd + R**. Run the tests with **Cmd + U**.
+Open `Wahj.xcodeproj` in Xcode, select a simulator or connected device, and press **Cmd + R**. Run the tests with **Cmd + U**, with a simulator as the run destination.
 
-### Tech Stack
+> **Branches.** `app-store` is the published App Store version. `main` and the `integration/*` branches hold the original Apple Developer Academy project and are kept separate.
 
-- **Swift** and **SwiftUI**: the app and its interface.
-- **SwiftData**: personal habits, completions and settings, synced through the user's private iCloud database (CloudKit).
-- **CloudKit**: Friends (each member's shared journey zone with CloudKit sharing, invites in the public database, change notifications).
-- **Sign in with Apple**: the account, with token revocation on deletion (`netlify/`).
-- **UserNotifications**: reminders, greetings and encouragement.
-- **Universal Links** (Associated Domains): invite links on wahj.link that open Wahj directly.
-- **TipKit**: short tips after onboarding.
-- **Swift Testing**: automated tests in `WahjTests`.
-
-### Project Structure
+### Project structure
 
 ```text
 wahj/
@@ -349,50 +413,39 @@ wahj/
 
 > **Text:** all strings are in `Wahj/Localizable.xcstrings`, with Arabic as the source language and English translations. Check both directions (right to left and left to right) for every interface change.
 
-### Design and Colors
+### Design
 
 - [Figma design](https://www.figma.com/design/mYQ0TEcEO8A8MxJhZ3nzjY/Wahj?node-id=1-1322&t=43R1Los8qkt5NdsL-1)
-- [Miro board](https://miro.com/app/board/uXjVELAB1IY=/?share_link_id=136314216548) (research, concept and task planning)
+- [Miro board](https://miro.com/app/board/uXjVELAB1IY=/?share_link_id=136314216548): research, concept and task planning
 
-**Palette: purple × Saudi Khuzama (الخزامى) × starlight gold.** The purples are the foundation, Khuzama is the accent, and gold is kept for stars, points and rewards. Colors are Color Sets in `Wahj/Assets.xcassets`, each with a light and a dark value; `Shared/Theme.swift` and `Shared/AppTheme.swift` give them short names. Use the name in code (like `AppTheme.accent`), never a hex value, so every screen follows light and dark mode. The accent Color Set keeps its old name `ThemePink`.
+**Palette: purple, Saudi Khuzama (الخزامى) and starlight gold.** Purples are the foundation, Khuzama is the accent, and gold is kept for stars, points and rewards. Colors are Color Sets in `Wahj/Assets.xcassets` with a light and a dark value, named in code through `Shared/Theme.swift` and `Shared/AppTheme.swift` (use the name, never a hex value).
 
 | Role | Name in code | Light | Dark |
 |---|---|:---:|:---:|
-| Screen background | `Theme.bg` | ![F7F1FB](https://img.shields.io/badge/%20%20%20%20%20%20%20-F7F1FB) `#F7F1FB` | ![33203F](https://img.shields.io/badge/%20%20%20%20%20%20%20-33203F) `#33203F` |
-| Cards, rows, tab bar | `Theme.card` | ![EFE6F7](https://img.shields.io/badge/%20%20%20%20%20%20%20-EFE6F7) `#EFE6F7` | ![4B2F5C](https://img.shields.io/badge/%20%20%20%20%20%20%20-4B2F5C) `#4B2F5C` |
-| Text fields, softer cards | `AppTheme.field` | ![EFE6F7](https://img.shields.io/badge/%20%20%20%20%20%20%20-EFE6F7) `#EFE6F7` | ![432A52](https://img.shields.io/badge/%20%20%20%20%20%20%20-432A52) `#432A52` |
-| Primary purple: constellation cards, sky | `AppTheme.elevated` | ![5E3A86](https://img.shields.io/badge/%20%20%20%20%20%20%20-5E3A86) `#5E3A86` | ![6E3F8A](https://img.shields.io/badge/%20%20%20%20%20%20%20-6E3F8A) `#6E3F8A` |
-| **Khuzama accent**: buttons, selected days and chips, toggles, accent icons and text | `Theme.pink` / `AppTheme.accent` (Color Set `ThemePink`) | ![744793](https://img.shields.io/badge/%20%20%20%20%20%20%20-744793) `#744793` | ![C6A7E6](https://img.shields.io/badge/%20%20%20%20%20%20%20-C6A7E6) `#C6A7E6` |
-| Text on the accent | `Theme.onAccent` | ![FFFFFF](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFFFFF) `#FFFFFF` | ![33203F](https://img.shields.io/badge/%20%20%20%20%20%20%20-33203F) `#33203F` |
-| Solid shadow under accent buttons | `AppTheme.accentShadow` | ![4E2E6B](https://img.shields.io/badge/%20%20%20%20%20%20%20-4E2E6B) `#4E2E6B` | ![4A2C63](https://img.shields.io/badge/%20%20%20%20%20%20%20-4A2C63) `#4A2C63` |
-| Selected tab, selected backgrounds (lavender tint) | `Theme.tabActive` | ![E2D4F0](https://img.shields.io/badge/%20%20%20%20%20%20%20-E2D4F0) `#E2D4F0` | ![5B3C78](https://img.shields.io/badge/%20%20%20%20%20%20%20-5B3C78) `#5B3C78` |
-| Text and icons | `Theme.text` | ![38204A](https://img.shields.io/badge/%20%20%20%20%20%20%20-38204A) `#38204A` | ![FFF4FD](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFF4FD) `#FFF4FD` |
-| Secondary text, captions | `AppTheme.textSecondary` | ![5F4A70](https://img.shields.io/badge/%20%20%20%20%20%20%20-5F4A70) `#5F4A70` | ![DCCDEB](https://img.shields.io/badge/%20%20%20%20%20%20%20-DCCDEB) `#DCCDEB` |
-| Borders, inactive states | `Theme.border` | ![D6C6E6](https://img.shields.io/badge/%20%20%20%20%20%20%20-D6C6E6) `#D6C6E6` | ![6A4A7C](https://img.shields.io/badge/%20%20%20%20%20%20%20-6A4A7C) `#6A4A7C` |
-| Orbit lines of the space background | `AppTheme.orbit` | ![D6C6E6](https://img.shields.io/badge/%20%20%20%20%20%20%20-D6C6E6) `#D6C6E6` | ![6A417F](https://img.shields.io/badge/%20%20%20%20%20%20%20-6A417F) `#6A417F` |
-| Points and streak | `AppTheme.points` | ![8A5A10](https://img.shields.io/badge/%20%20%20%20%20%20%20-8A5A10) `#8A5A10` | ![FBEFC8](https://img.shields.io/badge/%20%20%20%20%20%20%20-FBEFC8) `#FBEFC8` |
-| Gold: rewards and achievements | `AppTheme.gold` | ![B7791F](https://img.shields.io/badge/%20%20%20%20%20%20%20-B7791F) `#B7791F` | ![FFEBA6](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFEBA6) `#FFEBA6` |
-| Lit stars (starlight) | `Theme.starLit` | ![F2B544](https://img.shields.io/badge/%20%20%20%20%20%20%20-F2B544) `#F2B544` | ![FFD60A](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFD60A) `#FFD60A` |
-| Soft cream: selected icon background | `Theme.cream` | ![FFF6D6](https://img.shields.io/badge/%20%20%20%20%20%20%20-FFF6D6) `#FFF6D6` | ![FBEFC8](https://img.shields.io/badge/%20%20%20%20%20%20%20-FBEFC8) `#FBEFC8` |
+| Screen background | `Theme.bg` | `#F7F1FB` | `#33203F` |
+| Cards and tab bar | `Theme.card` | `#EFE6F7` | `#4B2F5C` |
+| Primary purple (constellation cards, sky) | `AppTheme.elevated` | `#5E3A86` | `#6E3F8A` |
+| Khuzama accent (buttons, chips, toggles) | `AppTheme.accent` | `#744793` | `#C6A7E6` |
+| Text | `Theme.text` | `#38204A` | `#FFF4FD` |
+| Gold (rewards) | `AppTheme.gold` | `#B7791F` | `#FFEBA6` |
+| Lit stars | `Theme.starLit` | `#F2B544` | `#FFD60A` |
 
-- Khuzama #744793 is sampled from the Ministry of Culture's reception carpet; no official value is published.
-- In dark mode the accent is Khuzama's light tint #C6A7E6 with dark text, because #744793 is too dark on the night purples (1.65:1 against the cards). The tint gives 5.4:1 against the cards.
-- The light/dark choice is saved with `@AppStorage("appearance")` and applied in `Wahj/WahjApp.swift`. Wahj has one theme, Purple.
+Khuzama `#744793` is sampled from the Ministry of Culture's reception carpet; no official value is published. In dark mode the accent uses a lighter tint (`#C6A7E6`) for contrast against the night purples.
 
-### Release Process
+### Release process
 
-1. Archive the **Release** configuration from a clean checkout of the commit on `app-store` (not a working folder with local Debug settings), with `-allowProvisioningUpdates`.
+1. Archive the **Release** configuration from a clean checkout of the commit on `app-store`, with `-allowProvisioningUpdates`.
 2. Check the archive: bundle ID `com.Lamis-AlJabli.wahj`, display name «وهج», minimum iOS 17.0, `ITSAppUsesNonExemptEncryption` = NO, privacy manifest present, valid signature.
-3. Export with the App Store Connect distribution method (upload destination, Production iCloud). Xcode assigns the next build number.
-4. Add the build to TestFlight groups or to the App Store version in App Store Connect.
+3. Export with the App Store Connect distribution method (Production iCloud). Xcode assigns the next build number.
+4. Add the build to TestFlight or to the App Store version in App Store Connect.
 
 ---
 
 ## Team
 
-### Original Team
+Wahj began as a collaborative project during the Apple Developer Academy, and the App Store version builds on that work.
 
-Wahj was originally developed as a collaborative project during the Apple Developer Academy.
+### Original team
 
 | Member | Screens | Socials |
 |---|---|---|
@@ -403,15 +456,12 @@ Wahj was originally developed as a collaborative project during the Apple Develo
 | Mays | Friends: home, choose a habit, choose a constellation, invitation, progress | [GitHub](https://github.com/maysAlh) · [LinkedIn](https://www.linkedin.com/in/mays-alhammad-300954326/) |
 | Zaha | Friends: home, choose a habit, choose a constellation, invitation, progress | [GitHub](https://github.com/zaha7) · [LinkedIn](https://www.linkedin.com/in/zaha-a-257635215/) |
 
-All screens are connected in one app: sign in → onboarding → choose a star → add a habit → tabs (Home, My Habits, My Sky, Friends).
+Earlier screens from each member are kept in [`docs/screenshots`](docs/screenshots).
 
-### Current Development
+### Current development
 
-**Lamis Al-Jabli: Developer & Maintainer**
+**Lamis Al-Jabli: Developer & Maintainer.** Continues the development and maintenance of Wahj after the original project: moving its data to Apple's platform (SwiftData and CloudKit), account deletion with Sign in with Apple revocation, testing, and the App Store release.
 
-Continuing the development and maintenance of Wahj after the original collaborative project: moving its data to Apple's platform, testing, performance, and preparing the App Store release.
-
-- [GitHub](https://github.com/xtvkyx)
-- [LinkedIn](https://www.linkedin.com/in/lamis-aljabli/)
+- [GitHub](https://github.com/xtvkyx) · [LinkedIn](https://www.linkedin.com/in/lamis-aljabli/)
 
 The invite website at [wahj.link](https://wahj.link) is maintained by Ghaida.

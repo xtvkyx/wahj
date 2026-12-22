@@ -43,6 +43,7 @@ struct AccountSection: View {
     @State private var isDeleting = false
     @State private var deleteError: String?
     private var signedInWithApple: Bool { AppIdentity.isSignedInWithApple }
+    private var iCloudStorageFull: Bool { store.personalSyncIssue == .iCloudStorageFull }
     // Changing the name: only the name changes; the account and its progress stay the same.
     @State private var isEditingName = false
     @State private var newName = ""
@@ -107,7 +108,24 @@ struct AccountSection: View {
                 .foregroundStyle(AppTheme.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, iCloudStorageFull ? 0 : 6)
+
+            // مساحة iCloud ممتلئة: نفس رسالة الأصدقاء (Lamis/FriendsErrorMessage.swift)، لأن
+            // السبب والحل نفسه. تختفي تلقائيًا أول ما تنجح مزامنة بعدها (HabitStore.personalSyncIssue).
+            if iCloudStorageFull {
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: "exclamationmark.icloud")
+                        .foregroundStyle(AppTheme.error)
+                        .frame(width: 32, height: 32)
+                        .background(AppTheme.error.opacity(0.15), in: RoundedRectangle(cornerRadius: 10))
+                    Text(String(localized: "مساحة iCloud ممتلئة. فضّي مساحة من إعدادات الجوال وحاول مرة ثانية."))
+                        .font(.caption)
+                        .foregroundStyle(AppTheme.error)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 .padding(.bottom, 6)
+            }
 
             Divider().overlay(Theme.border)
 

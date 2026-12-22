@@ -7,6 +7,8 @@ import LinkPresentation
 enum FriendsRoute: Hashable {
     case chooseHabit
     case chooseStar(habitID: UUID)
+    // مدار الأصدقاء (Friends Orbit, 2026-12-23): a sky of only the shared-journey stars.
+    case friendsOrbit
 }
 
 struct FriendsTab: View {
@@ -54,7 +56,8 @@ struct FriendsTab: View {
                         allStates: service.states,
                         selectedTab: $selectedTab,
                         onSelectJourney: { selectedJourneyID = $0; shownJourneyID = $0 },
-                        onStartNew: { path.append(.chooseHabit) }
+                        onStartNew: { path.append(.chooseHabit) },
+                        onOpenOrbit: { path.append(.friendsOrbit) }
                     )
                 } else if (service.accountID != nil && !service.hasLoadedJourneys)
                             || (service.accountID == nil && (service.isCheckingAccount || service.isAccountUnknown)) {
@@ -101,6 +104,16 @@ struct FriendsTab: View {
                         selectedJourneyID = journeyID
                         path = []
                         askForFriendsNotifications()
+                    }
+                    .hidesTabBar()
+                case .friendsOrbit:
+                    FriendsOrbitView { journeyID in
+                        // "افتح الرحلة": the selected star hands off to the existing journey
+                        // detail screen (FriendsListView) — same journey id, same navigation
+                        // this tab already uses, never a reimplementation of it.
+                        selectedJourneyID = journeyID
+                        shownJourneyID = journeyID
+                        path = []
                     }
                     .hidesTabBar()
                 }

@@ -186,6 +186,11 @@ final class HabitStore {
     // shows the restoring spinner). Always ends: Lamis/AccountRestoration.swift.
     private(set) var isRestoringAccount = false
     @ObservationIgnored private var restoration = AccountRestoration()
+    // The account's personal data couldn't sync for a reason the person can fix (full iCloud
+    // storage); nil once sync is fine, or before any problem has been seen. Scoped to the signed-in
+    // account (cleared in activate(account:)) and to personal sync only — Friends' own sync problems
+    // already show through JourneyService.syncError (Shared/SharedJourneys.swift).
+    private(set) var personalSyncIssue: PersonalSyncIssue?
     @ObservationIgnored private var restorationTimeout: Task<Void, Never>?
     @ObservationIgnored private var restorationStartedAt = Date.distantPast
 
@@ -306,6 +311,16 @@ final class HabitStore {
                 let type = event.type, succeeded = event.succeeded
                 MainActor.assumeIsolated {
                     guard let self, let store = self.sync else { return }
+                    // Export and import are the events that actually move personal data; a fresh
+                    // one succeeding means whatever was wrong before (e.g. full iCloud storage)
+                    // no longer is. A failure sets it only when it's something the person can fix.
+                    if type == .export || type == .import {
+                        if let issue = PersonalSyncIssue.classify(event.error) {
+                            self.personalSyncIssue = issue
+                        } else if succeeded {
+                            self.personalSyncIssue = nil
+                        }
+                    }
                     if type == .export, succeeded { store.noteProfileUploaded() }
                     // A download finished, or sync couldn't be set up (no download will come).
                     guard type == .import || (type == .setup && !succeeded) else { return }
@@ -418,6 +433,7 @@ final class HabitStore {
         restoration.reset()
         restorationTimeout?.cancel(); restorationTimeout = nil
         isRestoringAccount = false
+        personalSyncIssue = nil
         canPersist = false
         accountID = newAccountID
         habits = []

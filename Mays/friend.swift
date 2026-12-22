@@ -1,5 +1,17 @@
 import SwiftUI
+import TipKit
 import UIKit
+
+// A subtle press response for the constellation preview now that it's a button (مدار الأصدقاء
+// entry point, 2026-12-23 correction) — a slight scale-down and dim, not a new visual language.
+struct OrbitEntryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.97 : 1)
+            .opacity(configuration.isPressed ? 0.88 : 1)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+    }
+}
 
 // صفحة الرحلة المشتركة: النجمة اللي نكملها سوا، الأعضاء وتقدمهم وستريكهم الحقيقي،
 // والدعوات اللي ما انقبلت بعد.
@@ -9,6 +21,8 @@ struct FriendsListView: View {
     @Binding var selectedTab: Int
     var onSelectJourney: (String) -> Void = { _ in }
     var onStartNew: () -> Void = {}
+    // مدار الأصدقاء (Friends Orbit, 2026-12-23): opens the sky of shared-journey stars.
+    var onOpenOrbit: () -> Void = {}
 
     @Environment(JourneyService.self) private var service
     // My own completion checkmark reuses Home's exact logic (HabitStore.toggleDone): same
@@ -229,22 +243,39 @@ struct FriendsListView: View {
                 .font(.subheadline)
                 .foregroundStyle(AppTheme.textSecondary)
                 .contentTransition(.numericText())
-            ZStack {
-                ConstellationCardBackground(seed: state.journey.constellationIndex)
-                ConstellationDrawing(
-                    index: state.journey.constellationIndex,
-                    progress: Double(state.points) / Double(HabitProgress.pointsPerConstellation),
-                    locked: false,
-                    lightsAlongPath: true
-                )
-                .padding(.horizontal, 30)
-                .padding(.vertical, 18)
-                .opacity(isPast ? 0.75 : 1)
+            // This whole card is the primary entrance to مدار الأصدقاء (Friends Orbit, 2026-12-23
+            // correction): the one constellation preview people already look at, made tappable,
+            // rather than a separate competing button — removed per feedback that a second
+            // "مدار الأصدقاء" row felt redundant next to this.
+            Button {
+                // Discovered: this one tip never needs to show again (Lamis/WahjTips.swift).
+                WahjTips.openedFriendsOrbit()
+                onOpenOrbit()
+            } label: {
+                ZStack {
+                    ConstellationCardBackground(seed: state.journey.constellationIndex)
+                    ConstellationDrawing(
+                        index: state.journey.constellationIndex,
+                        progress: Double(state.points) / Double(HabitProgress.pointsPerConstellation),
+                        locked: false,
+                        lightsAlongPath: true
+                    )
+                    .padding(.horizontal, 30)
+                    .padding(.vertical, 18)
+                    .opacity(isPast ? 0.75 : 1)
+                }
+                .frame(height: 180)
+                .clipShape(RoundedRectangle(cornerRadius: 24))
             }
-            .frame(height: 180)
-            .clipShape(RoundedRectangle(cornerRadius: 24))
+            .buttonStyle(OrbitEntryButtonStyle())
             .padding(.vertical, 8)
-            .accessibilityHidden(true)
+            .accessibilityLabel("مدار الأصدقاء")
+            .accessibilityHint("يفتح سماء كل رحلاتكم المشتركة")
+            // A small, one-time hint that this card now opens مدار الأصدقاء (2026-12-23): people
+            // already used to this card just showing progress wouldn't otherwise know it's
+            // tappable — same TipKit mechanism as the other first-time hints in Wahj, not a new
+            // tutorial or a competing button.
+            .popoverTip(FriendsOrbitTip(), arrowEdge: .bottom)
             Label(status, systemImage: statusIcon)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(isPast ? AppTheme.textSecondary : AppTheme.accent)

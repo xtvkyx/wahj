@@ -214,6 +214,28 @@ struct FriendsScreen: View {
                         .frame(maxWidth: .infinity)
                         .frame(minHeight: 44)
                         .padding(.top, 12)
+
+                    // مدار الأصدقاء (Friends Orbit, 2026-12-23): reachable even before the first
+                    // shared journey exists — its own empty state explains how to start one — not
+                    // only from the existing-journey page (Mays/friend.swift orbitEntryCard).
+                    NavigationLink(value: FriendsRoute.friendsOrbit) {
+                        HStack(spacing: 10) {
+                            // Najima, not a generic sparkle glyph (2026-12-22 direct request):
+                            // every star moment in Friends Orbit uses her, same small-icon style
+                            // as the habits-left badge (Lujain/lujainbgview.swift).
+                            Image("starWink")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: 22, height: 22)
+                                .accessibilityHidden(true)
+                            Text("مدار الأصدقاء")
+                                .scaledFont(size: 15, weight: .semibold)
+                                .foregroundStyle(FriendsTheme.text)
+                        }
+                        .frame(maxWidth: .infinity)
+                        .frame(minHeight: 44)
+                    }
+                    .padding(.top, 4)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 24)

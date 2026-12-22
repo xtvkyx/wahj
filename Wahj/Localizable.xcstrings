@@ -163,6 +163,17 @@
     "%@ / ١٠٠" : {
 
     },
+    "%@ / ١٠٠ — الرحلة شغالة" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ / 100 — journey in progress"
+          }
+        }
+      }
+    },
     "%@ / ١٠٠ نقطة" : {
       "localizations" : {
         "en" : {
@@ -495,12 +506,38 @@
         }
       }
     },
+    "%@، %@ من ١٠٠" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@، %2$@ من ١٠٠"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ of 100"
+          }
+        }
+      }
+    },
     "%@، ١٠٠ نقطة، " : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, 100 points, "
+          }
+        }
+      }
+    },
+    "%@، رحلة مكتملة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, completed journey"
           }
         }
       }
@@ -975,6 +1012,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Welcome to Wahj"
+          }
+        }
+      }
+    },
+    "أول رحلة تبدأها مع صديق تطلع لها نجمة هنا في مدار الأصدقاء." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first journey you start with a friend gets its own star here in Friends Orbit."
           }
         }
       }
@@ -1556,6 +1603,16 @@
         }
       }
     },
+    "اضغط لاستكشاف مدار الأصدقاء" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Tap to explore Friends Orbit"
+          }
+        }
+      }
+    },
     "اضغط لتسجيل إنجاز اليوم أو إلغائه" : {
       "localizations" : {
         "en" : {
@@ -2064,6 +2121,16 @@
         }
       }
     },
+    "الجوزاء" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al-Jawza"
+          }
+        }
+      }
+    },
     "الحساب" : {
       "localizations" : {
         "en" : {
@@ -2170,6 +2237,17 @@
         }
       }
     },
+    "الرحلة شغالة" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journey in progress"
+          }
+        }
+      }
+    },
     "الرحلة فيها %@ أشخاص، وهذا أقصى عدد للرحلة." : {
       "localizations" : {
         "en" : {
@@ -2186,6 +2264,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "This journey is full"
+          }
+        }
+      }
+    },
+    "الرحلة مكتملة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Journey completed"
           }
         }
       }
@@ -2258,6 +2346,16 @@
         }
       }
     },
+    "الشعرى اليمانية" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al-Shira Al-Yamaniyyah"
+          }
+        }
+      }
+    },
     "الشكل" : {
       "localizations" : {
         "en" : {
@@ -2325,6 +2423,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Scorpius"
+          }
+        }
+      }
+    },
+    "الغميصاء" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al-Ghumaisa"
           }
         }
       }
@@ -2478,6 +2586,16 @@
         }
       }
     },
+    "النثرة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al-Nathrah"
+          }
+        }
+      }
+    },
     "النجمة %@ من %@" : {
       "localizations" : {
         "ar" : {
@@ -2500,6 +2618,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Star %lld"
+          }
+        }
+      }
+    },
+    "النجمة اكتملت! ١٠٠ من ١٠٠" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The star is complete! 100 of 100"
           }
         }
       }
@@ -2904,6 +3033,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your habits sync across your devices through iCloud."
+          }
+        }
+      }
+    },
+    "تختفي من مدارك، وتبقى عند بقية المشاركين كما هي." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It disappears from your orbit; everyone else's copy stays exactly as it is."
+          }
+        }
+      }
+    },
+    "تختفي نهائيًا عند كل المشاركين بعد مزامنة أجهزتهم. ما ينحذف تقدمهم الشخصي الآخر." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It disappears for every participant once their device syncs. Their other personal progress is never deleted."
           }
         }
       }
@@ -3616,12 +3766,53 @@
         }
       }
     },
+    "حذف الرحلة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Journey"
+          }
+        }
+      }
+    },
     "حذف العادة؟" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delete the habit?"
+          }
+        }
+      }
+    },
+    "حذف للجميع" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete for everyone"
+          }
+        }
+      }
+    },
+    "حذف هذي الرحلة نهائيًا لجميع المشاركين؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this journey for every participant, for good?"
+          }
+        }
+      }
+    },
+    "حذف هذي الرحلة نهائيًا من مدار الأصدقاء؟" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this journey from Friends Orbit for good?"
           }
         }
       }
@@ -3917,6 +4108,16 @@
         }
       }
     },
+    "رجوع للمدار" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to the orbit"
+          }
+        }
+      }
+    },
     "رحلات تنتظر صديق" : {
 
     },
@@ -3962,6 +4163,17 @@
         }
       }
     },
+    "رحلاتكم ونجومها المشتركة، عادة وحدها: ما تظهر هنا أي عادة شخصية." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your shared journeys and their stars only — no personal habit ever shows up here."
+          }
+        }
+      }
+    },
     "رحلاتي" : {
       "localizations" : {
         "en" : {
@@ -3978,6 +4190,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "My journeys and journey options"
+          }
+        }
+      }
+    },
+    "رحلة %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@’s journey"
           }
         }
       }
@@ -4830,6 +5052,16 @@
         }
       }
     },
+    "عندك %@ رحلات شغالة، وهذا أقصى عدد الحين." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have %@ journeys in progress — that's the most for now."
+          }
+        }
+      }
+    },
     "عندك حساب؟ سجّل دخولك" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4837,6 +5069,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Have an account? Sign in"
+          }
+        }
+      }
+    },
+    "عندك رحلات كافية الحين" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have enough journeys for now"
           }
         }
       }
@@ -5067,6 +5309,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Each completion adds 5 points to your shared star, and your personal points stay yours."
+          }
+        }
+      }
+    },
+    "كل رحلاتكم المشتركة في سماء وحدة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All your shared journeys, one sky"
           }
         }
       }
@@ -5580,6 +5832,16 @@
         }
       }
     },
+    "ما عندكم رحلات مشتركة بعد" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No shared journeys yet"
+          }
+        }
+      }
+    },
     "ما فيه اتصال بالإنترنت. تأكد من الاتصال وحاول مرة ثانية." : {
       "localizations" : {
         "en" : {
@@ -5616,6 +5878,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "There's no mail app set up on this iPhone, but we can copy our email address for you."
+          }
+        }
+      }
+    },
+    "ما قدرنا نحذف الرحلة" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't delete the journey"
           }
         }
       }
@@ -5697,6 +5970,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't open the invite"
+          }
+        }
+      }
+    },
+    "ما قدرنا نكمل العملية" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't complete that"
           }
         }
       }
@@ -5828,6 +6111,33 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selected"
+          }
+        }
+      }
+    },
+    "مدار الأصدقاء" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Friends Orbit"
+          }
+        }
+      }
+    },
+    "مدار الأصدقاء، %@، %@ من ١٠٠" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "مدار الأصدقاء، %1$@، %2$@ من ١٠٠"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Friends Orbit, %1$@, %2$@ of 100"
           }
         }
       }
@@ -6628,6 +6938,17 @@
         }
       }
     },
+    "و%@ رحلة ثانية في المدار" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "and %@ more in the orbit"
+          }
+        }
+      }
+    },
     "وش أهم شيء ودك تنجزه اليوم؟" : {
       "localizations" : {
         "en" : {
@@ -6836,6 +7157,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your name appears on the home page and to your friends in shared journeys."
+          }
+        }
+      }
+    },
+    "يفتح سماء كل رحلاتكم المشتركة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the sky of all your shared journeys"
           }
         }
       }

@@ -83,6 +83,12 @@ struct InviteAcceptView: View {
             message(icon: "person.3.fill", title: String(localized: "الرحلة ما فيها مكان"),
                     detail: JourneyCapacity.fullText, action: nil)
 
+        case .lookup(.tooManyActive):
+            // Four active journeys already, about this person, not this invite's journey
+            // (Lamis/JourneyActiveLimit.swift).
+            message(icon: "sparkles", title: String(localized: "عندك رحلات كافية الحين"),
+                    detail: JourneyActiveLimit.limitText, action: nil)
+
         case .lookup(.invalid):
             message(icon: "questionmark.circle", title: String(localized: "الدعوة غير صحيحة"),
                     detail: byGender(male: String(localized: "تأكد من الرابط أو رمز الدعوة."), female: String(localized: "تأكدي من الرابط أو رمز الدعوة.")), action: nil)
@@ -197,6 +203,7 @@ struct InviteAcceptView: View {
                 case .revoked: phase = .lookup(.revoked)
                 case .invalid: phase = .lookup(.invalid)
                 case .full: phase = .lookup(.full)
+                case .tooManyActive: phase = .lookup(.tooManyActive)
                 }
             } catch {
                 phase = .failed(friendsErrorMessage(error))

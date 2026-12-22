@@ -81,7 +81,9 @@ protocol ProgressTrackable {
 enum HabitProgress {
     static let pointsPerCompletion = 5
     static let pointsPerConstellation = 100
-    static let constellationCount = 10  // the six classic constellations, Suhail, then الثريا, المرزم and السماك
+    static let constellationCount = 14  // six classic constellations; سهيل، الثريا، المرزم، السماك؛ ثم
+    // الجوزاء، الغميصاء، النثرة، الشعرى اليمانية (indices 10–13, appended 2026-12-22 — existing
+    // indices 0–9 and everyone's saved progress/selection by index are unchanged)
 
     // MARK: Constellations
 

@@ -452,7 +452,11 @@ struct MySkyView: View {
             CGPoint(x: 0.37, y: 0.93), CGPoint(x: 0.90, y: 0.52),
             // الثريا والمرزم والسماك: three more spots, so all nine others have one, balanced:
             // three along the top, four along the bottom, one on each side.
-            CGPoint(x: 0.50, y: 0.07), CGPoint(x: 0.10, y: 0.52), CGPoint(x: 0.63, y: 0.93)
+            CGPoint(x: 0.50, y: 0.07), CGPoint(x: 0.10, y: 0.52), CGPoint(x: 0.63, y: 0.93),
+            // الجوزاء، الغميصاء، النثرة، الشعرى اليمانية (2026-12-22): four more, filling the
+            // remaining gaps around the edge so every constellation still has its own spot.
+            CGPoint(x: 0.30, y: 0.08), CGPoint(x: 0.70, y: 0.08),
+            CGPoint(x: 0.06, y: 0.70), CGPoint(x: 0.94, y: 0.70)
         ]
         let others = (0..<HabitProgress.constellationCount).filter { $0 != index }
         return zip(others, spots).map { i, spot in
@@ -688,7 +692,10 @@ private struct SkyBubble: Equatable {
 
 // Far stars drifting slowly and twinkling; from 75 points an occasional soft
 // shooting star. Drawn with Canvas; frozen when `moving` is false.
-private struct DistantStars: View {
+// Visibility widened from `private` (2026-12-23): مدار الأصدقاء (Mays/FriendsOrbitView.swift)
+// reuses this exact type for its own background, per the explicit requirement to reuse the real
+// shooting-star component rather than recreate it with different values. Behavior here unchanged.
+struct DistantStars: View {
     // Redraws when the color theme changes (drawn colors follow the theme).
     @Environment(\.wahjColorTheme) private var colorTheme
     let time: TimeInterval
@@ -766,9 +773,9 @@ private struct CelebrationOverlay: View {
             }
 
             VStack(spacing: 12) {
-                Image(systemName: "sparkles")
-                    .font(.system(size: 40))
-                    .foregroundStyle(AppTheme.gold)
+                // Najima, not a generic SF Symbol — Wahj's own winking star for every
+                // completion/success moment (2026-12-23 direct design requirement).
+                AnimatedStar(imageName: "starWink", size: 72)
                 Text("اكتملت \(name)!")
                     .font(.title2.bold())
                     .foregroundStyle(AppTheme.text)

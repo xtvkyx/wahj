@@ -5,7 +5,8 @@ enum StarProgress {
         String(localized: "الدب الأصغر"), String(localized: "الدب الأكبر"), String(localized: "ذات الكرسي"),
         String(localized: "الجبار"), String(localized: "العقرب"), String(localized: "التنين"),
         String(localized: "سهيل"), String(localized: "الثريا"), String(localized: "المرزم"),
-        String(localized: "السماك")
+        String(localized: "السماك"), String(localized: "الجوزاء"), String(localized: "الغميصاء"),
+        String(localized: "النثرة"), String(localized: "الشعرى اليمانية")
     ] }
 
     static let pointsPerStar = HabitProgress.pointsPerConstellation
@@ -260,6 +261,11 @@ struct StarSelectionView: View {
                                     weight: .bold
                                 )
                             )
+                            // Long names (e.g. "Al-Shira Al-Yamaniyyah") shrink to fit instead of
+                            // truncating with an ellipsis; short names are unaffected since this
+                            // only kicks in once the text doesn't fit at full size (2026-12-22).
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
 
                         Spacer(minLength: 0)
 
@@ -468,18 +474,71 @@ struct ConstellationDrawing: View {
                 (0.20, 0.57), (0.80, 0.48), (0.65, 0.32)
             ]
 
-        case 8: // المرزم: رسم وهج الخاص (2026-12-12)، سهم مائل برأس مثلث يأشر لفوق
+        case 8: // المرزم: هويته الفلكية المؤكدة هي بيتا الكلب الأكبر (Beta Canis Majoris، الاسم
+                // المعتمد من الاتحاد الفلكي الدولي IAU عام 2016: Mirzam، "المُرزِم/النذير" الذي
+                // يسبق طلوع الشعرى اليمانية) — مميّز بذلك عن إدخال الشعرى اليمانية المستقل
+                // (index 13). الرسم نفسه رسم وهج الخاص (2026-12-12)، سهم مائل برأس مثلث يأشر لفوق
+                // (2026-12-22: توثيق الهوية فقط، الرسم لم يتغيّر)
             coordinates = [
                 (0.10, 0.86), (0.30, 0.68),
                 (0.50, 0.54), (0.56, 0.24),
                 (0.88, 0.14), (0.80, 0.46)
             ]
 
-        case 9: // السماك: رسم وهج الخاص (2026-12-12)، رمح قائم: رأس معيّن وعصا طويلة تحته
+        case 9: // السماك: هويته الفلكية المؤكدة هي السماك الرامح (Arcturus، كوكبة العواء/Boötes) —
+                // "الرامح" يحمل رمحًا (نجمًا مرافقًا صغيرًا)، بعكس السماك الأعزل الذي سُمي كذلك
+                // لخلوّه من هذا المرافق؛ شكل الرسم القائم (رأس معيّن وعصا طويلة تحته) يطابق هذا
+                // الاسم تحديدًا، لا الأعزل. الرسم نفسه رسم وهج الخاص (2026-12-12)
+                // (2026-12-22: توثيق الهوية فقط، الرسم لم يتغيّر)
             coordinates = [
                 (0.50, 0.06), (0.70, 0.26),
                 (0.50, 0.46), (0.30, 0.26),
                 (0.54, 0.68), (0.46, 0.92)
+            ]
+
+        case 10: // الجوزاء: منكبا الجبار (بتلجوز ويمين الجوزاء)، نجمتان متقاربتان بلا خط بينهما —
+                 // عمدًا مختلفة عن رسم الجبار الكامل (index 3) رغم أنهما نفس الكوكبة فلكيًا؛ هذا
+                 // التمثيل يقتصر على "الزوج" الذي يحمل الاسم تقليديًا، لا الشكل كاملًا. نقطة ثالثة
+                 // صغيرة فوقهما لرأس الجوزاء (نجم Meissa الخافت الذي يتوسط الكتفين تقليديًا) تكسر
+                 // تركيبة "نقطتين فقط" وتعطيها ظلًا هرميًا مميزًا؛ الكتفان متقاربان في السطوع
+                 // (pointScales)، غير متصلين بالرأس — لا تحاكي شكل الغميصاء أو الشعرى (2026-12-22)
+            coordinates = [
+                (0.34, 0.46), (0.68, 0.42), (0.51, 0.16)
+            ]
+
+        case 11: // الغميصاء: الشعرى الشامية (Procyon) ورفيقها الخافت غميصة (Gomeisa)، كوكبة
+                 // الكلب الأصغر الحقيقية لا تحوي غير هذين النجمين — نقطتان فقط، متباعدتان قطريًا
+                 // (مسافة أطول من زوج الجوزاء)، بفارق سطوع واضح بينهما (pointScales)، بخط واحد
+                 // طويل يربطهما؛ تعكس قصة «الأخت التي بقيت وحدها، أبعد وأخفت» (2026-12-22)
+            coordinates = [
+                (0.24, 0.32), (0.74, 0.76)
+            ]
+
+        case 12: // النثرة: عنقود المعلف (Praesepe/M44) في السرطان، يُرى بالعين المجردة كبقعة
+                 // ضبابية بلا شكل محدد (أول من فرّق نجومه جاليليو بالتلسكوب) — خمس نقاط صغيرة
+                 // متقاربة في وسط البطاقة (لا خطوط بينها إطلاقًا)، بين نجمي الحمارين الحارسين
+                 // (Asellus Borealis/Australis) على الطرفين، أبعد وأكبر وضوحًا (pointScales) —
+                 // تركيبة «عنقود محاط بحارسين» مختلفة تمامًا عن أي زوج آخر (2026-12-22)
+            coordinates = [
+                (0.07, 0.50), (0.93, 0.46),
+                (0.47, 0.37), (0.59, 0.43),
+                (0.52, 0.56), (0.41, 0.59),
+                (0.49, 0.48)
+            ]
+
+        case 13: // الشعرى اليمانية: سيريوس، ألمع نجم في السماء، ورفيقه القزم الأبيض (سيريوس ب) —
+                 // نقطتان متقاربتان جدًا (أقرب من كل الأزواج الأخرى)، بفارق حجم كبير بينهما
+                 // (pointScales): نجمة مسيطرة ورفيقة خافتة جدًا بالكاد تُرى، كإشارة فنية إلى الرفيق
+                 // الفلكي الحقيقي (غير مرئي بالعين المجردة فعليًا)، لا ادّعاء برؤيته. منزاحة إلى
+                 // الركن السفلي (لا منتصف البطاقة تمامًا) حتى لا تختفي خلف أيقونة القفل المركزية
+                 // (2026-12-22 تصحيح: كانت متوسطة البطاقة فعليًا فتغطيها الأيقونة بالكامل)
+                 // — المسافة بين النقطتين زيدت قليلًا (2026-12-23: "أطول شوي، فيها حضور أكبر")
+                 // مع بقاء نفس الهوية الصغيرة المميزة (أقرب زوج على الإطلاق يبقى كما هو)؛ طول
+                 // الخط الواحد نفسه هو ما يكبر قليلًا، لا نقطة ثالثة ولا كوكبة مختلفة — ولأن
+                 // الانحناء (curvedLine) يتناسب مع طول الخط، يصير أوضح تلقائيًا بلا أي تعديل
+                 // عليه بنفسه.
+            coordinates = [
+                (0.62, 0.76), (0.76, 0.65)
             ]
 
         default: // سهيل: ألمع نجم في الجؤجؤ (القاعدة) يتقدم خط السفينة
@@ -530,21 +589,101 @@ struct ConstellationDrawing: View {
             ]
 
         case 8:
-            // المرزم: العصا ثم الرأس المثلث
+            // المرزم (بيتا الكلب الأكبر، Mirzam — انظر توثيق الهوية عند case 8 في points):
+            // العصا ثم الرأس المثلث
             return [
                 (0, 1), (1, 2), (2, 3),
                 (3, 4), (4, 5), (5, 2)
             ]
 
         case 9:
-            // السماك: المعيّن ثم العصا
+            // السماك الرامح (Arcturus — انظر توثيق الهوية عند case 9 في points): المعيّن ثم العصا
             return [
                 (0, 1), (1, 2), (2, 3),
                 (3, 0), (2, 4), (4, 5)
             ]
 
+        case 10, 11, 13:
+            // الجوزاء (الكتفان فقط، النقطة 2 — الرأس — بلا اتصال عمدًا)، الغميصاء، الشعرى اليمانية:
+            // كل واحدة زوج حقيقي (كتفان/نجم ورفيقه)، فوصلة منحنية واحدة تربط الزوج — ليست شكلًا
+            // مخترعًا، فقط تربط نجمين مرتبطين فعلًا بالتراث (2026-12-22).
+            return [(0, 1)]
+
+        case 12:
+            // النثرة: نفس مواضع النقاط كما هي (2026-12-22) — تفضيل بصري متعمد هذه المرة على
+            // الدقة الفلكية الصارمة (2026-12-23): بدل ترك النقاط مبعثرة بلا خطوط، سلسلة واحدة
+            // منحنية تمر بكل نقطة مرة واحدة من حارس إلى حارس عبر العنقود (0→5→6→2→3→4→1)، فتُقرأ
+            // كشكل واحد متماسك بدل سبع نقاط منفصلة، مع بقاء نفس أسلوب الانحناء الناعم المستخدم
+            // في كل خط آخر (curvedLine) دون أي تعديل عليه.
+            return [(0, 5), (5, 6), (6, 2), (2, 3), (3, 4), (4, 1)]
+
         default:
             return (0..<(points.count - 1)).map { ($0, $0 + 1) }
+        }
+    }
+
+    // Relative visual weight of each point (1 = this drawing's normal dot/glow size). Every
+    // existing drawing keeps its original uniform dots (unlisted here, so it falls to the
+    // default of all 1s) — this exists so a design can show real relative brightness/prominence
+    // instead of every star looking like an identical dot regardless of which real star it is
+    // (2026-12-22, in response to the four new pairs/cluster reading as too similar to each other).
+    var pointScales: [CGFloat] {
+        switch index {
+        case 10: return [1.0, 1.05, 0.5]            // الجوزاء: two near-equal shoulders, small quiet head
+        case 11: return [1.25, 0.55]                // الغميصاء: Procyon prominent, Gomeisa much fainter
+        case 12: return [1.3, 1.3, 0.55, 0.55, 0.55, 0.55, 0.55]   // النثرة: guards larger than the cluster
+        case 13: return [1.6, 0.35]                 // الشعرى اليمانية: Sirius dominant, barely-there companion
+        default: return Array(repeating: 1, count: points.count)
+        }
+    }
+
+    private func scale(for i: Int) -> CGFloat {
+        pointScales.indices.contains(i) ? pointScales[i] : 1
+    }
+
+    // Where the locked-state lock indicator sits (2026-12-23): every existing design keeps it
+    // dead-center (unlisted here, falls to the default), exactly as before. النثرة is the one
+    // exception — its five real cluster stars are honestly placed near the card's center (a tight
+    // real cluster, not spread out), which the lock icon then sat directly on top of. Moving the
+    // icon instead of the stars keeps the cluster's real relative positions untouched; the open
+    // band above the cluster (nothing else is placed above y ≈ 0.37 in that drawing) is where it
+    // moves to.
+    var lockPosition: (x: CGFloat, y: CGFloat) {
+        switch index {
+        case 12: return (0.5, 0.14)
+        default: return (0.5, 0.5)
+        }
+    }
+
+    // Floors/caps under each rendered size (2026-12-22, revised after comparing real screenshots):
+    // a `pointScales` value shows real relative brightness, but a fainter star must stay visible,
+    // never shrink to nothing. The lit state (gold circle + sparkle, 11–28pt) has plenty of room
+    // to show the full brightness range clearly, since nothing else on the card is that size or
+    // color. The UNLIT state is different: its dots sit directly against the card's own decorative
+    // background texture (ConstellationCardBackground draws ~36 seeded dots up to 1.8pt at up to
+    // 0.75 opacity) — a size difference alone got lost in that noise in practice, so the unlit
+    // range is deliberately compressed (2.8–3.6pt) rather than following the full brightness scale
+    // down to near-zero; existing uniform-scale designs (scale == 1 → 3pt) land inside that band
+    // unchanged. Pure, directly testable (WahjTests/NewConstellationsTests.swift).
+    static func unlitDotSize(scale: CGFloat) -> CGFloat { min(max(3 * scale, 2.8), 3.6) }
+    static func litCircleSize(scale: CGFloat) -> CGFloat { max(18 * scale, 11) }
+    static func sparkleSize(scale: CGFloat) -> CGFloat { max(14 * scale, 9) }
+
+    // A gentle curve instead of a ruler-straight line between two stars (2026-12-22): the star
+    // positions themselves still come only from `points` (real relative positions where research
+    // supports them); this only changes how two of them are visually joined, so it applies the
+    // same way to every constellation without touching anyone's point data. The bulge direction
+    // alternates by edge index so a multi-segment path doesn't bow the same way all along it,
+    // which would look mechanical rather than flowing.
+    private func curvedLine(from a: CGPoint, to b: CGPoint, edgeIndex: Int) -> Path {
+        Path { path in
+            path.move(to: a)
+            let dx = b.x - a.x, dy = b.y - a.y
+            let length = max((dx * dx + dy * dy).squareRoot(), 1)
+            let mid = CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
+            let bulge = length * 0.12 * (edgeIndex.isMultiple(of: 2) ? 1 : -1)
+            let control = CGPoint(x: mid.x - dy / length * bulge, y: mid.y + dx / length * bulge)
+            path.addQuadCurve(to: b, control: control)
         }
     }
 
@@ -573,14 +712,16 @@ struct ConstellationDrawing: View {
                         && edge.0 < litCount
                         && edge.1 < litCount
 
-                    Path { path in
-                        path.move(to: positions[edge.0])
-                        path.addLine(to: positions[edge.1])
-                    }
+                    curvedLine(from: positions[edge.0], to: positions[edge.1], edgeIndex: i)
                     .stroke(
-                        lit ? gold : Color.white.opacity(0.28),
+                        // Clearly above the card's own decorative background (2026-12-22, revised):
+                        // ConstellationCardBackground draws ~36 seeded dots at up to 0.75 opacity,
+                        // which made a line at 0.36 read as part of the noise, not a real shape —
+                        // sparse designs (one or two points, a single line) have nothing else to
+                        // read a shape from, so the line needs to unambiguously outrank that noise.
+                        lit ? gold : Color.white.opacity(0.85),
                         style: StrokeStyle(
-                            lineWidth: lit ? 3 : 1.2,
+                            lineWidth: lit ? 3 : 1.6,
                             lineCap: .round,
                             dash: lit ? [] : [2, 4]
                         )
@@ -596,22 +737,30 @@ struct ConstellationDrawing: View {
                     let lit = lightsAlongPath
                         ? isStarLitAlongPath(i)
                         : !locked && i < litCount
+                    let scale = scale(for: i)
+
+                    let litSize = Self.litCircleSize(scale: scale)
+                    let sparkleSize = Self.sparkleSize(scale: scale)
+                    let dotSize = Self.unlitDotSize(scale: scale)
 
                     ZStack {
                         if lit {
                             Circle()
                                 .fill(gold.opacity(pulse ? (pulsing ? 0.5 : 0.22) : 0.28))
-                                .frame(width: 18, height: 18)
+                                .frame(width: litSize, height: litSize)
                                 .scaleEffect(pulse && pulsing ? 1.3 : 1)
                                 .blur(radius: 4)
 
                             Image(systemName: "sparkle")
-                                .font(.system(size: 14))
+                                .font(.system(size: sparkleSize))
                                 .foregroundStyle(gold)
                         } else {
+                            // Opacity clearly above the card background's own dots (max 0.75,
+                            // ConstellationCardBackground) so a real star point never reads as
+                            // part of the decorative noise behind it (2026-12-22, revised).
                             Circle()
-                                .fill(Color.white.opacity(locked ? 0.5 : 0.8))
-                                .frame(width: 3, height: 3)
+                                .fill(Color.white.opacity(locked ? 0.9 : 0.8))
+                                .frame(width: dotSize, height: dotSize)
                         }
                     }
                     .position(positions[i])
@@ -632,6 +781,10 @@ struct ConstellationDrawing: View {
                             Circle()
                                 .stroke(.white.opacity(0.65), lineWidth: 1)
                         }
+                        .position(
+                            x: lockPosition.x * geometry.size.width,
+                            y: lockPosition.y * geometry.size.height
+                        )
                 }
             }
         }
@@ -671,10 +824,7 @@ struct ConstellationDrawing: View {
     private func pathEdges(positions: [CGPoint]) -> some View {
         ForEach(edges.indices, id: \.self) { i in
             let edge = edges[i]
-            let line = Path { path in
-                path.move(to: positions[edge.0])
-                path.addLine(to: positions[edge.1])
-            }
+            let line = curvedLine(from: positions[edge.0], to: positions[edge.1], edgeIndex: i)
 
             ZStack {
                 line.stroke(

@@ -30,6 +30,20 @@ struct TabsTip: Tip {
     var options: [any TipOption] { [MaxDisplayCount(1)] }
 }
 
+// مدار الأصدقاء (Friends Orbit, 2026-12-23): the constellation preview on the Friends screen
+// became tappable with no visible change to the card itself — people already used to opening
+// it to just read their progress wouldn't know it now opens a sky, so a single small tip
+// introduces the interaction once, same mechanism as the other tips here.
+struct FriendsOrbitTip: Tip {
+    var title: Text { Text("اضغط لاستكشاف مدار الأصدقاء") }
+    var message: Text? { Text("كل رحلاتكم المشتركة في سماء وحدة") }
+    // Najima, not a generic icon (direct design requirement, applies to every star-shaped
+    // decoration in Wahj) — a small still frame of her, not the animated version TipKit's own
+    // popover doesn't support anyway.
+    var image: Image? { Image("starWink") }
+    var options: [any TipOption] { [MaxDisplayCount(1)] }
+}
+
 struct SwipeHabitTip: Tip {
     // My Habits was left after the Add Habit sheet closed (when the tab bar tip shows), so this
     // one comes the next time My Habits opens, never together with the tab bar tip.
@@ -71,5 +85,10 @@ enum WahjTips {
     // A habit was edited or deleted (any way): the swipe tip is done for good.
     static func editedOrDeletedHabit() {
         SwipeHabitTip().invalidate(reason: .actionPerformed)
+    }
+
+    // The constellation preview opened مدار الأصدقاء: it's been discovered, done for good.
+    static func openedFriendsOrbit() {
+        FriendsOrbitTip().invalidate(reason: .actionPerformed)
     }
 }

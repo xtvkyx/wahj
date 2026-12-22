@@ -137,6 +137,13 @@ struct SharedJourney: Identifiable, Equatable {
     var constellationIndex: Int
     var createdBy: String
     var createdAt: Date?
+    // Set by the owner only, on their own copy (Lamis/FriendsOrbitView.swift "Delete Journey",
+    // 2026-12-23): every member's next refresh reads it from the owner's zone (the already-trusted
+    // "reference copy", see publish()) and drops the journey entirely — from both `states` and
+    // `pastStates`, for every member including the owner. A real group-wide deletion, not merely
+    // local: it relies on the same zone-sharing CloudKit already uses for everything else here, so
+    // it takes effect on each member's own next sync, not instantly on their device.
+    var deleted: Bool = false
 }
 
 struct JourneyMember: Identifiable, Equatable {
@@ -178,6 +185,15 @@ struct JourneyState: Identifiable, Equatable {
     var points: Int {
         SharedStarScore.points(habitDays: journey.habitDays, members: members, completions: completions)
     }
+
+    // The shared star is full (Lamis/JourneyActiveLimit.swift): stays visible in مدار الأصدقاء,
+    // glowing, and stops counting toward the four-active-journey limit — but membership is
+    // unchanged, so this is independent of `states` vs `pastStates` (which track who's still in
+    // the journey, not whether its star is full).
+    var isCompleted: Bool { points >= HabitProgress.pointsPerConstellation }
+
+    // How many points are left before the shared star is full (never negative).
+    var pointsRemaining: Int { max(0, HabitProgress.pointsPerConstellation - points) }
 
     func contribution(of uid: String) -> Int {
         completions.filter { $0.uid == uid }.count * HabitProgress.pointsPerCompletion
@@ -222,18 +238,22 @@ enum InviteLookup: Equatable {
     case alreadyMember(journeyId: String)
     // Three people are already in it (Lamis/JourneyCapacity.swift).
     case full
+    // Accepting would put the person over their own four-active-journey limit
+    // (Lamis/JourneyActiveLimit.swift) — about the person looking at the invite, not the journey.
+    case tooManyActive
 }
 
 enum InviteAcceptResult: Equatable {
     case joined(journeyId: String)
     case alreadyMember(journeyId: String)
-    case invalid, expired, revoked, full
+    case invalid, expired, revoked, full, tooManyActive
 }
 
 enum JourneyError: LocalizedError {
     case notSignedIn
     case invalid, expired, revoked
     case full
+    case tooManyActive
 
     var errorDescription: String? {
         switch self {
@@ -242,6 +262,7 @@ enum JourneyError: LocalizedError {
         case .expired: return String(localized: "هذي الدعوة انتهت صلاحيتها.")
         case .revoked: return String(localized: "هذي الدعوة انلغت.")
         case .full: return JourneyCapacity.fullText
+        case .tooManyActive: return JourneyActiveLimit.limitText
         }
     }
 }
@@ -753,6 +774,10 @@ final class JourneyService {
             // The creator's copy of the journey is the reference; every member keeps one.
             let creatorCopy = others.values.first { $0.member?.role == "owner" }?.journey
             guard let journey = creatorCopy ?? own.journey ?? others.values.compactMap(\.journey).first else { continue }
+            // The owner deleted it for everyone (Lamis/FriendsOrbitView.swift "Delete Journey"):
+            // drops it from both `states` and `pastStates`, for every member including the owner,
+            // the moment their own sync has read the owner's zone with this flag set.
+            guard !journey.deleted else { continue }
 
             var members = [ownMember]
             var completions = own.days.map { JourneyCompletion(uid: me, day: $0, recordedAt: own.recordedAt[$0]) }
@@ -972,6 +997,7 @@ final class JourneyService {
         record["constellationIndex"] = journey.constellationIndex
         record["createdBy"] = journey.createdBy
         record["createdAt"] = journey.createdAt ?? .now
+        record["deleted"] = journey.deleted
         return record
     }
 
@@ -995,6 +1021,8 @@ final class JourneyService {
     // Shares one of the user's habits as a new journey. The user is its first member.
     func createJourney(for habit: Habit, constellationIndex: Int) async throws -> String {
         guard let me = accountID else { throw JourneyError.notSignedIn }
+        // Four active journeys at a time (Lamis/JourneyActiveLimit.swift); completed ones never count.
+        guard !JourneyActiveLimit.isAtLimit(states) else { throw JourneyError.tooManyActive }
         let journeyId = UUID().uuidString
         let journey = SharedJourney(id: journeyId, habitTitle: habit.name, habitIcon: habit.icon,
                                     habitDays: habit.days.sorted(), constellationIndex: constellationIndex,
@@ -1217,7 +1245,13 @@ final class JourneyService {
         case .expired: return .expired
         case .revoked: return .revoked
         case .full: return .full
+        case .tooManyActive: return .tooManyActive
         case .ready: break
+        }
+        // Four active journeys at a time (Lamis/JourneyActiveLimit.swift); completed ones never
+        // count, and someone already a member of this journey is just reopening it, not adding one.
+        if JourneyActiveLimit.isAtLimit(states), !states.contains(where: { $0.id == invite.journeyId }) {
+            return .tooManyActive
         }
 
         let journeyId = invite.journeyId
@@ -1265,6 +1299,33 @@ final class JourneyService {
         let result = try await privateDB.modifyRecords(saving: [record], deleting: [], savePolicy: .changedKeys)
         if case .failure(let error)? = result.saveResults[record.recordID] { throw error }
         mine[journeyId]?.member?.active = false
+        publish()
+        if let habit = store?.habit(forJourney: journeyId) {
+            store?.linkHabit(habit.id, toJourney: nil)
+        }
+    }
+
+    // MARK: Deleting (owner only, for everyone)
+
+    // Only the owner can do this, and it's for every member (Lamis/FriendsOrbitView.swift
+    // "Delete Journey"): sets `deleted` on the owner's own Journey record — the one copy every
+    // member's publish() already trusts as "the reference" (see publish()) — so each member's own
+    // next sync drops it from both `states` and `pastStates`. Real, not merely local: it reuses
+    // the same zone-sharing CloudKit already does for everything else here. It takes effect for a
+    // given member once THEIR device has synced after this, not instantly on every device at once
+    // (see the note on SharedJourney.deleted) — the app enforces the owner-only check, not a
+    // server, so an older build could still try to call this on a journey it doesn't own; the
+    // guard below refuses that locally, and only the owner's own zone is ever written to here.
+    func deleteJourneyForEveryone(_ journeyId: String) async throws {
+        guard accountID != nil else { throw JourneyError.notSignedIn }
+        guard var journey = mine[journeyId]?.journey, mine[journeyId]?.member?.role == "owner" else {
+            throw JourneyError.invalid
+        }
+        journey.deleted = true
+        let record = journeyRecord(journey)
+        let result = try await privateDB.modifyRecords(saving: [record], deleting: [], savePolicy: .changedKeys)
+        if case .failure(let error)? = result.saveResults[record.recordID] { throw error }
+        mine[journeyId]?.journey = journey
         publish()
         if let habit = store?.habit(forJourney: journeyId) {
             store?.linkHabit(habit.id, toJourney: nil)
@@ -1684,7 +1745,8 @@ final class JourneyService {
             habitDays: record["habitDays"] as? [Int] ?? Array(0...6),
             constellationIndex: record["constellationIndex"] as? Int ?? 0,
             createdBy: record["createdBy"] as? String ?? "",
-            createdAt: record["createdAt"] as? Date
+            createdAt: record["createdAt"] as? Date,
+            deleted: record["deleted"] as? Bool ?? false
         )
     }
 

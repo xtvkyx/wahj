@@ -176,7 +176,8 @@ struct FriendsScreen: View {
                         Text("مع بعض، العادة أحلى")
                             .scaledFont(size: 26, weight: .bold)
                             .foregroundStyle(FriendsTheme.text)
-                        Text("عادة واحدة، أنت وصديقك، ونجمة تطوّرونها سوا.")
+                        // صديقك كانت هنا بدون تحديد جنسها؛ "تجمعكم" يحكي عن الاثنين بدون افتراض.
+                        Text("عادة واحدة تجمعكم، ونجمة تطوّرونها سوا.")
                             .scaledFont(size: 15)
                             .foregroundStyle(FriendsTheme.subtle)
                     }

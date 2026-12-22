@@ -63,16 +63,20 @@ struct InviteAcceptView: View {
         case .lookup(.alreadyMember(let journeyId)):
             message(icon: "person.2.fill",
                     title: String(localized: "أنت عضو في هذي الرحلة"),
-                    detail: String(localized: "ما يحتاج تنضم مرة ثانية."),
+                    detail: byGender(male: String(localized: "ما يحتاج تنضم مرة ثانية."),
+                                     female: String(localized: "ما يحتاج تنضمين مرة ثانية.")),
                     action: (byGender(male: String(localized: "افتح الرحلة"), female: String(localized: "افتحي الرحلة")), { onJoined(journeyId) }))
 
         case .lookup(.expired):
+            // Who to ask isn't named (their gender is never known here): just the next step.
             message(icon: "hourglass", title: String(localized: "انتهت صلاحية الدعوة"),
-                    detail: String(localized: "اطلب من صديقك دعوة جديدة."), action: nil)
+                    detail: byGender(male: String(localized: "اطلب دعوة جديدة."),
+                                     female: String(localized: "اطلبي دعوة جديدة.")), action: nil)
 
         case .lookup(.revoked):
             message(icon: "xmark.circle", title: String(localized: "هذي الدعوة انلغت"),
-                    detail: String(localized: "صاحب الدعوة ألغاها. اطلب دعوة جديدة."), action: nil)
+                    detail: byGender(male: String(localized: "اطلب دعوة جديدة."),
+                                     female: String(localized: "اطلبي دعوة جديدة.")), action: nil)
 
         case .lookup(.full):
             // Three people already (Lamis/JourneyCapacity.swift).
@@ -90,7 +94,9 @@ struct InviteAcceptView: View {
 
         case .failed(let text):
             message(icon: "wifi.exclamationmark", title: String(localized: "ما قدرنا نفتح الدعوة"),
-                    detail: text, action: (String(localized: "حاول مرة ثانية"), { Task { await load() } }))
+                    detail: text, action: (byGender(male: String(localized: "حاول مرة ثانية"),
+                                                     female: String(localized: "حاولي مرة ثانية")),
+                                           { Task { await load() } }))
         }
     }
 
@@ -220,7 +226,8 @@ struct InviteCodeEntryView: View {
                     Text("رمز الدعوة")
                         .font(.title2.bold())
                         .foregroundStyle(AppTheme.text)
-                    Text("الصق الرمز اللي وصلك في رسالة الدعوة.")
+                    Text(byGender(male: "الصق الرمز اللي وصلك في رسالة الدعوة.",
+                                  female: "الصقي الرمز اللي وصلك في رسالة الدعوة."))
                         .font(.footnote)
                         .foregroundStyle(AppTheme.textSecondary)
 

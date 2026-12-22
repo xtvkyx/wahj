@@ -592,7 +592,7 @@ final class HabitStore {
         let constellation = Self.completionConstellation(selected: selected, habitConstellation: habit.constellationIndex)
         log.records.append(CompletionRecord(
             habitID: habit.id, day: key, constellationIndex: constellation,
-            recordedAt: .now, isDemo: habit.isDemo
+            recordedAt: .now, isDemo: habit.isDemo, isShared: habit.sharedJourneyID != nil
         ))
         saveLog()
     }

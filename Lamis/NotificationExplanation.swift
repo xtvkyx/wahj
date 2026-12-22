@@ -79,7 +79,8 @@ private struct NotificationExplanationView: View {
     private var title: String {
         switch context {
         case .reminder: byGender(male: String(localized: "خل نجيمة تذكرك"), female: String(localized: "خلي نجيمة تذكرك"))
-        case .friends: String(localized: "اعرف لما أصدقائك يشجعونك")
+        case .friends: byGender(male: String(localized: "اعرف لما أصدقائك يشجعونك"),
+                               female: String(localized: "اعرفي لما أصدقائك يشجعونك"))
         }
     }
 
@@ -93,7 +94,9 @@ private struct NotificationExplanationView: View {
     // Both examples, the one for this moment first.
     private var samples: [String] {
         let reminder = String(localized: "حان وقت قراءة، إنجاز واحد ويضوي جزء جديد من نجمتك")
-        let friends = String(localized: "صديقك يشجعك في المشي. كملوا نجمتكم سوا!")
+        // A friend's gender is never known: same wording as the real push (Shared/SharedJourneys.swift
+        // cheerPushBodyKey), "أحد أصدقائك" rather than assuming "صديقك".
+        let friends = String(localized: "أحد أصدقائك يشجعك في المشي. كملوا نجمتكم سوا!")
         return context == .reminder ? [reminder, friends] : [friends, reminder]
     }
 

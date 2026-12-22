@@ -448,6 +448,7 @@
       }
     },
     "%@ يشجعك في %@. كملوا نجمتكم سوا!" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -676,6 +677,16 @@
         }
       }
     },
+    "أحد أصدقائك يشجعك في المشي. كملوا نجمتكم سوا!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "One of your friends is encouraging you on walking. Finish your star together!"
+          }
+        }
+      }
+    },
     "أصدقاؤك" : {
       "localizations" : {
         "en" : {
@@ -887,6 +898,16 @@
         }
       }
     },
+    "أنجز العادة اليوم" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Mark today's habit as done"
+          }
+        }
+      }
+    },
     "أنجز اليوم" : {
 
     },
@@ -913,6 +934,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You did %1$@ of %2$@ habits today"
+          }
+        }
+      }
+    },
+    "أنجزي العادة اليوم" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Mark today's habit as done"
           }
         }
       }
@@ -1556,12 +1587,33 @@
         }
       }
     },
+    "اطلب دعوة جديدة." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ask for a new invite."
+          }
+        }
+      }
+    },
     "اطلب من صديقك دعوة جديدة." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ask your friend for a new invite."
+          }
+        }
+      }
+    },
+    "اطلبي دعوة جديدة." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Ask for a new invite."
           }
         }
       }
@@ -1592,6 +1644,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Know when friends cheer you on"
+          }
+        }
+      }
+    },
+    "اعرفي لما أصدقائك يشجعونك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Know when your friends encourage you"
           }
         }
       }
@@ -2218,6 +2280,16 @@
       }
     },
     "الصق الرمز اللي وصلك في رسالة الدعوة." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paste the code from your invite message."
+          }
+        }
+      }
+    },
+    "الصقي الرمز اللي وصلك في رسالة الدعوة." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2950,6 +3022,16 @@
         }
       }
     },
+    "تشجيع من %@ على %@. كملوا نجمتكم سوا!" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "تشجيع من %1$@ على %2$@. كملوا نجمتكم سوا!"
+          }
+        }
+      }
+    },
     "تعال نكمل نجمة %@ سوا في وهج\nعادتنا: %@\n\nرمز الدعوة: %@\nاضغط الرابط تحت، أو افتح وهج ← الأصدقاء ← عندك رمز دعوة؟ والصق الرمز." : {
       "localizations" : {
         "ar" : {
@@ -3244,6 +3326,16 @@
         }
       }
     },
+    "تم إنجاز العادة اليوم" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Today's habit is done"
+          }
+        }
+      }
+    },
     "تم التشجيع" : {
       "localizations" : {
         "en" : {
@@ -3459,6 +3551,16 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
+            "value" : "Try again"
+          }
+        }
+      }
+    },
+    "حاولي مرة ثانية" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
             "value" : "Try again"
           }
         }
@@ -4127,7 +4229,18 @@
         }
       }
     },
+    "شجّعت %@ اليوم" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Encouraged %@ today"
+          }
+        }
+      }
+    },
     "شجّعته اليوم" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4229,6 +4342,7 @@
       }
     },
     "صاحب الدعوة ألغاها. اطلب دعوة جديدة." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4395,6 +4509,16 @@
         }
       }
     },
+    "صديقة" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Friend"
+          }
+        }
+      }
+    },
     "صديقتك غادرت الرحلة، ورحلتك ونقاطها باقية مثل ما هي. تقدرين تدعين صديقة جديدة تكملها معك." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4418,6 +4542,7 @@
       }
     },
     "صديقك يشجعك في المشي. كملوا نجمتكم سوا!" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4613,7 +4738,18 @@
     "عادة جديدة مع صديق" : {
 
     },
+    "عادة واحدة تجمعكم، ونجمة تطوّرونها سوا." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "One habit that brings you together, and a star you grow together."
+          }
+        }
+      }
+    },
     "عادة واحدة، أنت وصديقك، ونجمة تطوّرونها سوا." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4906,6 +5042,16 @@
       }
     },
     "كذا! كل عادة تخلصها تعطيك ٥ نقاط، ولما توصل ١٠٠ نقطة تكتمل نجمتك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That's it! Each habit you complete gives you 5 points, and at 100 points your star is complete"
+          }
+        }
+      }
+    },
+    "كذا! كل عادة تخلصينها تعطيك ٥ نقاط، ولما توصل ١٠٠ نقطة تكتمل نجمتك" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -5310,6 +5456,16 @@
         }
       }
     },
+    "ما انجزت العادة اليوم بعد" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Not done yet today"
+          }
+        }
+      }
+    },
     "ما انضم أحد بعد. رحلتك ونقاطها محفوظة، وتقدر تدعو صديق يكملها معك." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5575,6 +5731,16 @@
         }
       }
     },
+    "ما يحتاج تنضمين مرة ثانية." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "No need to join again."
+          }
+        }
+      }
+    },
     "مبروك!" : {
       "localizations" : {
         "en" : {
@@ -5803,6 +5969,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Locked"
+          }
+        }
+      }
+    },
+    "مقفلة، تقدر تختارها" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Locked, you can choose it"
+          }
+        }
+      }
+    },
+    "مقفلة، تقدرين تختارينها" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Locked, you can choose it"
           }
         }
       }

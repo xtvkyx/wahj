@@ -156,7 +156,7 @@ struct AddHabitView: View {
         ZStack {
             SpaceBackground()
 
-            VStack(spacing: 24) {
+            VStack(spacing: 20) {
                 header
 
                 ScrollView(showsIndicators: false) {
@@ -176,7 +176,7 @@ struct AddHabitView: View {
 
                         durationSection
                     }
-                    .padding(.top, 10)
+                    .padding(.top, 12)
                     .padding(.bottom, 20)
                 }
                 .scrollDismissesKeyboard(.interactively)
@@ -207,7 +207,7 @@ struct AddHabitView: View {
                 .padding(.bottom, 24)
             }
             .padding(.horizontal, 22)
-            .padding(.top, 8)
+            .padding(.top, 22)
         }
         .foregroundStyle(AppTheme.text)
         .environment(\.layoutDirection, appLayoutDirection)

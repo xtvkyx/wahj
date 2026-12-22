@@ -391,11 +391,24 @@ struct MySkyView: View {
 
     private func backgroundConstellation(_ slot: SkySlot, skySize: CGSize) -> some View {
         let state = slotState(slot.index)
-        return ConstellationDrawing(index: slot.index, progress: state == .complete ? 1 : 0, locked: false)
-            .frame(width: 92, height: 70)
-            .opacity(state == .complete ? 0.75 : 0.22)
-            .scaleEffect(0.95)
-            .position(slot.point)
+        let complete = state == .complete
+        // Completed constellations stand out with a bigger, fully-lit drawing and a soft gold
+        // glow, so they read as achievements rather than background decoration; the active
+        // (in-progress) one stays the most prominent (mainSize, orbit ring, pulse — unchanged).
+        return ZStack {
+            if complete {
+                Circle()
+                    .fill(AppTheme.gold.opacity(0.28))
+                    .frame(width: 60, height: 60)
+                    .blur(radius: 12)
+            }
+            ConstellationDrawing(index: slot.index, progress: complete ? 1 : 0, locked: false)
+                .frame(width: 92, height: 70)
+                .opacity(complete ? 1 : 0.22)
+                .scaleEffect(complete ? 1.12 : 0.95)
+                .shadow(color: complete ? AppTheme.gold.opacity(0.45) : .clear, radius: 6)
+        }
+        .position(slot.point)
             .onTapGesture {
                 tapCount += 1
                 withAnimation(.easeOut(duration: 0.2)) {
@@ -410,13 +423,13 @@ struct MySkyView: View {
             .accessibilityAddTraits(.isButton)
     }
 
-    // Locked only before the first constellation is complete (Little Dipper first); after that
-    // every one not completed can be chosen next (2026-12-18).
+    // Locked except for the one constellation the person has actually chosen as their next star
+    // (2026-12-22 correction): choosing a star unlocks only that star, never every open one.
     private enum SlotState { case complete, inProgress, locked }
 
     private func slotState(_ i: Int) -> SlotState {
         if store.constellations.isComplete(i) { return .complete }
-        return store.constellations.isSelectable(i) ? .inProgress : .locked
+        return store.constellations.isActiveTarget(i, selected: selectedStar) ? .inProgress : .locked
     }
 
     private func backgroundInfo(_ i: Int) -> String {

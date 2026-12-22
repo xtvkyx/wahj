@@ -11,6 +11,9 @@ struct FriendsListView: View {
     var onStartNew: () -> Void = {}
 
     @Environment(JourneyService.self) private var service
+    // My own completion checkmark reuses Home's exact logic (HabitStore.toggleDone): same
+    // record, same shared-star points, never a second scoring path.
+    @Environment(HabitStore.self) private var store
 
     @State private var pendingInvites: [InviteSummary] = []
     @State private var isInviting = false
@@ -314,18 +317,19 @@ struct FriendsListView: View {
                 Text(String(localized: "مساهمة: \(arabicNumber(state.contribution(of: member.id))) نقطة"))
                     .font(.caption)
                     .foregroundStyle(AppTheme.textSecondary)
-                // صديقة ما أنجزت عادة اليوم بعد: وقت التشجيع
+                // الجملة عن العادة نفسها لا عن الشخص (العادة مؤنثة دايمًا)، عشان ما نفترض جنس صديقة
+                // ما نعرف جنسها بعد. وقت التشجيع: الاسم بدل ضمير الغائب، لنفس السبب.
                 if !isPast && member.active && state.didCompleteToday(member.id) {
-                    Label("أنجز عادة اليوم", systemImage: "checkmark.circle.fill")
+                    Label("تم إنجاز العادة اليوم", systemImage: "checkmark.circle.fill")
                         .font(.caption2.bold())
                         .foregroundStyle(AppTheme.gold)
                 } else if !isPast && !isMe && member.active && state.isWaitingToday(member.id) {
-                    Text("ما أنجز عادة اليوم بعد")
+                    Text("ما انجزت العادة اليوم بعد")
                         .font(.caption2.bold())
                         .foregroundStyle(AppTheme.accent)
                 }
                 if !isPast && !isMe && service.hasCheered(member.id, in: state.id) {
-                    Label("شجّعته اليوم", systemImage: "hands.clap.fill")
+                    Label(String(localized: "شجّعت \(member.displayName) اليوم"), systemImage: "hands.clap.fill")
                         .font(.caption2.bold())
                         .foregroundStyle(AppTheme.gold)
                         .transition(.opacity)
@@ -342,14 +346,41 @@ struct FriendsListView: View {
             .font(.footnote.bold())
             .foregroundStyle(AppTheme.gold)
 
-            // تشجيع الصديقة (مرة باليوم)
-            if !isMe && member.active {
+            // أنا: صح صغيرة لإنجاز العادة اليوم (نفس toggleDone حقت الصفحة الرئيسية بالضبط).
+            // صديقة: تشجيع (مرة باليوم).
+            if isMe, member.active, let mine = store.habit(forJourney: state.id), store.isDue(mine, on: .now) {
+                myCompletionButton(mine)
+            } else if !isMe && member.active {
                 cheerButton(member)
             }
             }
         }
         .padding(.vertical, 10)
         .accessibilityElement(children: .contain)
+    }
+
+    // My own shared-habit completion for today. Calls the exact same HabitStore.toggleDone as
+    // Home: the shared journey's score and star update through notifyShared either way, Home and
+    // Friends stay in sync, and tapping here then on Home (or the reverse) can't double count —
+    // toggleDone itself is the single source of truth and is idempotent per day.
+    private func myCompletionButton(_ habit: Habit) -> some View {
+        let done = habit.isDoneToday
+        return Button {
+            store.toggleDone(habit)
+        } label: {
+            Image(systemName: done ? "checkmark" : "circle")
+                .font(.subheadline.weight(done ? .bold : .regular))
+                .foregroundStyle(done ? AppTheme.onAccent : AppTheme.accent)
+                .frame(width: 36, height: 36)
+                .background(done ? AppTheme.gold : AppTheme.background, in: Circle())
+                .overlay(Circle().stroke(AppTheme.accent.opacity(done ? 0 : 0.5), lineWidth: 1))
+                .animation(.snappy, value: done)
+        }
+        .buttonStyle(CheerPressStyle())
+        .sensoryFeedback(.success, trigger: done)
+        .accessibilityLabel(done
+            ? String(localized: "تم إنجاز العادة اليوم")
+            : byGender(male: String(localized: "أنجز العادة اليوم"), female: String(localized: "أنجزي العادة اليوم")))
     }
 
     private func cheerButton(_ member: JourneyMember) -> some View {

@@ -470,7 +470,9 @@ final class JourneyService {
 
     private var displayName: String {
         let name = store?.displayName.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return name.isEmpty ? String(localized: "صديق") : name
+        // This is the LOCAL user's own fallback (shown to others when no name was ever set),
+        // so their own selected gender (not a friend's, which is never known) applies here.
+        return name.isEmpty ? byGender(male: String(localized: "صديق"), female: String(localized: "صديقة")) : name
     }
 
     private func zoneID(_ journeyId: String) -> CKRecordZone.ID {
@@ -1520,7 +1522,9 @@ final class JourneyService {
             for cheer in fresh {
                 let content = UNMutableNotificationContent()
                 content.title = String(localized: "تشجيع من \(cheer.from)")
-                content.body = String(localized: "\(cheer.from) يشجعك في \(cheer.habit). كملوا نجمتكم سوا!")
+                // Not "\(cheer.from) يشجعك" (a friend's gender is never known, so a verb that must
+                // agree with their name can't be chosen safely); "تشجيع من" avoids the agreement.
+                content.body = String(localized: "تشجيع من \(cheer.from) على \(cheer.habit). كملوا نجمتكم سوا!")
                 content.threadIdentifier = "wahj.cheers"
                 if CheerAlert.isQuiet(appActive: Self.isAppActive, generalShown: !general.isEmpty,
                                       openedFromPushAt: Self.cheersPushOpenedAt, sentAt: cheer.sentAt) {

@@ -231,7 +231,8 @@ struct GuidedOnboardingView: View {
                 }
             }
             .padding(.top, 22)
-            Text("تقدر تغيره من الإعدادات متى ما بغيت.")
+            Text(byGender(male: "تقدر تغيره من الإعدادات متى ما بغيت.",
+                          female: "تقدرين تغيرينه من الإعدادات متى ما بغيتي."))
                 .font(.footnote)
                 .foregroundStyle(AppTheme.textSecondary)
                 .frame(maxWidth: .infinity)
@@ -255,7 +256,7 @@ struct GuidedOnboardingView: View {
             .frame(height: 235)
             .accessibilityHidden(true)
 
-            Text("وش حاب نناديك؟")
+            Text(byGender(male: "وش حاب نناديك؟", female: "وش حابة نناديك؟"))
                 .font(.title.bold())
                 .multilineTextAlignment(.center)
             Text("نُجيمة بتناديك باسمك داخل التطبيق")
@@ -265,7 +266,7 @@ struct GuidedOnboardingView: View {
 
             VStack(alignment: .leading, spacing: 10) {
                 Text("اسمك").font(.subheadline.weight(.semibold))
-                TextField("اكتب اسمك", text: $name)
+                TextField(byGender(male: "اكتب اسمك", female: "اكتبي اسمك"), text: $name)
                     .font(.body)
                     .foregroundStyle(AppTheme.textSecondary)
                     .multilineTextAlignment(.leading)
@@ -288,11 +289,13 @@ struct GuidedOnboardingView: View {
     private var firstStarStep: some View {
         VStack(spacing: 20) {
             VStack(spacing: 10) {
-                Text("جرب تضوي أول نجمة")
+                Text(byGender(male: "جرب تضوي أول نجمة", female: "جربي تضوين أول نجمة"))
                     .font(.title.bold())
                 Text(litFirstStar
-                     ? String(localized: "كذا! كل عادة تخلصها تعطيك ٥ نقاط، ولما توصل ١٠٠ نقطة تكتمل نجمتك")
-                     : String(localized: "اضغط على العادة كأنك خلصتها"))
+                     ? byGender(male: "كذا! كل عادة تخلصها تعطيك ٥ نقاط، ولما توصل ١٠٠ نقطة تكتمل نجمتك",
+                                female: "كذا! كل عادة تخلصينها تعطيك ٥ نقاط، ولما توصل ١٠٠ نقطة تكتمل نجمتك")
+                     : byGender(male: "اضغط على العادة كأنك خلصتها",
+                                female: "اضغطي على العادة كأنك خلصتيها"))
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)

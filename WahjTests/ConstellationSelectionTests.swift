@@ -203,6 +203,129 @@ struct ConstellationSelectionTests {
         #expect(state.points.allSatisfy { $0 <= HabitProgress.pointsPerConstellation })
     }
 
+    // MARK: Unlock display (2026-12-22 correction): choosing a star unlocks only that star
+
+    // Bug found: Dec 18's "any open one can be chosen" (isSelectable/openIndices, confirmed correct
+    // above — it governs POINT ROUTING and what's tappable) was also being used directly to decide
+    // what shows UNLOCKED on screen (StarSelectionView, My Sky), so every open constellation glowed
+    // at once instead of just the chosen one. isActiveTarget is the fix: a separate, narrower check
+    // for display, driven by the live selectedStarIndex. isSelectable/openIndices/points-routing are
+    // untouched by this fix, so historical completions and totals can't be affected by it.
+
+    @Test func beforeTheFirstCompletionOnlyLittleDipperIsActive() {
+        let state = HabitProgress.constellations(from: [], includeDemo: true)
+        #expect(state.isActiveTarget(0, selected: 0))
+        // Even a stale/unset selection (e.g. -1, StarSelectionView's default before any choice)
+        // doesn't matter yet: Little Dipper is the only one on offer regardless.
+        #expect(state.isActiveTarget(0, selected: -1))
+        #expect((1..<count).allSatisfy { !state.isActiveTarget($0, selected: $0) })
+    }
+
+    // Right after a constellation completes, nothing is the active target yet (not even the one
+    // that just finished): every other star stays locked until the person actually chooses one.
+    @Test func rightAfterACompletionNothingIsActiveUntilChosen() {
+        var h = History()
+        h.complete(perFull, preferring: 0)
+        let state = HabitProgress.constellations(from: h.records, includeDemo: true)
+        // A stale selection still pointing at the just-completed (now full) star.
+        #expect((0..<count).allSatisfy { !state.isActiveTarget($0, selected: 0) })
+    }
+
+    @Test func onlyTheExplicitlyChosenStarIsActive() {
+        var h = History()
+        h.complete(perFull, preferring: 0)
+        let state = HabitProgress.constellations(from: h.records, includeDemo: true)
+        #expect(state.isActiveTarget(3, selected: 3))
+        for i in 0..<count where i != 3 { #expect(!state.isActiveTarget(i, selected: 3)) }
+    }
+
+    // A completed constellation never shows as the active target again, even if it's (incorrectly)
+    // still named by a stale selectedStarIndex.
+    @Test func aCompletedConstellationIsNeverTheActiveTarget() {
+        var h = History()
+        h.complete(perFull, preferring: 0)
+        let state = HabitProgress.constellations(from: h.records, includeDemo: true)
+        #expect(!state.isActiveTarget(0, selected: 0))
+    }
+
+    // MARK: Switching stars (2026-12-22 correction): a choice is a commitment
+
+    // Bug found (device test): after choosing a star and making progress on it, the person could
+    // still open Choose Your Star, tap a different one, and start earning points there too — two
+    // constellations in progress at once, which the one-active-star-at-a-time design (only
+    // isActiveTarget glows, HabitStore.completionConstellation routes new points to the live
+    // selectedStarIndex) was never meant to allow. canSwitchChoice is the gate: StarSelectionView
+    // now requires it before a tap on a DIFFERENT star is allowed to change selectedStarIndex at
+    // all (isSelectable alone no longer suffices). It does not touch point routing, so historical
+    // completions and totals are unaffected.
+
+    @Test func switchingIsAllowedBeforeAnyProgressOnTheChosenStar() {
+        // Freshly chosen (e.g. right after completing the previous one): 0 points on it so far.
+        let state = HabitProgress.constellations(from: [], includeDemo: true)
+        #expect(state.canSwitchChoice(selected: 0))
+    }
+
+    @Test func switchingIsBlockedOnceTheChosenStarHasProgress() {
+        var h = History()
+        h.complete(perFull, preferring: 0)          // Little Dipper done, free to choose next
+        // after(), not History.complete(): these are dated post-legacyRoutingEnd, so "preferring"
+        // actually lands on the chosen star instead of being redirected by the frozen legacy rule
+        // (which only ever opens the first one or two indices in order).
+        let records = after(h.records, preferring: 4, times: 3)   // chose constellation 4, partway through it
+        let state = HabitProgress.constellations(from: records, includeDemo: true)
+        #expect(state.points[4] == 15 && !state.isComplete(4))
+        #expect(!state.canSwitchChoice(selected: 4))
+        // Every other eligible star (not just 4) must be unreachable while 4 is unfinished — the
+        // UI gate (StarSelectionView) is `isSelectable(i) && (i == selected || canSwitchChoice)`.
+        for i in (1..<count) where i != 4 {
+            #expect(state.isSelectable(i))                  // still eligible in principle...
+            #expect(!(state.isSelectable(i) && state.canSwitchChoice(selected: 4)))   // ...but blocked
+        }
+    }
+
+    @Test func switchingIsAllowedAgainOnceTheChosenStarIsComplete() {
+        var h = History()
+        h.complete(perFull, preferring: 0)
+        let records = after(h.records, preferring: 4, times: perFull)   // finished the chosen one too
+        let state = HabitProgress.constellations(from: records, includeDemo: true)
+        #expect(state.isComplete(4))
+        #expect(state.canSwitchChoice(selected: 4))
+    }
+
+    // MARK: Preview before confirming (2026-12-22): tapping a star only previews it; only
+    // confirming (StarSelectionView.confirmSelection -> confirmedSelection) can change the real
+    // choice. These test confirmedSelection directly, the only place the decision is made.
+
+    @Test func previewingADifferentStarWhileOneIsInProgressNeverBecomesTheChoice() {
+        var h = History()
+        h.complete(perFull, preferring: 0)
+        let records = after(h.records, preferring: 4, times: 3)   // chosen star 4, partway through
+        let state = HabitProgress.constellations(from: records, includeDemo: true)
+        // Previewing star 7 (looking at it) must not change anything on its own...
+        #expect(state.confirmedSelection(current: 4, preview: 7) == 4)
+        // ...and even an attempt to confirm that preview is refused: switching is blocked.
+        for candidate in (0..<count) where candidate != 4 {
+            #expect(state.confirmedSelection(current: 4, preview: candidate) == 4)
+        }
+    }
+
+    @Test func confirmingAPreviewAdoptsItWhenSwitchingIsAllowed() {
+        var h = History()
+        h.complete(perFull, preferring: 0)          // free to choose next
+        let state = HabitProgress.constellations(from: h.records, includeDemo: true)
+        #expect(state.confirmedSelection(current: 0, preview: 6) == 6)
+    }
+
+    @Test func confirmingWithNoPreviewKeepsTheExistingChoice() {
+        // Reopening the screen without tapping any card (e.g. just to look, then "تم"/done):
+        // the already-saved choice is kept exactly as it was.
+        var h = History()
+        h.complete(perFull, preferring: 0)
+        let records = after(h.records, preferring: 3, times: 2)
+        let state = HabitProgress.constellations(from: records, includeDemo: true)
+        #expect(state.confirmedSelection(current: 3, preview: nil) == 3)
+    }
+
     // The choice is the saved selectedStarIndex (the account's settings and synced profile), so it's
     // still the target after a relaunch.
     @MainActor @Test func theChoiceIsKeptAfterARelaunch() {

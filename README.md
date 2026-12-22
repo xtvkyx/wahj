@@ -156,6 +156,9 @@ The score is a weighted checklist of the app's areas: 96 of 100 points. An area 
 
 - **Notification-tap crash fix.** A crash report from 1.0 (18) showed the notification delegate running off the main thread during a cold launch. In 1.0 (20) and later it is `@MainActor`. It still needs a cold-launch check on a device (force-quit, then tap a notification).
 - **Shared-habit deletion fix and one encouragement a day.** Deleting a shared habit now also leaves its journey in CloudKit, and a refresh heals accounts affected earlier. One encouragement per friend per day is covered by a regression suite. Both still need a real-device check with two Apple Accounts.
+- **Two-account Friends sync (new build, not yet public).** Not completed on a device yet: a prior attempt mixed an Xcode-install with an App Store install, which are on separate CloudKit environments (Development vs. Production) by platform design and can never share journeys with each other. Needs two devices on the **same** build (e.g. both on the next TestFlight build).
+- **Choose Your Star preview/confirm and switch-lock (new build, not yet public).** Only the chosen star shows unlocked; previewing a different star no longer saves a choice or routes points until confirmed; switching to another star is blocked once the chosen one has any progress. Covered by 22 automated tests (`ConstellationSelectionTests`); not yet seen on a device.
+- **Add Habit top spacing and My Sky point size (new build, not yet public).** Adjusted across several rounds of device screenshots; not independently re-confirmed against a fresh screenshot of the exact build being uploaded.
 
 **Known test failures.** Three `ReminderSchedulingTests` fail. They date from the 1.0 (19) change that merges a reminder into the greeting at the same minute. Two have a documented cause: one test expects a count that the merge deliberately changes, and another reserves one reminder slot too many for a habit that reminds eight times a day. The third has not been written up and needs a fresh look. None of them is fixed yet.
 
@@ -171,6 +174,7 @@ The score is a weighted checklist of the app's areas: 96 of 100 points. An area 
 
 ### Recent changes
 
+- **In TestFlight testing, not yet public (this session):** personal "My Sky" points and the shared journey star are now independent in the scoring data itself, not only on screen — completing a shared habit no longer adds points to the completing member's personal star (`isShared` flag on the completion record, `SharedStarScore` was already correctly isolated). Friends page gets a completion checkmark reusing Home's exact completion path. Choose Your Star: only the chosen constellation shows unlocked, switching to a different star is blocked once it has any progress, and looking at other stars now only previews them until confirmed. Several Arabic gender fixes (a regression in the onboarding flow, hardcoded-masculine gaps, places that assumed a friend's gender). Add Habit top spacing and My Sky's small constellation points adjusted. See [What each build added](#what-each-build-added) for the full technical changelog and exact test results. Historical completions, point totals and the shared-scoring rules (including deductions staying off) are unchanged by any of this.
 - **1.0.1 (21):** version bump only; same code as 1.0 (20).
 - **1.0 (20):** fixes for shared-habit deletion and the notification delegate, plus a regression suite proving duplicate encouragement stays prevented.
 - **1.0 (19):** general 9 AM and 8 PM greetings, one encouragement per friend per day, choice of the next constellation, My Habits polish and accessibility fixes.
@@ -184,14 +188,12 @@ Only the first list is planned work. The rest is ideas or deferred, with no comm
 
 ### Planned improvements
 
-- Complete the two open device checks above.
-- Check the new Friends checkmark and shared progress across two devices once it is released.
+- Complete the two open device checks above, plus the three new ones for this session's work (see [Open verification and known issues](#open-verification-and-known-issues)).
+- Check the new Friends checkmark and shared progress across two devices once it is released — same build on both phones, since Development and Production CloudKit environments can't see each other.
 - Fix the three failing `ReminderSchedulingTests` (priority still to be decided).
 - Look into the smaller known limitations when there is enough detail to act on them, starting with the deleted-habit report.
-- Correct the "Choose Your Star" progression: finishing a constellation earns one choice of the next star, only the chosen star unlocks and the others stay locked. A fix is prepared and not yet released.
-- Add a completion checkmark for a shared habit on the Friends page, using the same completion as Home so nothing is counted twice.
-- Show finished constellations larger and brighter in My Sky, and a small spacing refinement at the top of Add Habit.
-- Replace the custom drawings of المرزم (Al-Mirzam) and السماك (Al-Simak) with their real astronomical star positions and patterns. الثريا already uses real Hipparcos positions.
+- Decide whether to pursue real astronomical star positions for المرزم (Al-Mirzam, in Canis Major) and السماك (Al-Simak — likely Arcturus/Boötes, based on the existing custom shape's own "lancer" motif); researched, no coordinates implemented yet. الثريا already uses real Hipparcos positions.
+- A full Saudi-colloquial copywriting pass on the remaining formal-sounding Arabic strings (proposed, not yet implemented; separate from this round's gender corrections).
 
 ### Ideas under consideration
 
@@ -255,6 +257,8 @@ These records are kept from the earlier version of this README, written during t
 | PENDING | Device checks on 1.0 (19)/(20): one encouragement a day; 9 AM and 8 PM greetings, also merged with a reminder at the same minute; the 8:30 PM habit nudge; the notification offer after a fresh onboarding; next-constellation choice; swipe tip; priority star; streak card | Lamis, testers |
 | PENDING | Upload the corrected iPhone screenshots (`final-1206-tabfix`) after review | Lamis |
 | PENDING | Final device regression on the build that is submitted, then submit for App Review | Lamis |
+| DONE | Personal/shared scoring separation fixed (`isShared` flag), Choose Your Star unlock + switch-lock + preview/confirm corrected, Arabic gender corrections, Add Habit/My Sky spacing — committed, pushed to `app-store`; see [In Progress](#in-progress) | Lamis (approval), assistant |
+| PENDING | Tomorrow's two-account Friends test (same TestFlight build on both phones) — see the short checklist in the report | Lamis, teammate |
 | POSTPONED | App Store screen-recording video (three Arabic takes kept, not edited further) | — |
 | POSTPONED | Animated introduction before the login screen (post-launch) | — |
 | POSTPONED | The deleted-habit report (needs details), past journeys when all have ended | — |

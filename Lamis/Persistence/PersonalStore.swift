@@ -63,13 +63,17 @@ final class StoredCompletion {
     var day: String = ""
     var constellationIndex: Int = 0
     var recordedAt: Date = Date.now
+    // Was the habit linked to a friends journey when this day was completed: these points
+    // belong only to the shared star, never to My Sky (see CompletionRecord.isShared).
+    var isShared: Bool = false
 
-    init(owner: String, habitID: UUID, day: String, constellationIndex: Int, recordedAt: Date) {
+    init(owner: String, habitID: UUID, day: String, constellationIndex: Int, recordedAt: Date, isShared: Bool = false) {
         self.owner = owner
         self.habitID = habitID
         self.day = day
         self.constellationIndex = constellationIndex
         self.recordedAt = recordedAt
+        self.isShared = isShared
     }
 }
 
@@ -594,7 +598,8 @@ final class PersonalStore {
             guard seen.insert(key).inserted else { continue }
             log.records.append(CompletionRecord(habitID: stored.habitID, day: stored.day,
                                                 constellationIndex: stored.constellationIndex,
-                                                recordedAt: stored.recordedAt, isDemo: nil))
+                                                recordedAt: stored.recordedAt, isDemo: nil,
+                                                isShared: stored.isShared ? true : nil))
         }
         log.records.sort { ($0.day, $0.recordedAt) < ($1.day, $1.recordedAt) }
         let owner = self.owner
@@ -679,7 +684,7 @@ final class PersonalStore {
         for (key, record) in wanted where !have.contains(key) && !seenCompletionKeys.contains(key) {
             context.insert(StoredCompletion(owner: owner, habitID: record.habitID, day: record.day,
                                             constellationIndex: record.constellationIndex,
-                                            recordedAt: record.recordedAt))
+                                            recordedAt: record.recordedAt, isShared: record.isShared ?? false))
             inserted.append(key)
         }
 

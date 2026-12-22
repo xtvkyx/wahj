@@ -42,6 +42,12 @@ struct CompletionRecord: Codable, Hashable {
     var recordedAt: Date
     // Example data for previews. Never counted in a real account.
     var isDemo: Bool?
+    // Set when the habit was linked to a friends journey at the moment this completion was
+    // recorded. My Sky's points (HabitProgress.constellations) never count these: a shared
+    // habit's points belong only to the shared star (Lamis/SharedStarScore.swift), never to the
+    // completing member's personal star. nil (older records, or a habit that wasn't shared yet)
+    // still counts, so nobody's existing My Sky points are taken back by this rule.
+    var isShared: Bool?
 
     var isUserCompletion: Bool { !(isDemo ?? false) }
 }
@@ -115,6 +121,38 @@ enum HabitProgress {
             openIndices.contains(index)
         }
 
+        // Shows as unlocked/glowing rather than locked (2026-12-22 correction): choosing a star
+        // only unlocks that one star, never the rest of the open ones. Before the first
+        // constellation is complete, Little Dipper (the only selectable one) shows unlocked on its
+        // own; after that, only the constellation the person has actually chosen (`selected`, their
+        // saved selectedStarIndex) does.
+        func isActiveTarget(_ index: Int, selected: Int) -> Bool {
+            guard isSelectable(index) else { return false }
+            return completedCount == 0 || index == min(max(selected, 0), HabitProgress.constellationCount - 1)
+        }
+
+        // Free to pick a *different* star than the one already chosen (2026-12-22 correction): once
+        // any progress has been made toward the chosen one, switching away is blocked until it's
+        // full — picking a star is a commitment, not just a preview. Before any progress (freshly
+        // chosen, 0 points) or once it's complete, choosing is open again. isSelectable/isActiveTarget
+        // say which stars exist to choose from and which currently shows active; this says whether a
+        // *different* choice is allowed at all right now.
+        func canSwitchChoice(selected: Int) -> Bool {
+            let index = min(max(selected, 0), HabitProgress.constellationCount - 1)
+            return points[index] == 0 || isComplete(index)
+        }
+
+        // What confirming a preview should actually save (2026-12-22, Choose Your Star
+        // preview/confirm split): looking at other stars (`preview`) never changes anything by
+        // itself; only this decides the real choice, and only when switching is still allowed right
+        // now — a stale or disallowed preview (e.g. progress began on `current` while the screen was
+        // still open) is simply dropped, keeping `current`. `preview == nil` (nothing was tapped
+        // this time the screen was open) also keeps `current` unchanged.
+        func confirmedSelection(current: Int, preview: Int?) -> Int {
+            guard let preview, canSwitchChoice(selected: current) else { return current }
+            return preview
+        }
+
         var total: Int { points.reduce(0, +) }
         var unlockedCount: Int { points.indices.filter(isUnlocked).count }
         var completedCount: Int { points.indices.filter(isComplete).count }
@@ -123,10 +161,13 @@ enum HabitProgress {
     // Replays the log in order. Each completion adds 5 points to the
     // constellation it was recorded for. A full constellation passes the rest
     // on to an open one; no constellation goes past 100.
+    // Shared-habit completions (isShared == true) are excluded: their points belong only to the
+    // shared journey's own star (SharedStarScore), never to My Sky.
     static func constellations(from records: [CompletionRecord], includeDemo: Bool = false) -> Constellations {
         var state = Constellations()
         let ordered = records
             .filter { includeDemo || $0.isUserCompletion }
+            .filter { $0.isShared != true }
             .sorted { ($0.day, $0.recordedAt) < ($1.day, $1.recordedAt) }
 
         for record in ordered {

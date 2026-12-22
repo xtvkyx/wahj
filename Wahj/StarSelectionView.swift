@@ -25,6 +25,25 @@ struct StarSelectionView: View {
     
     @State private var showAddHabit = false
 
+    // Looking at a star before deciding (2026-12-22): a tap only previews it here, never writes
+    // selectedStarIndex, saves a choice, or routes points — only confirming (the main button, or
+    // the optional "add a habit" one) commits the preview as the real choice. nil before any tap
+    // this time the screen is open, or once nothing can be previewed (switching is blocked while
+    // the real choice already has progress).
+    @State private var previewIndex: Int?
+
+    private var effectiveSelection: Int {
+        previewIndex ?? selectedStar
+    }
+
+    // Writes the preview (if any) into the real, saved choice — see
+    // HabitProgress.Constellations.confirmedSelection for the actual decision (also covers the
+    // no-preview and switching-no-longer-allowed cases).
+    private func confirmSelection() {
+        selectedStar = store.constellations.confirmedSelection(current: selectedStar, preview: previewIndex)
+        previewIndex = nil
+    }
+
     // نربط هذا الإجراء بصفحة إضافة العادة عند تجهيزها.
     var onAddHabit: () -> Void = {}
 
@@ -41,8 +60,8 @@ struct StarSelectionView: View {
     private let pink = AppTheme.accent
 
     private var validSelection: Bool {
-        (0..<HabitProgress.constellationCount).contains(selectedStar)
-            && store.constellations.isSelectable(selectedStar)
+        (0..<HabitProgress.constellationCount).contains(effectiveSelection)
+            && store.constellations.isSelectable(effectiveSelection)
     }
 
     // The large card is fixed when the screen opens. If it followed every tap, the tapped card
@@ -57,12 +76,13 @@ struct StarSelectionView: View {
         ZStack {
             SpaceBackground()
 
-            VStack(spacing: 20) {
+            VStack(spacing: 26) {
                 header
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 16) {
                         card(featuredIndex, featured: true)
+                            .padding(.top, 4)
 
                         LazyVGrid(
                             columns: [
@@ -87,6 +107,7 @@ struct StarSelectionView: View {
                 }
 
                 Button {
+                    confirmSelection()
                     switch purpose.mainAction {
                     case .addHabit: showAddHabit = true
                     case .done: dismiss()
@@ -116,6 +137,7 @@ struct StarSelectionView: View {
                 // Choosing the next star: adding a habit is offered, never required.
                 if purpose.offersOptionalHabit {
                     Button(byGender(male: String(localized: "أضف عادة جديدة"), female: String(localized: "أضيفي عادة جديدة"))) {
+                        confirmSelection()
                         showAddHabit = true
                     }
                     .font(.system(size: 16, weight: .semibold))
@@ -131,7 +153,7 @@ struct StarSelectionView: View {
                 }
             }
             .padding(.horizontal, 22)
-            .padding(.top, 8)
+            .padding(.top, 14)
         }
         .environment(\.layoutDirection, appLayoutDirection)
         // Add Habit opens as a bottom sheet, the same everywhere (Lamis/LamisView.swift).
@@ -193,18 +215,29 @@ struct StarSelectionView: View {
         featured: Bool
     ) -> some View {
         // Before the first constellation is complete only Little Dipper can be chosen (as in
-        // onboarding); after that, any one not completed yet (2026-12-18). Completed ones show their
-        // checkmark and can't be chosen again.
-        let selectable = store.constellations.isSelectable(index)
-        let locked = !selectable && !store.constellations.isComplete(index)
+        // onboarding); after that, any one not completed yet is eligible to become the next star
+        // (2026-12-18). Completed ones show their checkmark and can't be chosen again. Choosing a
+        // star only unlocks that star (2026-12-22 correction); and once the chosen one has any
+        // progress, every other eligible star stops being tappable too — switching away mid-progress
+        // would silently abandon it, which is exactly the bug this closes (points only ever accrue
+        // on one star at a time; see HabitStore.completionConstellation). Whether switching is
+        // allowed at all is always decided from the real saved choice (selectedStar), never from a
+        // preview that hasn't been confirmed yet.
+        let canSwitch = store.constellations.canSwitchChoice(selected: selectedStar)
+        let selectable = store.constellations.isSelectable(index) && (index == selectedStar || canSwitch)
+        let locked = !store.constellations.isComplete(index)
+            && !store.constellations.isActiveTarget(index, selected: effectiveSelection)
         let progress = store.constellationPoints(index)
-        let selected = selectedStar == index
+        let selected = effectiveSelection == index
 
         return Button {
+            // A tap only previews: it moves the "مختارة" badge and the glow here, on screen, but
+            // never writes selectedStarIndex (so it can't route points or persist) until the person
+            // confirms with the main button below.
             guard selectable else { return }
 
             withAnimation(.easeInOut(duration: 0.3)) {
-                selectedStar = index
+                previewIndex = index
             }
         } label: {
             ZStack {
@@ -276,7 +309,13 @@ struct StarSelectionView: View {
         .disabled(!selectable)
         .accessibilityLabel(
             String(localized: "\(StarProgress.names[index])، ١٠٠ نقطة، ")
-            + (locked ? String(localized: "مقفلة") : String(localized: "\(progress) من ١٠٠"))
+            + (locked
+               // Shown locked but still tappable to become the next star: say so, so VoiceOver
+               // doesn't read it as inert.
+               ? (selectable ? byGender(male: String(localized: "مقفلة، تقدر تختارها"),
+                                        female: String(localized: "مقفلة، تقدرين تختارينها"))
+                              : String(localized: "مقفلة"))
+               : String(localized: "\(progress) من ١٠٠"))
         )
     }
 }
@@ -562,17 +601,17 @@ struct ConstellationDrawing: View {
                         if lit {
                             Circle()
                                 .fill(gold.opacity(pulse ? (pulsing ? 0.5 : 0.22) : 0.28))
-                                .frame(width: 26, height: 26)
+                                .frame(width: 18, height: 18)
                                 .scaleEffect(pulse && pulsing ? 1.3 : 1)
                                 .blur(radius: 4)
 
                             Image(systemName: "sparkle")
-                                .font(.system(size: 19))
+                                .font(.system(size: 14))
                                 .foregroundStyle(gold)
                         } else {
                             Circle()
                                 .fill(Color.white.opacity(locked ? 0.5 : 0.8))
-                                .frame(width: 4, height: 4)
+                                .frame(width: 3, height: 3)
                         }
                     }
                     .position(positions[i])

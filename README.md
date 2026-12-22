@@ -79,6 +79,7 @@ App Store screenshots from real app captures, in Arabic (top) and English (botto
 - **Streaks with kindness:** missed a day? A small card says your star is still here. Once a calendar month you can restore the missed day and keep your streak, from the card or, for a few days after, from your streak on Home (it asks first).
 - **My Habits:** every habit, with a count under the title («لديك ٣ عادات» / "You have 3 habits"); swipe a habit to edit or delete it (a one-time tip shows how); a starred habit goes to the top of its section.
 - **Friends:** start a habit with up to two friends using an invite link (wahj.link) or code. A journey holds three people at most, including its owner. You share only that habit and its progress, follow a shared star together and encourage each friend once a day (a second encouragement the same day isn't sent).
+- **Friends Orbit (مدار الأصدقاء):** a dedicated sky showing every shared journey as its own star — tap the constellation preview on the Friends screen. Pinch to zoom, drag to pan and recenter, the same camera as My Sky; select a star to see its owner, habit, participants and progress, with "View Journey" opening the existing journey screen. Never shows personal My Sky data.
 - **Nujaima's notifications:** a general good-morning greeting at 9:00 and good-evening greeting at 8 PM, every day, with or without habits (a habit reminder set for that same minute is merged into the greeting, so it's one notification); reminders at your habits' times; at 8:30 PM a nudge for due habits that have no reminder time; at 9:30 PM a nudge to keep your streak. Nujaima explains notifications before iOS asks: once after onboarding, and when a reminder is turned on or a journey is started or joined.
 - **Personal:** Arabic or English inside the app, masculine or feminine Arabic forms of address, light, dark or matching the iPhone.
 - **Your account:** Sign in with Apple or use Wahj without an account; delete your account at any time from Settings.
@@ -124,7 +125,7 @@ Full policy: [wahj.link/privacy](https://wahj.link/privacy), also inside the app
 | | |
 |---|---|
 | **Published version** | **1.0.1 (21)** on the [App Store](https://apps.apple.com/us/app/wahj-%D9%88%D9%87%D8%AC/id6841988351). 1.0.1 has the same code as 1.0 (20); only the marketing version changed |
-| **In TestFlight, not public** | **1.0.2 (22)**, uploaded 22 December 2026 (commit `b6dc221`, code from `ba6e213`): personal/shared scoring separation, Choose Your Star preview/confirm + switch-lock, Arabic gender fixes, Add Habit/My Sky spacing. A first attempt (build 1, still under version 1.0.1) was rejected by Apple — "the train version '1.0.1' is closed for new build submissions," since 1.0.1 is already the approved/published version. 1.0.2 (22) uploaded with "Upload succeeded"/"processing"; final accepted/processing status needs to be confirmed in App Store Connect, not visible from this Mac |
+| **In TestFlight, not public** | **1.0.3 (23)**, uploaded 23 December 2026: adds مدار الأصدقاء (Friends Orbit) — a dedicated sky of shared-journey stars, opened from the constellation preview already on the Friends screen, reusing My Sky's own pinch-zoom/pan camera (`Lamis/SkyCamera.swift`), its recenter button and its two-ring orbit, with a one-time TipKit discovery hint. Also: winking Najima in the constellation-completion message, Al-Nathra's points connected with a curved line, Al-Shi'ra Al-Yamaniyyah's composition lengthened slightly. Archived, exported for App Store Connect distribution and uploaded ("Upload succeeded") from this Mac; maintainer tested the build on her iPhone, including Friends Orbit, before the upload. Not yet submitted for App Review. Supersedes 1.0.2 (22) (uploaded 22 December 2026, commit `b6dc221`: personal/shared scoring separation, Choose Your Star preview/confirm + switch-lock, Arabic gender fixes, Add Habit/My Sky spacing — see [What each build added](#what-each-build-added)) |
 | **Platforms** | iPhone and iPad, iOS 17 or later |
 | **Price and category** | Free, Productivity |
 | **Languages** | Arabic and English |
@@ -134,7 +135,7 @@ Full policy: [wahj.link/privacy](https://wahj.link/privacy), also inside the app
 
 `███████████████████░` **96%**
 
-The score is a weighted checklist of the app's areas: 96 of 100 points. An area earns its points when it is implemented and verified, either by automated tests or by the maintainer testing it on a device. The maintainer has device-tested the English interface, light mode, Settings and the missed-day card, so they are credited in full. Only checks that are still open (listed below) hold back points, and each one names the evidence it needs.
+The score is a weighted checklist of the app's areas: 101 of 105 points (the Friends Orbit row below was added for this round, so the total grew from 100). An area earns its points when it is implemented and verified, either by automated tests or by the maintainer testing it on a device. The maintainer has device-tested the English interface, light mode, Settings, the missed-day card and Friends Orbit, so they are credited in full. Only checks that are still open (listed below) hold back points, and each one names the evidence it needs.
 
 | Area | Weight | Done | Status and evidence needed |
 |---|---:|---:|---|
@@ -150,6 +151,7 @@ The score is a weighted checklist of the app's areas: 96 of 100 points. An area 
 | Onboarding and first use | 10 | 10 | Done and checked on a device |
 | Settings | 5 | 5 | Done; tested on a device by the maintainer |
 | Invite links | 5 | 5 | Done; wahj.link invites checked on a device |
+| Friends Orbit: shared-journey sky, camera, selection | 5 | 5 | Done; 54 targeted automated tests (camera math, constellation artwork, privacy boundary, journey sync) and device-tested by the maintainer on her iPhone |
 
 ### Open verification and known issues
 
@@ -175,6 +177,7 @@ The score is a weighted checklist of the app's areas: 96 of 100 points. An area 
 
 ### Recent changes
 
+- **1.0.3 (23), in TestFlight, not yet public:** مدار الأصدقاء (Friends Orbit) — tap the constellation preview already on the Friends screen (a one-time hint introduces it) to open a dedicated sky showing every shared journey as its own star, never personal My Sky data. Reuses My Sky's real components rather than approximating them: the same pinch-zoom/pan camera and recenter button (extracted into `Lamis/SkyCamera.swift` so both skies navigate identically without sharing state), the same `DistantStars`/shooting-star layer, and the same two-ring `OrbitRings` orbit around the selected star. Selecting a star brings it toward the top of the screen (clear of the information panel) and shows its owner, habit, participants and progress, with the existing "View Journey", leave and owner-only delete actions unchanged. Also in this build: the constellation-completion message now uses winking Najima instead of a generic star icon; Al-Nathra's seven points are joined with one continuous curved line (its point positions and the other thirteen constellations are unchanged); Al-Shi'ra Al-Yamaniyyah's pair is spaced slightly further apart for a more graceful curve, keeping its small two-star identity. Scoring, the 100-point completion target, the four-active-journey limit and CloudKit progress data are unchanged. Build archived and uploaded to App Store Connect from this Mac after the maintainer tested it on her iPhone; not yet submitted for App Review.
 - **1.0.2 (22), in TestFlight testing, not yet public:** personal "My Sky" points and the shared journey star are now independent in the scoring data itself, not only on screen — completing a shared habit no longer adds points to the completing member's personal star (`isShared` flag on the completion record, `SharedStarScore` was already correctly isolated). Friends page gets a completion checkmark reusing Home's exact completion path. Choose Your Star: only the chosen constellation shows unlocked, switching to a different star is blocked once it has any progress, and looking at other stars now only previews them until confirmed. Several Arabic gender fixes (a regression in the onboarding flow, hardcoded-masculine gaps, places that assumed a friend's gender). Add Habit top spacing and My Sky's small constellation points adjusted. Needed its own version: 1.0.1 is already the approved/published version and Apple's export rejected a new build under it ("the train version '1.0.1' is closed for new build submissions"). See [What each build added](#what-each-build-added) for the full technical changelog and exact test results. Historical completions, point totals and the shared-scoring rules (including deductions staying off) are unchanged by any of this.
 - **1.0.1 (21):** version bump only; same code as 1.0 (20).
 - **1.0 (20):** fixes for shared-habit deletion and the notification delegate, plus a regression suite proving duplicate encouragement stays prevented.
@@ -208,6 +211,10 @@ Not approved and not scheduled.
   <tr>
     <td width="44" align="center"><img src="docs/icons/sky.svg" width="28" alt=""></td>
     <td><b>My Sky, Further Exploration</b><br><sub>A more immersive sky with richer star and constellation interactions and smoother exploration and navigation.</sub></td>
+  </tr>
+  <tr>
+    <td width="44" align="center"><img src="docs/icons/sky.svg" width="28" alt=""></td>
+    <td><b>My Sky visual refinement (not implemented)</b><br><sub>Review the spacing between constellation stars that currently sit too close or almost touch; explore keeping the active habit's constellation visually enlarged with a smooth transition when switching habits. Would need to preserve My Sky's existing visual identity and not interfere with navigation or visibility.</sub></td>
   </tr>
 </table>
 
@@ -403,7 +410,7 @@ wahj/
 ├── Lamis/            My Habits, Missed Habit, Settings, habit store, legal pages, reminders, sharing
 │   └── Persistence/  SwiftData store and iCloud identity
 ├── Lujain/           Home, My Sky, first star, completed constellation
-├── Mays/             Friends: journey page, choose a star, accept an invite
+├── Mays/             Friends: journey page, choose a star, accept an invite, Friends Orbit sky
 ├── Zaha/             Friends: home, start a habit together
 ├── Shared/           Theme, backgrounds, tab bar, progress rules, Friends (CloudKit), notifications
 ├── Wahj/             App entry point, onboarding, Add Habit, star selection, assets and translations

@@ -123,7 +123,11 @@ struct FriendsScreen: View {
 
     var body: some View {
         ZStack {
-            AppBackground()
+            // The same background Home uses (Lujain/lujainbgview.swift), not the plain flat
+            // color `AppBackground` gives every other Friends screen — this is only the
+            // zero-journey empty state, so it doesn't touch StartHabitTogetherScreen or any
+            // other Friends screen that still uses `AppBackground` (2026-12-24 fix).
+            StarryBackground()
                 .environment(\.meteorLane, .friendsStart)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -155,7 +159,11 @@ struct FriendsScreen: View {
                                 .frame(width: 300, height: 300)
                                 .offset(x: -108, y: 215)
                         }
-                        .overlay { StarMascot().offset(y: -9) }
+                        // The same illustrated mascot used everywhere else in Wahj (onboarding,
+                        // My Habits' empty state, Friends Orbit's own empty state), replacing the
+                        // one-off hand-drawn StarMascot this hero used since the Academy — same
+                        // slot and size (104pt), not a new illustration.
+                        .overlay { AnimatedStar(imageName: "starWink", size: 104).offset(y: -9) }
                         .overlay(alignment: .topLeading) {
                             Image(systemName: "sparkle")
                                 .font(.system(size: 11))
@@ -213,29 +221,16 @@ struct FriendsScreen: View {
                         .foregroundStyle(FriendsTheme.pink)
                         .frame(maxWidth: .infinity)
                         .frame(minHeight: 44)
-                        .padding(.top, 12)
-
-                    // مدار الأصدقاء (Friends Orbit, 2026-12-23): reachable even before the first
-                    // shared journey exists — its own empty state explains how to start one — not
-                    // only from the existing-journey page (Mays/friend.swift orbitEntryCard).
-                    NavigationLink(value: FriendsRoute.friendsOrbit) {
-                        HStack(spacing: 10) {
-                            // Najima, not a generic sparkle glyph (2026-12-22 direct request):
-                            // every star moment in Friends Orbit uses her, same small-icon style
-                            // as the habits-left badge (Lujain/lujainbgview.swift).
-                            Image("starWink")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: 22, height: 22)
-                                .accessibilityHidden(true)
-                            Text("مدار الأصدقاء")
-                                .scaledFont(size: 15, weight: .semibold)
-                                .foregroundStyle(FriendsTheme.text)
-                        }
-                        .frame(maxWidth: .infinity)
-                        .frame(minHeight: 44)
-                    }
-                    .padding(.top, 4)
+                        // Was 12 (a leftover gap meant for the row that used to follow it): brought
+                        // in line with the page's other between-block gaps (32-42) now that this
+                        // link is the last thing on the page, so it reads as deliberately placed
+                        // rather than left over after removing مدار الأصدقاء's row (2026-12-24).
+                        .padding(.top, 28)
+                    // مدار الأصدقاء (Friends Orbit) has no entry point here on purpose (2026-12-24
+                    // correction): with zero shared journeys there's nothing to show there — its
+                    // own empty state just repeats what this page already says. The one real entry
+                    // point is the constellation preview in Mays/friend.swift once a journey
+                    // exists, same correction already applied there for the same reason.
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 24)

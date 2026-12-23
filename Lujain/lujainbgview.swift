@@ -241,7 +241,15 @@ struct HomeView: View {
     }
 
     private func dayNote(for day: DailyDashboard) -> String? {
-        if day.habits.isEmpty { return String(localized: "ما عندك عادات في هذا اليوم") }
+        if day.habits.isEmpty {
+            // Never added a single real habit yet, on any day — a different message than
+            // "none due today", which already has habits elsewhere (2026-12-23, her request).
+            if store.habits.filter({ !$0.isDemoData }).isEmpty {
+                return byGender(male: String(localized: "لسى ما ضفت عادات"),
+                                 female: String(localized: "لسى ما ضفتي عادات"))
+            }
+            return String(localized: "ما عندك عادات في هذا اليوم")
+        }
         if isTodaySelected { return nil }
         return day.habits.first?.isFuture == true
             ? byGender(male: String(localized: "ما تقدر تنجز عادات يوم ما جاء"), female: String(localized: "ما تقدرين تنجزين عادات يوم ما جاء"))

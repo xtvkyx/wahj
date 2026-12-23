@@ -445,18 +445,23 @@ struct MySkyView: View {
     }
 
     // Fixed spots around the edge of the sky for the other constellations.
+    // Spacing refined 2026-12-23: with 13 badges (92pt wide each) sharing a phone-width sky,
+    // several neighbors - the top row especially, and both side pairs - sat closer together
+    // than the badges themselves, so they visually touched or overlapped. Positions below are
+    // nudged apart (wider top row, offset side pairs) within the same regions as before; no
+    // constellation's own star shape or point data changed, only where its badge sits here.
     private func backgroundSlots(in size: CGSize) -> [SkySlot] {
         let spots: [CGPoint] = [
-            CGPoint(x: 0.16, y: 0.10), CGPoint(x: 0.84, y: 0.09),
+            CGPoint(x: 0.08, y: 0.11), CGPoint(x: 0.92, y: 0.11),
             CGPoint(x: 0.12, y: 0.90), CGPoint(x: 0.88, y: 0.91),
-            CGPoint(x: 0.37, y: 0.93), CGPoint(x: 0.90, y: 0.52),
+            CGPoint(x: 0.37, y: 0.93), CGPoint(x: 0.88, y: 0.46),
             // الثريا والمرزم والسماك: three more spots, so all nine others have one, balanced:
             // three along the top, four along the bottom, one on each side.
-            CGPoint(x: 0.50, y: 0.07), CGPoint(x: 0.10, y: 0.52), CGPoint(x: 0.63, y: 0.93),
+            CGPoint(x: 0.50, y: 0.07), CGPoint(x: 0.13, y: 0.46), CGPoint(x: 0.63, y: 0.93),
             // الجوزاء، الغميصاء، النثرة، الشعرى اليمانية (2026-12-22): four more, filling the
             // remaining gaps around the edge so every constellation still has its own spot.
-            CGPoint(x: 0.30, y: 0.08), CGPoint(x: 0.70, y: 0.08),
-            CGPoint(x: 0.06, y: 0.70), CGPoint(x: 0.94, y: 0.70)
+            CGPoint(x: 0.27, y: 0.05), CGPoint(x: 0.73, y: 0.05),
+            CGPoint(x: 0.02, y: 0.72), CGPoint(x: 0.98, y: 0.72)
         ]
         let others = (0..<HabitProgress.constellationCount).filter { $0 != index }
         return zip(others, spots).map { i, spot in

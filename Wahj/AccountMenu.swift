@@ -42,7 +42,13 @@ struct AccountSection: View {
     @State private var isConfirmingDelete = false
     @State private var isDeleting = false
     @State private var deleteError: String?
-    private var signedInWithApple: Bool { AppIdentity.isSignedInWithApple }
+    private enum SignInProvider { case apple, google, none }
+    private var signInProvider: SignInProvider {
+        if AppIdentity.isSignedInWithApple { return .apple }
+        if AppIdentity.isSignedInWithGoogle { return .google }
+        return .none
+    }
+    private var isSignedIn: Bool { signInProvider != .none }
     private var iCloudStorageFull: Bool { store.personalSyncIssue == .iCloudStorageFull }
     // Changing the name: only the name changes; the account and its progress stay the same.
     @State private var isEditingName = false
@@ -77,26 +83,27 @@ struct AccountSection: View {
 
             Divider().overlay(Theme.border)
 
-            // The Wahj account (Sign in with Apple) and the way out of it. Signing out ends
-            // only the Wahj session: the data stays in the account and iCloud stays signed in.
+            // The Wahj account (Sign in with Apple or Sign in with Google) and the way out of
+            // it. Signing out ends only the Wahj session: the data stays in the account, and
+            // iCloud (or the Google account) stays signed in.
             Button {
-                if signedInWithApple { isConfirmingSignOut = true } else { AppIdentity.signOut() }
+                if isSignedIn { isConfirmingSignOut = true } else { AppIdentity.signOut() }
             } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: signedInWithApple ? "rectangle.portrait.and.arrow.right" : "apple.logo")
-                        .foregroundStyle(signedInWithApple ? AppTheme.error : Theme.pink)
+                    Image(systemName: isSignedIn ? "rectangle.portrait.and.arrow.right" : "person.badge.key.fill")
+                        .foregroundStyle(isSignedIn ? AppTheme.error : Theme.pink)
                         .frame(width: 32, height: 32)
-                        .background((signedInWithApple ? AppTheme.error : Theme.pink).opacity(0.15),
+                        .background((isSignedIn ? AppTheme.error : Theme.pink).opacity(0.15),
                                     in: RoundedRectangle(cornerRadius: 10))
-                    Text(signedInWithApple ? String(localized: "تسجيل الخروج") : byGender(male: String(localized: "سجّل دخولك بـ Apple"), female: String(localized: "سجّلي دخولك بـ Apple")))
-                        .foregroundStyle(signedInWithApple ? AppTheme.error : Theme.text)
+                    Text(isSignedIn ? String(localized: "تسجيل الخروج") : byGender(male: String(localized: "سجّل دخولك"), female: String(localized: "سجّلي دخولك")))
+                        .foregroundStyle(isSignedIn ? AppTheme.error : Theme.text)
                     Spacer()
                 }
                 .padding(.vertical, 10)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint(signedInWithApple ? String(localized: "عاداتك ونقاطك تبقى محفوظة في حسابك")
+            .accessibilityHint(isSignedIn ? String(localized: "عاداتك ونقاطك تبقى محفوظة في حسابك")
                                                  : String(localized: "عاداتك على هذا الجهاز تنتقل لحسابك"))
 
             // Where the data syncs (the iPhone's iCloud account).
@@ -127,33 +134,40 @@ struct AccountSection: View {
                 .padding(.bottom, 6)
             }
 
-            Divider().overlay(Theme.border)
+            // Delete Account only exists for a real Apple or Google account — a guest has no
+            // account to delete, and `AccountDeletion.deleteAccount` can touch Friends/CloudKit
+            // data that belongs to the device's iCloud account rather than to "local" (2026-12-24
+            // fix: the button used to only check `store.accountID == nil`, which guest mode never
+            // is, so it showed and worked for guests too).
+            if isSignedIn {
+                Divider().overlay(Theme.border)
 
-            // حذف الحساب نهائيًا (منفصل عن تسجيل الخروج)
-            Button { isConfirmingDelete = true } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: "trash")
-                        .foregroundStyle(AppTheme.error)
-                        .frame(width: 32, height: 32)
-                        .background(AppTheme.error.opacity(0.15), in: RoundedRectangle(cornerRadius: 10))
-                    Text("حذف الحساب")
-                        .foregroundStyle(AppTheme.error)
-                    Spacer()
-                    if isDeleting { ProgressView() }
+                // حذف الحساب نهائيًا (منفصل عن تسجيل الخروج)
+                Button { isConfirmingDelete = true } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "trash")
+                            .foregroundStyle(AppTheme.error)
+                            .frame(width: 32, height: 32)
+                            .background(AppTheme.error.opacity(0.15), in: RoundedRectangle(cornerRadius: 10))
+                        Text("حذف الحساب")
+                            .foregroundStyle(AppTheme.error)
+                        Spacer()
+                        if isDeleting { ProgressView() }
+                    }
+                    .padding(.vertical, 10)
+                    .contentShape(Rectangle())
                 }
-                .padding(.vertical, 10)
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
+                .disabled(isDeleting || !AppIdentity.isAccountOwner(store.accountID ?? ""))
+                .accessibilityHint("يحذف حسابك وبياناتك نهائيًا")
             }
-            .buttonStyle(.plain)
-            .disabled(isDeleting || store.accountID == nil)
-            .accessibilityHint("يحذف حسابك وبياناتك نهائيًا")
         }
         .task { iCloudConnected = await AppIdentity.iCloudRecordName() != nil }
         .confirmationDialog("حذف الحساب نهائيًا؟", isPresented: $isConfirmingDelete, titleVisibility: .visible) {
             Button("حذف الحساب نهائيًا", role: .destructive, action: deleteAccount)
             Button("إلغاء", role: .cancel) {}
         } message: {
-            Text(byGender(male: String(localized: "ينحذف نهائيًا من هذا الجهاز ومن iCloud: عاداتك وإنجازاتك ونقاطك ونجومك وإعداداتك، ورحلاتك مع الأصدقاء ودعواتك وتشجيعك، وتخرج من رحلات أصدقائك. ما ينحذف شي من بيانات أصدقائك. ما تقدر تتراجع عن هذا."), female: String(localized: "ينحذف نهائيًا من هذا الجهاز ومن iCloud: عاداتك وإنجازاتك ونقاطك ونجومك وإعداداتك، ورحلاتك مع الأصدقاء ودعواتك وتشجيعك، وتطلعين من رحلات أصدقائك. ما ينحذف شي من بيانات أصدقائك. ما تقدرين تتراجعين عن هذا.")))
+            Text("ينحذف حسابك وبياناته نهائيًا من هذا الجهاز ومن iCloud، ولا يمكن التراجع عنه. بيانات أصدقائك ما تتأثر.")
         }
         .alert("ما اكتمل الحذف", isPresented: Binding(
             get: { deleteError != nil },
@@ -167,7 +181,7 @@ struct AccountSection: View {
             Button("تسجيل الخروج", role: .destructive) { AppIdentity.signOut() }
             Button("إلغاء", role: .cancel) {}
         } message: {
-            Text(byGender(male: String(localized: "عاداتك ونقاطك تبقى محفوظة في حسابك، وترجع لما تدخل بنفس Apple ID. حساب iCloud في جوالك ما يتأثر."), female: String(localized: "عاداتك ونقاطك تبقى محفوظة في حسابك، وترجع لما تدخلين بنفس Apple ID. حساب iCloud في جوالك ما يتأثر.")))
+            Text(signOutMessage)
         }
         .alert("تغيير الاسم", isPresented: $isEditingName) {
             TextField("اسمك", text: $newName)
@@ -180,15 +194,23 @@ struct AccountSection: View {
         }
     }
 
+    // One short message regardless of provider: naming Apple/Google explicitly isn't needed
+    // to reassure someone their data is safe.
+    private var signOutMessage: String {
+        byGender(male: String(localized: "عاداتك ونقاطك محفوظة في حسابك في وهج، وترجع لك لما تدخل بنفس طريقة تسجيل الدخول."),
+                 female: String(localized: "عاداتك ونقاطك محفوظة في حسابك في وهج، وترجع لك لما تدخلين بنفس طريقة تسجيل الدخول."))
+    }
+
     private func deleteAccount() {
-        guard let owner = store.accountID else { return }
+        guard let owner = store.accountID, AppIdentity.isAccountOwner(owner) else { return }
         isDeleting = true
         Task {
             defer { isDeleting = false }
             do {
                 try await AccountDeletion.deleteAccount(owner: owner, journeys: journeys)
-                // Signed out: the welcome screen explains nothing is left; Sign in with Apple
-                // can be removed in iPhone Settings > Apple ID > Sign in with Apple.
+                // Signed out: the welcome screen explains nothing is left (ContentView's
+                // accountJustDeleted alert), and points to Apple's or Google's own account
+                // settings for removing Wahj's access there.
             } catch {
                 deleteError = error.localizedDescription
             }

@@ -1036,6 +1036,17 @@
         }
       }
     },
+    "إذا عندك حساب في وهج من قبل، ادخل بنفس الطريقة اللي استخدمتها أول مرة" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "If you already have a Wahj account, sign in the same way you did the first time."
+          }
+        }
+      }
+    },
     "إذا كان البريد مرتبطًا بحساب، بتوصلك رسالة لاستعادة كلمة المرور. شيّك البريد غير المرغوب أيضًا." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2726,6 +2737,16 @@
         }
       }
     },
+    "انحذف حسابك وبياناته نهائيًا. إذا سجّلت دخولك بأبل أو قوقل، تقدر توقف ارتباط وهج من إعدادات حسابك هناك." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Your account and its data are permanently deleted. If you signed in with Apple or Google, you can remove Wahj's access from your account settings there."
+          }
+        }
+      }
+    },
     "انحذفت بيانات الأصدقاء، لكن ما قدرنا نحذف عاداتك. حاول مرة ثانية." : {
       "localizations" : {
         "en" : {
@@ -2737,6 +2758,7 @@
       }
     },
     "انحذفت بياناتك من هذا الجهاز ومن iCloud. لإيقاف تسجيل الدخول بـ Apple لوهج: الإعدادات ← اسمك ← تسجيل الدخول بـ Apple ← وهج ← إيقاف الاستخدام." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4319,7 +4341,18 @@
         }
       }
     },
+    "سجّل دخولك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Sign in"
+          }
+        }
+      }
+    },
     "سجّل دخولك بـ Apple" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4350,7 +4383,18 @@
         }
       }
     },
+    "سجّلي دخولك" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Sign in"
+          }
+        }
+      }
+    },
     "سجّلي دخولك بـ Apple" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4611,6 +4655,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "Something went wrong with Apple. Try again?"
+          }
+        }
+      }
+    },
+    "صار خطأ مع Google، نحاول مرة ثانية؟" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Something went wrong with Google. Try again?"
           }
         }
       }
@@ -4906,6 +4960,7 @@
       }
     },
     "عاداتك ونقاطك تبقى محفوظة في حسابك، وترجع لما تدخل بنفس Apple ID. حساب iCloud في جوالك ما يتأثر." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -4915,12 +4970,35 @@
         }
       }
     },
+    "عاداتك ونقاطك تبقى محفوظة في حسابك، وترجع لما تدخل بنفس حساب Google. حسابك في Google ما يتأثر." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Your habits and points stay saved in your account and come back when you sign in with the same Google Account. Your Google Account isn't affected."
+          }
+        }
+      }
+    },
     "عاداتك ونقاطك تبقى محفوظة في حسابك، وترجع لما تدخلين بنفس Apple ID. حساب iCloud في جوالك ما يتأثر." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your habits and points stay saved in your account and come back when you sign in with the same Apple ID. The iCloud account on your iPhone isn't affected."
+          }
+        }
+      }
+    },
+    "عاداتك ونقاطك تبقى محفوظة في حسابك، وترجع لما تدخلين بنفس حساب Google. حسابك في Google ما يتأثر." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Your habits and points stay saved in your account and come back when you sign in with the same Google Account. Your Google Account isn't affected."
           }
         }
       }
@@ -4943,6 +5021,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your habits and points sync across your devices. To switch accounts, change the iCloud account in your iPhone Settings."
+          }
+        }
+      }
+    },
+    "عاداتك ونقاطك ترجع بنفس طريقة تسجيل الدخول" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Your habits and points come back with the same sign-in method."
+          }
+        }
+      }
+    },
+    "عاداتك ونقاطك محفوظة في حسابك في وهج، وترجع لك لما تدخل بنفس طريقة تسجيل الدخول." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Your habits and points stay in your Wahj account, and come back when you sign in the same way."
+          }
+        }
+      }
+    },
+    "عاداتك ونقاطك محفوظة في حسابك في وهج، وترجع لك لما تدخلين بنفس طريقة تسجيل الدخول." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Your habits and points stay in your Wahj account, and come back when you sign in the same way."
           }
         }
       }
@@ -5595,6 +5703,26 @@
         }
       }
     },
+    "لسى ما ضفت عادات" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "You haven't added any habits yet."
+          }
+        }
+      }
+    },
+    "لسى ما ضفتي عادات" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "You haven't added any habits yet."
+          }
+        }
+      }
+    },
     "لقينا عادات محفوظة على هذا الجهاز من قبل ما تسجل دخولك. تبي تضيفها لحسابك؟ تبقى محفوظة على الجهاز في الحالتين." : {
       "localizations" : {
         "en" : {
@@ -5881,6 +6009,12 @@
           }
         }
       }
+    },
+    "ما فيه حساب تحذفه وأنت تستخدم وهج بدون تسجيل دخول." : {
+
+    },
+    "ما فيه حساب تحذفينه وأنتِ تستخدمين وهج بدون تسجيل دخول." : {
+
     },
     "ما قدرنا نحذف الرحلة" : {
       "extractionState" : "stale",
@@ -7211,7 +7345,18 @@
         }
       }
     },
+    "ينحذف حسابك وبياناته نهائيًا من هذا الجهاز ومن iCloud، ولا يمكن التراجع عنه. بيانات أصدقائك ما تتأثر." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "Your account and its data are permanently deleted from this device and iCloud. This can't be undone. Your friends' data isn't affected."
+          }
+        }
+      }
+    },
     "ينحذف نهائيًا من هذا الجهاز ومن iCloud: عاداتك وإنجازاتك ونقاطك ونجومك وإعداداتك، ورحلاتك مع الأصدقاء ودعواتك وتشجيعك، وتخرج من رحلات أصدقائك. ما ينحذف شي من بيانات أصدقائك. ما تقدر تتراجع عن هذا." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -7222,6 +7367,7 @@
       }
     },
     "ينحذف نهائيًا من هذا الجهاز ومن iCloud: عاداتك وإنجازاتك ونقاطك ونجومك وإعداداتك، ورحلاتك مع الأصدقاء ودعواتك وتشجيعك، وتطلعين من رحلات أصدقائك. ما ينحذف شي من بيانات أصدقائك. ما تقدرين تتراجعين عن هذا." : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {

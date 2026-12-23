@@ -12,7 +12,17 @@
 				<string>wahj</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.Lamis-AlJabli.wahj.google</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.902304848722-f7rcsub65otqf0697sumefftrp35ml6b</string>
+			</array>
+		</dict>
 	</array>
+	<key>GIDClientID</key>
+	<string>902304848722-f7rcsub65otqf0697sumefftrp35ml6b.apps.googleusercontent.com</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

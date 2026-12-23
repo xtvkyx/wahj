@@ -21,6 +21,7 @@ import Foundation
 import UserNotifications
 
 enum AccountDeletionError: LocalizedError {
+    case notAnAccount
     case appleSignInCancelled
     case appleSignIn(Error)
     case friends(Error)
@@ -28,6 +29,8 @@ enum AccountDeletionError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
+        case .notAnAccount:
+            return byGender(male: String(localized: "ما فيه حساب تحذفه وأنت تستخدم وهج بدون تسجيل دخول."), female: String(localized: "ما فيه حساب تحذفينه وأنتِ تستخدمين وهج بدون تسجيل دخول."))
         case .appleSignInCancelled:
             return String(localized: "ألغيت تأكيد Apple، وما انحذف شي.")
         case .appleSignIn:
@@ -67,6 +70,14 @@ enum AccountDeletion {
                               personalStore: () -> PersonalStore?,
                               settings: UserDefaults,
                               signOut: () -> Void) async throws {
+        // Only a real Apple or Google account can be deleted. "local" (guest) and any legacy
+        // pre-account owner have no account to delete, and `deleteFriendsData` below acts on
+        // whatever Friends/CloudKit data is currently active for the device's iCloud account —
+        // not on "owner" — so without this guard, a guest could trigger deletion of another
+        // identity's Friends data by reaching this function at all (2026-12-24 fix; the UI-level
+        // guard in AccountMenu.swift is necessary but not sufficient on its own).
+        guard AppIdentity.isAccountOwner(owner) else { throw AccountDeletionError.notAnAccount }
+
         // 0. Sign in with Apple is revoked first: if that fails or is cancelled, nothing is deleted.
         do {
             try await revokeAppleSignIn()

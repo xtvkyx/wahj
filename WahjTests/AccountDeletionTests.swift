@@ -15,8 +15,8 @@ import Testing
 
 @MainActor
 struct AccountDeletionTests {
-    private let owner = "test-delete-\(UUID().uuidString)"
-    private let other = "test-other-\(UUID().uuidString)"
+    private let owner = "apple-test-delete-\(UUID().uuidString)"
+    private let other = "apple-test-other-\(UUID().uuidString)"
 
     private func container() throws -> ModelContainer {
         let config = ModelConfiguration("delete-test-\(UUID().uuidString)", schema: PersonalStore.schema,
@@ -198,6 +198,32 @@ struct AccountDeletionTests {
 
         #expect(steps == ["revoke", "friends", "personal", "signOut"])
         #expect(try count(shared, owner) == 0)
+    }
+
+    // Guest ("local") and any other non-account owner can never reach deletion, even if a
+    // caller forgets its own UI-level check (2026-12-24: the guest Delete Account fix).
+    @Test func guestOrAnyNonAccountOwnerIsRefused() async throws {
+        for notAnAccount in [AppIdentity.localOwner, "icloud-some-legacy-id", ""] {
+            let shared = try container()
+            try fill(shared, notAnAccount, "Read")
+            let settings = UserDefaults(suiteName: "wahj.tests.delete.\(UUID().uuidString)")!
+            var steps: [String] = []
+
+            do {
+                try await AccountDeletion.deleteAccount(
+                    owner: notAnAccount,
+                    revokeAppleSignIn: { steps.append("revoke") },
+                    deleteFriendsData: { steps.append("friends") },
+                    personalStore: { steps.append("personal"); return PersonalStore(owner: notAnAccount, container: shared) },
+                    settings: settings, signOut: { steps.append("signOut") })
+                Issue.record("deletion reported success for \(notAnAccount)")
+            } catch AccountDeletionError.notAnAccount {
+                // expected
+            }
+            #expect(steps.isEmpty)                              // nothing ran, not even revocation
+            #expect(try count(shared, notAnAccount) == 3)        // nothing deleted
+            #expect(!settings.bool(forKey: AccountDeletion.justDeletedKey))
+        }
     }
 
     @Test func aSuccessfulDeletionRunsEveryStepInOrder() async throws {

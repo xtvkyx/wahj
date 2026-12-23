@@ -4,13 +4,15 @@
 //
 //  Who the app's personal data belongs to.
 //
-//  The Wahj account is the user's Apple ID through Sign in with Apple. Apple gives the
-//  app a stable user identifier for each Apple ID (the same on all of the user's
-//  devices), and the data is kept under "apple-<identifier>". Signing out of Wahj only
-//  ends the Wahj session: the data stays on the device and in the user's iCloud under
-//  that identifier, and comes back when the same Apple ID signs in again. Another Apple
-//  ID signing in gets its own, separate data. Signing out of Wahj never signs the user
-//  out of iCloud.
+//  The Wahj account is the user's Apple ID (Sign in with Apple) or Google Account (Sign in
+//  with Google). Each provider gives a stable, opaque user identifier (the same on all of the
+//  user's devices for that provider), and the data is kept under "apple-<identifier>" or
+//  "google-<identifier>". Signing out of Wahj only ends the Wahj session: the data stays on
+//  the device and in the user's iCloud under that identifier, and comes back when the same
+//  account signs in again. Apple and Google are separate identities on purpose, even for the
+//  same person — never matched or merged by email — so signing in with the other provider
+//  opens a different, separate Wahj account. Signing out of Wahj never signs the user out of
+//  iCloud or Google.
 //
 //  Without signing in, Wahj can be used on the device only ("local").
 //
@@ -26,6 +28,7 @@
 import Foundation
 import CloudKit
 import AuthenticationServices
+import GoogleSignIn
 
 @MainActor
 enum AppIdentity {
@@ -33,15 +36,29 @@ enum AppIdentity {
 
     // Device-level session, read by ContentView with @AppStorage.
     static let appleUserKey = "signedInAppleUserID"
+    static let googleUserKey = "signedInGoogleUserID"
     static let withoutAccountKey = "usesWahjWithoutAccount"
     private static let adoptedKey = "legacyDataAdopted"
 
     static func owner(forAppleUser id: String) -> String { "apple-" + id }
 
+    // Google's own stable, opaque user ID — never the email address. Apple and Google are
+    // deliberately separate identities, even for the same person: nothing here ever matches
+    // or merges accounts by email, and a Google sign-in never adopts an Apple account's data.
+    static func owner(forGoogleUser id: String) -> String { "google-" + id }
+
+    // Whether an owner string is a real account (Apple or Google), as opposed to the guest
+    // owner ("local") or a legacy pre-Sign-in-with-Apple identity ("icloud-…").
+    static func isAccountOwner(_ owner: String) -> Bool {
+        owner.hasPrefix("apple-") || owner.hasPrefix("google-")
+    }
+
     // The owner whose data to open now, or nil when signed out (welcome screen).
     // A saved Apple sign-in is checked with Apple: revoked (the user stopped using
     // Sign in with Apple for Wahj in Settings) or not found ends the session. When
-    // Apple can't answer (offline) the session stays.
+    // Apple can't answer (offline) the session stays. A saved Google sign-in is checked the
+    // same way with Google (restorePreviousSignIn); only a definite "no saved grant" (signed
+    // out or revoked from the Google account itself) ends the session.
     static func signedInOwner() async -> String? {
         if let id = UserDefaults.standard.string(forKey: appleUserKey) {
             let state = try? await ASAuthorizationAppleIDProvider().credentialState(forUserID: id)
@@ -51,6 +68,20 @@ enum AppIdentity {
             }
             return owner(forAppleUser: id)
         }
+        if let id = UserDefaults.standard.string(forKey: googleUserKey) {
+            let (user, error): (GIDGoogleUser?, Error?) = await withCheckedContinuation { continuation in
+                GIDSignIn.sharedInstance.restorePreviousSignIn { user, error in
+                    continuation.resume(returning: (user, error))
+                }
+            }
+            if user != nil { return owner(forGoogleUser: id) }
+            if let gidError = error as? GIDSignInError, gidError.code == .hasNoAuthInKeychain {
+                signOut()
+                return nil
+            }
+            // Offline or another transient failure: keep the session, like Apple above.
+            return owner(forGoogleUser: id)
+        }
         return UserDefaults.standard.bool(forKey: withoutAccountKey) ? localOwner : nil
     }
 
@@ -59,18 +90,33 @@ enum AppIdentity {
         UserDefaults.standard.set(id, forKey: appleUserKey)
     }
 
+    static func signIn(googleUserID id: String) {
+        UserDefaults.standard.set(false, forKey: withoutAccountKey)
+        UserDefaults.standard.set(id, forKey: googleUserKey)
+    }
+
     static func continueWithoutAccount() {
         UserDefaults.standard.set(true, forKey: withoutAccountKey)
     }
 
-    // Ends the Wahj session only. Nothing is deleted; iCloud stays signed in.
+    // Ends the Wahj session only. Nothing is deleted; iCloud (and the Google account, if any)
+    // stays signed in. Google's own local session is forgotten too (GIDSignIn.signOut()):
+    // like Apple, this never revokes the account's grant, it only clears what's saved here.
     static func signOut() {
+        if UserDefaults.standard.string(forKey: googleUserKey) != nil {
+            GIDSignIn.sharedInstance.signOut()
+        }
         UserDefaults.standard.removeObject(forKey: appleUserKey)
+        UserDefaults.standard.removeObject(forKey: googleUserKey)
         UserDefaults.standard.set(false, forKey: withoutAccountKey)
     }
 
     static var isSignedInWithApple: Bool {
         UserDefaults.standard.string(forKey: appleUserKey) != nil
+    }
+
+    static var isSignedInWithGoogle: Bool {
+        UserDefaults.standard.string(forKey: googleUserKey) != nil
     }
 
     // The iCloud account on the device, for CloudKit (Friends). Right after the device
@@ -112,11 +158,14 @@ enum AppIdentity {
         return nil
     }
 
-    // The data on this device from before Sign in with Apple, if this is the first Apple
-    // ID signing in here. Later Apple IDs never adopt it (it isn't theirs).
+    // The data on this device from before this account existed (guest data, or a legacy iCloud
+    // identity), if this is the first real account signing in here — Apple or Google. Later
+    // accounts never adopt it (it isn't theirs), and this never crosses between an Apple
+    // owner and a Google owner: each provider only adopts guest/legacy data, never the other
+    // provider's account.
     static func legacyOwner(for owner: String) async -> String? {
-        guard owner.hasPrefix("apple-"), !UserDefaults.standard.bool(forKey: adoptedKey) else { return nil }
-        let stored = storedAccountIDs().filter { !$0.hasPrefix("apple-") }
+        guard isAccountOwner(owner), !UserDefaults.standard.bool(forKey: adoptedKey) else { return nil }
+        let stored = storedAccountIDs().filter { !isAccountOwner($0) }
         if let name = await iCloudRecordName() {
             let icloudOwner = "icloud-" + name
             // On this device, or synced from the user's other devices before Sign in with Apple.

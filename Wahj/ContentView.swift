@@ -1,5 +1,6 @@
 import SwiftUI
 import AuthenticationServices
+import GoogleSignIn
 import CloudKit
 
 struct ContentView: View {
@@ -8,15 +9,18 @@ struct ContentView: View {
     @AppStorage(AppLanguage.storageKey, store: .standard) private var language = AppLanguage.arabic
 
     @State private var appleError: String?
+    @State private var googleError: String?
 
     @State private var signedIn = false
     @State private var checkingSession = true
 
-    // Whose data is open: the Apple ID signed in with Sign in with Apple ("apple-…"),
-    // or "local" when using Wahj without an account. See Lamis/Persistence/AppIdentity.swift.
+    // Whose data is open: the Apple ID signed in with Sign in with Apple ("apple-…"), the
+    // Google Account signed in with Sign in with Google ("google-…"), or "local" when using
+    // Wahj without an account. See Lamis/Persistence/AppIdentity.swift.
     @State private var accountID: String?
     // The Wahj session on this device (set by signing in, cleared by signing out in Settings).
     @AppStorage(AppIdentity.appleUserKey, store: .standard) private var appleUserID = ""
+    @AppStorage(AppIdentity.googleUserKey, store: .standard) private var googleUserID = ""
     @AppStorage(AppIdentity.withoutAccountKey, store: .standard) private var withoutAccount = false
     // Set right after the account was deleted (Lamis/AccountDeletion.swift): confirm it once.
     @AppStorage(AccountDeletion.justDeletedKey, store: .standard) private var accountJustDeleted = false
@@ -62,6 +66,7 @@ struct ContentView: View {
         }
         // Signing in or out (here or in Settings) opens the right account's data.
         .onChange(of: appleUserID) { Task { await openIdentity() } }
+        .onChange(of: googleUserID) { Task { await openIdentity() } }
         .onChange(of: withoutAccount) { Task { await openIdentity() } }
         // Another iCloud account on the device: Friends follow it (the Wahj account doesn't change).
         .onReceive(NotificationCenter.default.publisher(for: .CKAccountChanged)) { _ in
@@ -97,13 +102,26 @@ struct ContentView: View {
         if owner != accountID {
             let legacy = await AppIdentity.legacyOwner(for: owner)
             habitStore.activate(owner: owner, adoptingFrom: legacy)
-            if owner.hasPrefix("apple-") { AppIdentity.markLegacyAdopted() }
+            if AppIdentity.isAccountOwner(owner) { AppIdentity.markLegacyAdopted() }
             accountID = owner
         }
         // The habits are ready: open the app now. Only Friends needs the iCloud check below, which
         // can take a few seconds (it retries while iCloud is busy); the whole app used to wait for it.
         signedIn = true
         checkingSession = false
+
+        // Friends must never activate for a guest: it otherwise follows the device's iCloud
+        // account regardless of the Wahj-level identity (see JourneyService.activate's own
+        // comment), so a guest on a device that's still signed into someone's iCloud account
+        // would see that account's journeys. `activate(account: nil, ...)` clears any journeys
+        // already loaded from a previous, real account on this device before returning, so
+        // switching into guest mode never leaves stale Friends data on screen (2026-12-24 fix).
+        guard AppIdentity.isAccountOwner(owner) else {
+            friendsAccountCheck.stop()
+            journeyService.cancelAccountCheck()
+            journeyService.activate(account: nil, store: habitStore)
+            return
+        }
         // Friends use the device's iCloud account (nil without iCloud: Friends asks to sign in to iCloud).
         // A temporary failure (offline, iCloud busy) keeps Friends as they are: turning them off
         // cleared the journeys and showed the empty Friends page until the next check.
@@ -177,6 +195,11 @@ struct ContentView: View {
                         signInWithApple(result)
                     }
 
+                    // زر Google الرسمي: نفس مبدأ زر Apple، كل مزوّد بشكله المعتمد.
+                    WahjGoogleSignInButton { result in
+                        signInWithGoogle(result)
+                    }
+
                     // بدون حساب: العادات تنحفظ على هذا الجهاز فقط
                     Button {
                         AppIdentity.continueWithoutAccount()
@@ -186,6 +209,17 @@ struct ContentView: View {
                     .buttonStyle(GlassCapsuleButtonStyle())
                 }
                 .padding(.top, 48)
+
+                // أبل وقوقل حسابان منفصلان تمامًا، حتى لو كانا لنفس الشخص: لكل واحد بياناته
+                // الخاصة، وما يتدمجان أبدًا. الجملة مكتوبة بصيغة محايدة (بدون تذكير/تأنيث)
+                // لأنها تظهر قبل ما يُعرف جنس المستخدم.
+                Text("عاداتك ونقاطك ترجع بنفس طريقة تسجيل الدخول")
+                    .font(.system(size: 12))
+                    .foregroundStyle(secondaryText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 14)
+                    .padding(.horizontal, 20)
 
                 Spacer()
 
@@ -207,7 +241,7 @@ struct ContentView: View {
         .alert("انحذف حسابك", isPresented: $accountJustDeleted) {
             Button("تمام", role: .cancel) {}
         } message: {
-            Text("انحذفت بياناتك من هذا الجهاز ومن iCloud. لإيقاف تسجيل الدخول بـ Apple لوهج: الإعدادات ← اسمك ← تسجيل الدخول بـ Apple ← وهج ← إيقاف الاستخدام.")
+            Text("انحذف حسابك وبياناته نهائيًا. إذا سجّلت دخولك بأبل أو قوقل، تقدر توقف ارتباط وهج من إعدادات حسابك هناك.")
         }
         .alert("ما قدرنا ندخّلك", isPresented: Binding(
             get: { appleError != nil },
@@ -216,6 +250,14 @@ struct ContentView: View {
             Button("تمام", role: .cancel) {}
         } message: {
             Text(appleError ?? "")
+        }
+        .alert("ما قدرنا ندخّلك", isPresented: Binding(
+            get: { googleError != nil },
+            set: { if !$0 { googleError = nil } }
+        )) {
+            Button("تمام", role: .cancel) {}
+        } message: {
+            Text(googleError ?? "")
         }
     }
 
@@ -270,6 +312,30 @@ struct ContentView: View {
                 defaults.set(name, forKey: "displayName")
             }
             AppIdentity.signIn(appleUserID: apple.user)
+        }
+    }
+
+    // Sign in with Google: Google's own stable user ID becomes the Wahj account — a separate
+    // one from any Apple account, even for the same person (AppIdentity.owner(forGoogleUser:)).
+    // Google shares the name on every sign-in (not just the first, unlike Apple); it still only
+    // fills an empty name, never overwrites one the person already set in Wahj.
+    private func signInWithGoogle(_ result: Result<GIDGoogleUser, Error>) {
+        switch result {
+        case .failure:
+            googleError = String(localized: "صار خطأ مع Google، نحاول مرة ثانية؟")
+
+        case .success(let user):
+            guard let id = user.userID else {
+                googleError = String(localized: "صار خطأ مع Google، نحاول مرة ثانية؟")
+                return
+            }
+            let owner = AppIdentity.owner(forGoogleUser: id)
+            let defaults = HabitStore.accountDefaults(for: owner)
+            if let name = user.profile?.givenName, !name.isEmpty,
+               (defaults.string(forKey: "displayName") ?? "").isEmpty {
+                defaults.set(name, forKey: "displayName")
+            }
+            AppIdentity.signIn(googleUserID: id)
         }
     }
 }

@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import CloudKit
+import GoogleSignIn
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(
@@ -102,8 +103,10 @@ struct WahjApp: App {
                     PersonalStore.recordDeviceChoice("appearance", value: newValue.rawValue)
                 }
                 // wahj://invite/CODE (والروابط القديمة https://wahj-ad44b.web.app/i/CODE)
-                // تنحفظ الدعوة وتفتح بعد تسجيل الدخول والتهيئة.
+                // تنحفظ الدعوة وتفتح بعد تسجيل الدخول والتهيئة. رابط عودة تسجيل الدخول بـ
+                // Google يُفحص أولًا؛ أي رابط ثاني يكمل لفحص الدعوة كالمعتاد.
                 .onOpenURL { url in
+                    if GIDSignIn.sharedInstance.handle(url) { return }
                     if let code = InviteCode.from(url: url) { inviteInbox.receive(code) }
                 }
                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in

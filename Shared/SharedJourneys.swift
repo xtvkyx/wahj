@@ -997,7 +997,18 @@ final class JourneyService {
         record["constellationIndex"] = journey.constellationIndex
         record["createdBy"] = journey.createdBy
         record["createdAt"] = journey.createdAt ?? .now
-        record["deleted"] = journey.deleted
+        // Only written when actually true (2026-12-23 real-device find): CloudKit Production's
+        // schema is a manually-promoted copy of Development's and doesn't yet have this field
+        // (added this session for deleteJourneyForEveryone, never promoted from the Console —
+        // that's a one-time action only the account owner can do, not something achievable from
+        // here). Writing it unconditionally made every brand-new Journey record — written on
+        // every single journey creation — rejected by Production with CKError 12 (invalidArguments,
+        // "unknown field"), which is why creating a journey failed while existing journeys and
+        // their invite links kept working untouched. Omitting the key when false (the default,
+        // and the case for every journey until one is actually deleted) avoids depending on the
+        // field at all for creation; `deleted: record["deleted"] as? Bool ?? false` below already
+        // treats a missing key as false, so nothing about reading changes.
+        if journey.deleted { record["deleted"] = true }
         return record
     }
 

@@ -108,4 +108,19 @@ struct JourneyActiveLimitTests {
         }
         #expect(source.contains("JourneyService"))
     }
+
+    // Source check (2026-12-23 real-device find): writing `deleted` unconditionally on every
+    // Journey record made every journey creation and every invite acceptance fail with CKError 12
+    // (invalidArguments) in Production, whose schema doesn't have this field promoted from
+    // Development — journeyRecord() is called from createJourney and accept(), not just from
+    // deleteJourneyForEveryone. The field must only be written when actually true; a missing key
+    // already reads back as false (`record["deleted"] as? Bool ?? false`), so creation and
+    // acceptance no longer depend on the field at all.
+    @Test func deletedIsOnlyWrittenWhenActuallyTrue() throws {
+        let source = try String(contentsOfFile: #filePath.replacingOccurrences(
+            of: "WahjTests/JourneyActiveLimitTests.swift", with: "Shared/SharedJourneys.swift"), encoding: .utf8)
+        #expect(!source.contains("record[\"deleted\"] = journey.deleted"),
+                "must not write `deleted` unconditionally on every Journey record save")
+        #expect(source.contains("if journey.deleted { record[\"deleted\"] = true }"))
+    }
 }

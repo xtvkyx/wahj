@@ -1,6 +1,7 @@
 import SwiftUI
 import UserNotifications
 import CoreData   // .NSPersistentStoreRemoteChange (SwiftData's iCloud sync runs on Core Data)
+import WidgetKit  // reloadTimelines after writeWidgetSnapshot() (Shared/WidgetSnapshot.swift)
 
 // A single habit the user is tracking.
 // `dailyGoal` is how many times per day (e.g. drink water 15 times),
@@ -558,6 +559,29 @@ final class HabitStore {
         appStreak = HabitProgress.appStreak(habits: habits, log: log, today: .now,
                                             calendar: calendar, includeDemo: includeDemo)
         refreshNotifications()
+        writeWidgetSnapshot()
+    }
+
+    // The one WahjWidget prototype's only data source (Shared/WidgetSnapshot.swift): a small,
+    // coarse snapshot in the App Group container, refreshed whenever progress actually changes.
+    // Same guard as notifications — never for demo/preview data, never before a real account's
+    // habits are loaded.
+    private func writeWidgetSnapshot() {
+        guard canPersist, !includeDemo else { return }
+        let index = min(max(defaults.integer(forKey: "selectedStarIndex"), 0), HabitProgress.constellationCount - 1)
+        let due = habits.filter { $0.isScheduledToday && !$0.isFinished }
+        WahjWidgetSnapshot(
+            hasHabits: !habits.isEmpty,
+            habitsDueToday: due.count,
+            habitsDoneToday: due.filter(\.isDoneToday).count,
+            streak: appStreak,
+            constellationName: StarProgress.names[index],
+            constellationPoints: constellationPoints(index),
+            isArabic: appUsesArabic,
+            isMale: UserGender.current.map { $0 == .male },
+            generatedAt: .now
+        ).save()
+        WidgetCenter.shared.reloadTimelines(ofKind: "WahjWidget")
     }
 
     // MARK: - Notifications

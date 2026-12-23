@@ -11,7 +11,17 @@
       "en",
     ],
   },
+  "packages": [
+    {
+      "kind": "remote",
+      "repository": "https://github.com/google/GoogleSignIn-iOS",
+      "version": {
+        "up-to-next-major-version": "10.1.0",
+      },
+    },
+  ],
   "files": [
+    { "path": "WahjWidgetExtension.entitlements" },
     { "kind": "folder", "path": "Wahj", "target-membership": [ "Wahj" ] },
     { "kind": "folder", "path": "Shared", "target-membership": [ "Wahj" ] },
     { "kind": "folder", "path": "Lamis", "target-membership": [ "Wahj" ] },
@@ -19,13 +29,34 @@
     { "kind": "folder", "path": "Zaha", "target-membership": [ "Wahj" ] },
     { "kind": "folder", "path": "Mays", "target-membership": [ "Wahj" ] },
     { "kind": "folder", "path": "WahjTests", "target-membership": [ "WahjTests" ] },
-    { "kind": "group", "name": "Frameworks" },
     {
+      "kind": "folder",
+      "path": "WahjWidget",
+      "target-membership": [
+        "WahjWidgetExtension",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "WahjWidgetExtension",
+          "exclusions": [
+            "Info.plist",
+          ],
+        },
+      ],
+    }, {
+      "kind": "group",
+      "name": "Frameworks",
+      "children": [
+        { "path": "/System/Library/Frameworks/WidgetKit.framework", "target-membership": [ "WahjWidgetExtension/frameworks" ] },
+        { "path": "/System/Library/Frameworks/SwiftUI.framework", "target-membership": [ "WahjWidgetExtension/frameworks" ] },
+      ],
+    }, {
       "kind": "group",
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/Wahj.app", "id": "564F568930A9BFBB00B9F11F", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/WahjTests.xctest", "id": "1EA5A06430C0C33500C3DF34", "type": "wrapper.cfbundle", "index": false },
+        { "path": "<PRODUCTS>/WahjWidgetExtension.appex", "id": "1E1D0FFB30DC7D1F00200CE6", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Wahj/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
       ],
     },
   ],
@@ -35,10 +66,29 @@
       "id": "564F568830A9BFBA00B9F11F",
       "product": "Products/Wahj.app",
       "product-type": "application",
+      "dependencies": [
+        "WahjWidgetExtension",
+      ],
       "build-phases": [
         "compile-sources",
         "frameworks",
         "resources",
+        {
+          "kind": "copy",
+          "name": "Embed Foundation Extensions",
+          "bundle-base-path": "plugins-directory",
+        },
+      ],
+      "package-product-members": [
+        {
+          "package": "GoogleSignIn-iOS",
+          "product-name": "GoogleSignIn",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "GoogleSignIn-iOS",
+          "product-name": "GoogleSignInSwift",
+          "build-phase": { "build-phase": "frameworks" },
+        },
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
@@ -119,6 +169,56 @@
         "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/Wahj.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Wahj",
         "XROS_DEPLOYMENT_TARGET": "27.0",
       },
+    }, {
+      "name": "WahjWidgetExtension",
+      "id": "1E1D0FFA30DC7D1F00200CE6",
+      "product": "Products/WahjWidgetExtension.appex",
+      "product-type": "app-extension",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "build-settings": {
+        "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
+        "ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME": "WidgetBackground",
+        "CODE_SIGN_ENTITLEMENTS": "WahjWidgetExtension.entitlements",
+        "CODE_SIGN_IDENTITY": "Apple Development",
+        "CODE_SIGN_STYLE": "Automatic",
+        "CURRENT_PROJECT_VERSION": "1",
+        "DEVELOPMENT_TEAM": "34W2334MUR",
+        "ENABLE_APP_SANDBOX": "YES",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "WahjWidget/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "WahjWidget",
+        "INFOPLIST_KEY_NSHumanReadableCopyright": "",
+        "IPHONEOS_DEPLOYMENT_TARGET": "27.0",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+          "@executable_path/../../Frameworks",
+        ],
+        "LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]": [
+          "$(inherited)",
+          "@executable_path/../Frameworks",
+          "@executable_path/../../../../Frameworks",
+        ],
+        "MACOSX_DEPLOYMENT_TARGET": "27.0",
+        "MARKETING_VERSION": "1.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.Lamis-AlJabli.wahj.WahjWidget",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "REGISTER_APP_GROUPS": "YES",
+        "SDKROOT": "auto",
+        "SKIP_INSTALL": "YES",
+        "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
+        "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator macosx xros xrsimulator",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_EMIT_LOC_STRINGS": "YES",
+        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+        "SWIFT_VERSION": "5.0",
+        "TARGETED_DEVICE_FAMILY": "1,2,7",
+        "XROS_DEPLOYMENT_TARGET": "27.0",
+      },
     },
   ],
   "build-settings": {
@@ -183,5 +283,5 @@
     "SWIFT_OPTIMIZATION_LEVEL[config=Debug]": "-Onone",
   },
   "last-upgrade": "27.2",
-  "last-swift-update": "27.2",
+  "last-swift-update": "27.0",
 }

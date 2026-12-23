@@ -346,7 +346,7 @@ struct MySkyView: View {
             .accessibilityHidden(true)
 
             ConstellationDrawing(index: index, progress: progress, locked: false,
-                                 lightsAlongPath: true, pulse: true)
+                                 lightsAlongPath: true, pulse: true, revealsProgressively: true)
                 .frame(width: size.width, height: size.height)
                 // The tap targets sit on the drawing's own frame, so they stay on the stars
                 // even when the halo and orbit (bigger than the drawing) are shown.

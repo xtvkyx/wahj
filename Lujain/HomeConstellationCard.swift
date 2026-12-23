@@ -26,7 +26,8 @@ struct HomeConstellationCard: View {
                     index: index,
                     progress: Double(points) / Double(HabitProgress.pointsPerConstellation),
                     locked: false,
-                    lightsAlongPath: true
+                    lightsAlongPath: true,
+                    revealsProgressively: true
                 )
                 .frame(height: 160)
                 .padding(.horizontal, 24)

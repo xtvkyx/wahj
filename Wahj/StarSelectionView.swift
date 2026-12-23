@@ -401,6 +401,13 @@ struct ConstellationDrawing: View {
     var lightsAlongPath = false
     // نبض ضوئي خفيف للنجوم المضاءة (صفحة «سمائي»). يتوقف مع Reduce Motion.
     var pulse = false
+    // Hides the faint dashed/white "ghost" of whatever hasn't lit up yet (2026-12-24, her
+    // direction): an unearned star shouldn't show its full outline upfront — it should only
+    // reveal itself as progress reaches it. Defaults to false so every existing caller (the
+    // selection screens, which must keep showing the complete shape so people can see what
+    // they're choosing, and My Sky's small background slots) is completely unaffected; only
+    // Home, My Sky's own focused constellation, and Friends Sky opt in below.
+    var revealsProgressively = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var pulsing = false
@@ -711,6 +718,7 @@ struct ConstellationDrawing: View {
                     let lit = !locked
                         && edge.0 < litCount
                         && edge.1 < litCount
+                    let hidden = revealsProgressively && !lit
 
                     curvedLine(from: positions[edge.0], to: positions[edge.1], edgeIndex: i)
                     .stroke(
@@ -719,7 +727,7 @@ struct ConstellationDrawing: View {
                         // which made a line at 0.36 read as part of the noise, not a real shape —
                         // sparse designs (one or two points, a single line) have nothing else to
                         // read a shape from, so the line needs to unambiguously outrank that noise.
-                        lit ? gold : Color.white.opacity(0.85),
+                        hidden ? Color.clear : (lit ? gold : Color.white.opacity(0.85)),
                         style: StrokeStyle(
                             lineWidth: lit ? 3 : 1.6,
                             lineCap: .round,
@@ -754,7 +762,7 @@ struct ConstellationDrawing: View {
                             Image(systemName: "sparkle")
                                 .font(.system(size: sparkleSize))
                                 .foregroundStyle(gold)
-                        } else {
+                        } else if !revealsProgressively {
                             // Opacity clearly above the card background's own dots (max 0.75,
                             // ConstellationCardBackground) so a real star point never reads as
                             // part of the decorative noise behind it (2026-12-22, revised).
@@ -827,10 +835,12 @@ struct ConstellationDrawing: View {
             let line = curvedLine(from: positions[edge.0], to: positions[edge.1], edgeIndex: i)
 
             ZStack {
-                line.stroke(
-                    Color.white.opacity(0.28),
-                    style: StrokeStyle(lineWidth: 1.2, lineCap: .round, dash: [2, 4])
-                )
+                if !revealsProgressively {
+                    line.stroke(
+                        Color.white.opacity(0.28),
+                        style: StrokeStyle(lineWidth: 1.2, lineCap: .round, dash: [2, 4])
+                    )
+                }
 
                 line.trim(from: 0, to: edgeFill(i))
                     .stroke(gold, style: StrokeStyle(lineWidth: 3, lineCap: .round))

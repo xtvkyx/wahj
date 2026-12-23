@@ -343,7 +343,9 @@ struct FriendsOrbitView: View {
                     index: min(max(state.journey.constellationIndex, 0), HabitProgress.constellationCount - 1),
                     progress: Double(state.points) / Double(HabitProgress.pointsPerConstellation),
                     locked: false,
-                    pulse: state.isCompleted
+                    lightsAlongPath: true,
+                    pulse: state.isCompleted,
+                    revealsProgressively: true
                 )
                 .frame(width: drawingSize, height: drawingSize * 0.76)
             }

@@ -258,7 +258,8 @@ struct FriendsListView: View {
                         index: state.journey.constellationIndex,
                         progress: Double(state.points) / Double(HabitProgress.pointsPerConstellation),
                         locked: false,
-                        lightsAlongPath: true
+                        lightsAlongPath: true,
+                        revealsProgressively: true
                     )
                     .padding(.horizontal, 30)
                     .padding(.vertical, 18)
